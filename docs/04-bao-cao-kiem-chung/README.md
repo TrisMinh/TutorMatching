@@ -24,3 +24,5 @@
 ## 2026-11-15 · Tài khoản
 
 - [Bằng chứng kiểm thử tài khoản](2026-11-15-tai-khoan.md).
+
+- [Đối chiếu docs với code sau refactor](2026-11-30-doi-chieu-docs.md).

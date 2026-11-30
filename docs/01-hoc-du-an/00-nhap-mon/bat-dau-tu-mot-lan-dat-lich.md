@@ -211,7 +211,7 @@ Không cần mở mọi file cùng lúc. Những file dưới đây ứng với 
 | Muốn hiểu đoạn nào trong câu chuyện? | File chính | Tìm gì trong file? |
 |---|---|---|
 | Tìm giờ phù hợp | [SearchCompositionService.cs](<../../../src/Gateway/TutorMatching.Gateway/Search/Application/SearchCompositionService.cs>) | `SearchAsync` hỏi các nguồn; `SlotComposer` tạo/lọc giờ |
-| Nhận yêu cầu giữ và xác nhận | [BookingEndpoints.cs](<../../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Bookings/Api/BookingEndpoints.cs>) | `CreateHoldAsync`, `ConfirmAsync` và các bước kiểm tra |
+| Nhận yêu cầu giữ và xác nhận | [BookingEndpoints.cs](<../../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Bookings/Api/BookingEndpoints.cs>) | Khai báo route/quyền rồi gọi `Bookings/Application/CreateHoldAsync.cs` hoặc `ConfirmAsync.cs` để kiểm tra và xử lý |
 | Tạo các khóa hold | [RedisBookingHoldStore.cs](<../../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Bookings/Infrastructure/Redis/RedisBookingHoldStore.cs>) | TTL và `BuildLockKeys` |
 | Biến sự kiện thành lịch nhắc | [BookingEventProjector.cs](<../../../src/Services/Notification/TutorMatching.Notification.Api/Notifications/Application/BookingEventProjector.cs>) | `AddConfirmedAsync` và thời điểm trước một giờ |
 | Gửi nhắc tới hạn | [ReminderWorker.cs](<../../../src/Services/Notification/TutorMatching.Notification.Api/Reminders/Infrastructure/Workers/ReminderWorker.cs>) | Vòng lặp, lấy công việc đến hạn và `DeliverAsync` |

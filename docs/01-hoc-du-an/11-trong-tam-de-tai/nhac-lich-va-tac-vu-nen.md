@@ -27,7 +27,7 @@ Scheduling commit booking + outbox vào cùng database
   → OutboxPublisher gửi sự kiện BookingConfirmed tới RabbitMQ
   → BookingEventConsumer của Notification nhận sự kiện
   → BookingEventProjector lưu notification và reminder
-  → ReminderWorker lấy reminder đến hạn
+  → ReminderWorker gọi ProcessDueReminders để lấy reminder đến hạn
   → SmtpEmailSender kiểm lại dữ liệu rồi gửi email
 ```
 
@@ -47,7 +47,7 @@ Nếu buổi bắt đầu 19:00 và sự kiện xử lý lúc 15:00, lịch nh�
 
 ## 3. Worker biết công việc nào đến hạn?
 
-[ReminderWorker.cs](<../../../src/Services/Notification/TutorMatching.Notification.Api/Reminders/Infrastructure/Workers/ReminderWorker.cs>) chạy vòng lặp: xử lý công việc → nghỉ 15 giây → xử lý tiếp, cho đến khi ứng dụng dừng. Mỗi lượt xử lý tối đa 20 reminder.
+[ReminderWorker.cs](<../../../src/Services/Notification/TutorMatching.Notification.Api/Reminders/Infrastructure/Workers/ReminderWorker.cs>) chạy vòng lặp: xử lý công việc → nghỉ 15 giây → xử lý tiếp, cho đến khi ứng dụng dừng. Worker gọi [ProcessDueReminders.cs](../../../src/Services/Notification/TutorMatching.Notification.Api/Reminders/Application/ProcessDueReminders.cs); processor mới là nơi lấy và xử lý tối đa 20 reminder trong một lượt.
 
 Nó không đọc toàn bộ bảng rồi gửi tất cả. Truy vấn chọn công việc có `scheduled_for_utc <= now`, đã tới `next_attempt_at_utc`, và đang Pending hoặc Processing nhưng lease đã hết. Công việc được sắp theo thời điểm nhắc; mỗi lần lấy một hàng.
 
@@ -68,7 +68,7 @@ LIMIT 1
 
 Sau khi chọn, `TryClaim` chuyển reminder sang Processing và đặt lease hai phút. **Lease** là thời hạn quyền xử lý tạm; nếu một công việc Processing bị bỏ dở, điều kiện hết lease cho phép thu hồi theo quy tắc của worker. Code hiện giữ row lock qua cả bước gửi có timeout và commit. Nếu transaction bị rollback do tiến trình chết, thay đổi trạng thái chưa commit cũng rollback; không nên cho rằng mọi lần crash đều để lại Processing đã lưu.
 
-Các trạng thái trong [NotificationItem.cs](<../../../src/Services/Notification/TutorMatching.Notification.Api/Notifications/Domain/NotificationItem.cs>) có thể hiểu như sau:
+Các trạng thái trong [DeliveryStatus.cs](../../../src/Services/Notification/TutorMatching.Notification.Api/Reminders/Domain/DeliveryStatus.cs) có thể hiểu như sau:
 
 | Trạng thái | Ý nghĩa |
 |---|---|
@@ -82,9 +82,9 @@ Sent không chứng minh người nhận đã đọc email, thậm chí không c
 
 ## 5. Kiểm tra lại trước khi gửi để tránh nhắc buổi đã hủy
 
-Thông tin trong reminder có thể cũ. `SmtpEmailSender`, cũng trong ReminderWorker.cs, đọc lại tài khoản người nhận: tài khoản phải còn hoạt động và cài đặt EmailReminders phải cho phép. Sau đó nó gọi endpoint nội bộ lấy thông tin buổi học với service token scope `reminders.read`.
+Thông tin trong reminder có thể cũ. [SmtpEmailSender.cs](../../../src/Services/Notification/TutorMatching.Notification.Api/Reminders/Infrastructure/Email/SmtpEmailSender.cs), nằm riêng trong Infrastructure/Email, đọc lại tài khoản người nhận: tài khoản phải còn hoạt động và cài đặt EmailReminders phải cho phép. Sau đó nó gọi endpoint nội bộ lấy thông tin buổi học với service token scope `reminders.read`.
 
-Nếu buổi không còn tồn tại, không còn active, đã bắt đầu, hoặc người nhận booking không đúng thành viên, sender dùng cơ chế suppressed để không gửi. Worker chuyển reminder sang Cancelled thay vì coi đó là lỗi SMTP cần thử lại liên tục.
+Nếu buổi không còn tồn tại, không còn active, đã bắt đầu, hoặc người nhận booking không đúng thành viên, sender dùng cơ chế suppressed để không gửi. Processor chuyển reminder sang Cancelled thay vì coi đó là lỗi SMTP cần thử lại liên tục.
 
 Sự kiện BookingCancelled cũng hủy reminder chưa Sent. Projector lưu dấu sự kiện đã xử lý để tránh áp dụng lại cùng event, và có xử lý tình huống nhận sự kiện hủy/xác nhận khác thứ tự. Dù vậy, kiểm tra trước khi gửi vẫn là cần thiết vì đường truyền sự kiện có độ trễ.
 

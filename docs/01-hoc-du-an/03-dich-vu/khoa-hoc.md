@@ -21,7 +21,7 @@ Dòng dài này thực hiện: xóa thông báo cũ → bật trạng thái gử
 enrollCourse(id:string) { return this.request<{enrolled:boolean}>(`/api/v1/courses/${encodeURIComponent(id)}/enrollments`,{method:'POST'}); }
 ```
 
-Handler ở [CourseEndpoints.cs](<../../../src/Services/Tutor/TutorMatching.Tutor.Api/Courses/Api/CourseEndpoints.cs>). Đăng ký tạo enrollment giữa học viên và khóa có sẵn các session; không tạo Redis hold cho từng buổi.
+Endpoint ở Courses/Api gọi [EnrollInCourse.cs](../../../src/Services/Tutor/TutorMatching.Tutor.Api/Courses/Application/EnrollInCourse.cs) để thực hiện đăng ký. Đăng ký tạo enrollment giữa học viên và khóa có sẵn các session; không tạo Redis hold cho từng buổi.
 
 Ví dụ khóa Toán còn 1 chỗ, học thứ Ba và thứ Năm: học viên nhận cả lịch khóa. Server kiểm tra Open, sức chứa, thời gian bắt đầu, xung đột với khóa khác và booking đã xác nhận. Kiểm tra buổi đầu mà bỏ buổi thứ hai là chưa đủ. Transaction Serializable giúp phát hiện thay đổi đồng thời không thể xem như xử lý tuần tự; không bảo đảm mọi yêu cầu cạnh tranh đều thành công.
 
@@ -38,7 +38,7 @@ Các bảng này thuộc Tutor DB. Quy tắc xung đột giữa course với boo
 
 ## Tạo hoặc sửa khóa
 
-`PUT /api/v1/courses/{id}` yêu cầu Tutor. Endpoint lấy hồ sơ Tutor từ User ID, bắt đầu transaction Serializable, kiểm input và chủ sở hữu nếu course đã tồn tại.
+`PUT /api/v1/courses/{id}` yêu cầu Tutor. Endpoint gọi [SaveCourse.cs](../../../src/Services/Tutor/TutorMatching.Tutor.Api/Courses/Application/SaveCourse.cs). Use case kiểm input, mở transaction Serializable, lấy hồ sơ Tutor từ User ID và kiểm chủ sở hữu nếu course đã tồn tại.
 
 Nó kiểm tên, capacity ít nhất 1, có session, mọi end lớn hơn start và các session đầu vào không chồng nhau. Khóa đã hủy hoặc đã có session bắt đầu không được sửa. Capacity mới không được thấp hơn số enrollment còn hiệu lực.
 

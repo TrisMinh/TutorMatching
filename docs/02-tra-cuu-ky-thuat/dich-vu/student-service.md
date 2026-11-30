@@ -1,5 +1,15 @@
 # Student Service
 
+## Vị trí code sau chuyển cấu trúc
+
+Đối chiếu cấu trúc ngày 30/11/2026. Service vẫn là một ứng dụng chạy riêng; các module bên dưới là nhóm code bên trong ứng dụng.
+
+- [Profiles](../../../src/Services/Student/TutorMatching.Student.Api/Profiles): API nhận request, Application điều phối thao tác, Domain chứa mô hình/quy tắc; adapter riêng nằm ở Infrastructure khi cần.
+- [BusyTimes](../../../src/Services/Student/TutorMatching.Student.Api/BusyTimes): API nhận request, Application điều phối thao tác, Domain chứa mô hình/quy tắc; adapter riêng nằm ở Infrastructure khi cần.
+
+Database dùng chung trong service: [Infrastructure/Persistence](../../../src/Services/Student/TutorMatching.Student.Api/Infrastructure/Persistence). Đây là nơi giữ DbContext và migration; không phải database dùng chung giữa các service. Endpoint không trực tiếp làm query/transaction; các thao tác đó nằm ở Application.
+
+
 ## Trách nhiệm và ranh giới
 
 Student sở hữu hồ sơ học sinh, education level, learning goals và subject interests. Service không lưu credential, role hoặc booking. Tutor chỉ xem projection tối thiểu khi Scheduling xác nhận hai bên có booking liên quan.

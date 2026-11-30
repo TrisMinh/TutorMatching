@@ -1,5 +1,16 @@
 # Tutor Service
 
+## Vị trí code sau chuyển cấu trúc
+
+Đối chiếu cấu trúc ngày 30/11/2026. Service vẫn là một ứng dụng chạy riêng; các module bên dưới là nhóm code bên trong ứng dụng.
+
+- [Profiles](../../../src/Services/Tutor/TutorMatching.Tutor.Api/Profiles): API nhận request, Application điều phối thao tác, Domain chứa mô hình/quy tắc; adapter riêng nằm ở Infrastructure khi cần.
+- [Subjects](../../../src/Services/Tutor/TutorMatching.Tutor.Api/Subjects): API nhận request, Application điều phối thao tác, Domain chứa mô hình/quy tắc; adapter riêng nằm ở Infrastructure khi cần.
+- [Courses](../../../src/Services/Tutor/TutorMatching.Tutor.Api/Courses): API nhận request, Application điều phối thao tác, Domain chứa mô hình/quy tắc; adapter riêng nằm ở Infrastructure khi cần.
+
+Database dùng chung trong service: [Infrastructure/Persistence](../../../src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Persistence). Đây là nơi giữ DbContext và migration; không phải database dùng chung giữa các service. Endpoint không trực tiếp làm query/transaction; các thao tác đó nằm ở Application.
+
+
 ## Trách nhiệm và ranh giới
 
 Tutor sở hữu hồ sơ gia sư, catalog subject dùng cho tìm kiếm, quan hệ tutor-subject và availability. Service không giữ password, hold hoặc booking. Availability chỉ nói Tutor sẵn sàng; Scheduling quyết định slot cuối sau khi trừ booking/hold.

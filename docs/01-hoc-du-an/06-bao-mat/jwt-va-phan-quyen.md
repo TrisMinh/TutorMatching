@@ -28,7 +28,7 @@ Khi học viên bấm xác nhận, API client gửi access token bằng header B
 
 Ví dụ tự sửa `role` từ Student thành Tutor trong payload JWT: phần JSON có thể sửa được nhưng chữ ký không còn khớp. Việc giải mã để nhìn thấy nội dung không đồng nghĩa tạo được token hợp lệ. JWT đang dùng chữ ký bảo đảm tính toàn vẹn, không mã hóa nội dung để giấu email hay ID.
 
-Sau cửa token còn hai cửa nghiệp vụ. Route tạo hold yêu cầu Student. Handler confirm trong [BookingEndpoints.cs](<../../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Bookings/Api/BookingEndpoints.cs>) kiểm tra hold/booking thuộc đúng người và token hold khớp. Minh cũng là Student nhưng không được xác nhận hold của Lan chỉ bằng cách biết ID. Đây là khác biệt giữa kiểm tra role và kiểm tra quyền trên tài nguyên cụ thể.
+Sau cửa token còn hai cửa nghiệp vụ. Route tạo hold yêu cầu Student. Use case confirm trong [ConfirmAsync.cs](../../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Bookings/Application/ConfirmAsync.cs) kiểm tra hold/booking thuộc đúng người và token hold khớp. Minh cũng là Student nhưng không được xác nhận hold của Lan chỉ bằng cách biết ID. Đây là khác biệt giữa kiểm tra role và kiểm tra quyền trên tài nguyên cụ thể.
 
 Worker nhắc lịch sử dụng tài khoản kỹ thuật với role Service và scope reminders.read ở [AccountDirectoryClient.cs](<../../../src/BuildingBlocks/TutorMatching.BuildingBlocks/Security/AccountDirectoryClient.cs>). Scope chỉ công việc được phép, không phải một vai trò học viên giả. Tuy vậy không phải mọi endpoint có chữ internal hiện đều yêu cầu scope chuyên biệt; cần đọc policy của từng route, không suy ra bảo mật từ tên URL.
 

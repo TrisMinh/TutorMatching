@@ -83,26 +83,31 @@ Handler cần IBookingHoldStore
 
 Đó là **Dependency Injection (DI)**: thay vì handler tự tạo mọi thứ bằng `new`, những thứ handler cần được cung cấp từ bên ngoài. **Dependency** đơn giản là “thứ đoạn code này cần để làm việc”. DI container là bộ phận ghi nhớ đăng ký và dựng chuỗi object ấy.
 
-## 5. Handler nhận object ở đâu?
+## 5. DI truyền object tới endpoint, rồi endpoint gọi Application
 
-Trong [BookingEndpoints.cs](<../../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Bookings/Api/BookingEndpoints.cs>), `CreateHoldAsync` nhận nhiều tham số. Rút gọn chữ ký để nhìn rõ ba nguồn dữ liệu:
+Trong [BookingEndpoints.cs](../../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Bookings/Api/BookingEndpoints.cs), lambda của `MapPost("/holds", ...)` nhận ba nhóm tham số:
 
-```csharp
-// Rút gọn để giải thích; chữ ký thật có thêm các dependency khác.
-CreateHoldAsync(
-    CreateHoldRequest request,
-    ClaimsPrincipal principal,
-    SchedulingDbContext dbContext,
-    IBookingHoldStore holdStore,
-    ITutorClient tutorClient,
-    CancellationToken cancellationToken)
+| Nhóm | Ví dụ | Nguồn |
+|---|---|---|
+| Dữ liệu người dùng | `CreateHoldRequest request` | JSON body |
+| Ngữ cảnh request | `ClaimsPrincipal principal`, `HttpContext`, `CancellationToken` | ASP.NET Core |
+| Công cụ đã đăng ký | `SchedulingDbContext`, `IBookingHoldStore`, `ITutorClient` | DI container |
+
+Sau đó lambda gọi `BookingHandlers.CreateHoldAsync(...)` trong [CreateHoldAsync.cs](../../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Bookings/Application/CreateHoldAsync.cs). Đây là lời gọi hàm C# thông thường: endpoint truyền dependency sang Application; DI không tự đi vào phương thức static đó để điền tham số.
+
+```text
+Program đăng ký IBookingHoldStore → RedisBookingHoldStore
+  → ASP.NET lấy holdStore từ DI khi xử lý request
+  → lambda endpoint nhận holdStore
+  → lambda truyền holdStore vào BookingHandlers.CreateHoldAsync
+  → use case gọi holdStore.TryCreateAsync
 ```
 
-`request` là dữ liệu người dùng gửi trong body JSON. `principal` là danh tính đã được cơ chế xác thực dựng cho request. `dbContext`, `holdStore`, `tutorClient` là object được lấy từ DI. `cancellationToken` phản ánh yêu cầu hủy xử lý của request.
+Trước khi gọi, endpoint đổi `HttpContext` thành `CallerContext` chỉ chứa authorization/correlation ID. Khi use case trả `ApplicationResult`, endpoint gọi `ToHttpResult()` để dựng mã HTTP và body. Nhờ vậy nơi xử lý nghiệp vụ không nhận cả đối tượng request của ASP.NET và không trả trực tiếp `IResult`.
 
-Trình duyệt không gửi một Redis connection hay một `DbContext` lên server. ASP.NET Core biết kiểu tham số nào được đăng ký trong DI để cung cấp chúng cho handler. Vì thế việc đọc chữ ký hàm cùng với `Program.cs` sẽ cho biết dữ liệu đến từ người dùng hay từ hạ tầng nội bộ.
+`BookingHandlers` là lớp `static partial`: nhiều file cùng đóng góp phương thức vào một lớp. `partial` không có nghĩa là nhiều service/container, và không cần đăng ký `AddScoped<BookingHandlers>()`. Các dependency như DbContext vẫn phải đăng ký đúng lifetime trong Program.
 
-Đăng ký thiếu có thể làm ứng dụng lỗi khi dựng hoặc resolve dependency; với Minimal API còn có thể làm việc suy luận nguồn tham số không như mong muốn. Ví dụ thông báo có nội dung `Unable to resolve service for type ...` cần được truy ngược về kiểu mà constructor yêu cầu và đăng ký tương ứng, không phải sửa JSON trên giao diện.
+Nếu thiếu đăng ký DI, ứng dụng có thể không dựng được endpoint hoặc không resolve được dependency. Đó là lỗi cấu hình phía server, không phải lý do để thêm DbContext/Redis connection vào JSON của trình duyệt.
 
 ## 6. Singleton, Scoped, Transient: object được dùng trong bao lâu?
 
@@ -134,7 +139,7 @@ builder.Services.AddHttpClient<ITutorClient, TutorClient>(client =>
         builder.Configuration["Services:Tutor"] ?? "http://localhost:8082"));
 ```
 
-Nó chuẩn bị một `HttpClient` có địa chỉ gốc rồi đưa client vào `TutorClient`. Trong [DependencyClients.cs](<../../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Bookings/Infrastructure/Http/TutorClient.cs>), constructor `TutorClient(HttpClient httpClient)` nhận chính client đó. Hàm `ValidateAvailabilityAsync` mới thực sự gửi HTTP tới `/internal/v1/tutors/{tutorId}/availability?...`.
+Nó chuẩn bị một `HttpClient` có địa chỉ gốc rồi đưa client vào `TutorClient`. Trong [TutorClient.cs](<../../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Bookings/Infrastructure/Http/TutorClient.cs>), constructor `TutorClient(HttpClient httpClient)` nhận chính client đó. Hàm `ValidateAvailabilityAsync` mới thực sự gửi HTTP tới `/internal/v1/tutors/{tutorId}/availability?...`.
 
 Vì thế có hai thời điểm khác nhau: **đăng ký cách gọi** lúc khởi động và **thực hiện cuộc gọi** khi handler cần kiểm lịch. Chỉ có `AddHttpClient` không chứng minh Tutor đang chạy hay trả lời được.
 
@@ -166,3 +171,9 @@ Khi ứng dụng khởi động, các đăng ký trên tạo ra “bản hướn
 Handler kiểm thời gian, lịch bận và hồ sơ bằng các dependency ấy; store thực hiện giữ chỗ trong Redis. Request kết thúc thì scope của request được dọn. Redis multiplexer và hold store singleton vẫn còn cho request tiếp theo. Bản ghi hold trong Redis cũng không bị xóa chỉ vì scope kết thúc: vòng đời của nó do nghiệp vụ release/confirm và TTL quyết định.
 
 Như vậy, DI trả lời câu hỏi **ai tạo và đưa công cụ cho handler**. Thuật toán trong handler trả lời **được phép giữ giờ nào**. Redis và PostgreSQL trả lời **các request đồng thời được phối hợp và lưu lại ra sao**. Ba phần liên quan với nhau nhưng không thay thế trách nhiệm của nhau.
+
+## 10. Ví dụ mới: ReminderWorker và ProcessDueReminders
+
+Notification đăng ký `AddSingleton<ProcessDueReminders>()`, `AddScoped<IEmailSender, SmtpEmailSender>()` và `AddHostedService<ReminderWorker>()`. Worker được host chạy nền, nhận processor qua constructor và gọi processor mỗi chu kỳ. Processor tạo scope riêng cho từng công việc để lấy NotificationDbContext và sender scoped; nó không giữ DbContext trong singleton.
+
+Vì vậy nhìn vào thư mục có thể phân biệt: `Reminders/Infrastructure/Workers` quyết định nhịp chạy; `Reminders/Application` điều phối lấy/gửi/cập nhật reminder; `Reminders/Infrastructure/Email` giao tiếp SMTP. Xem [Program Notification](../../../src/Services/Notification/TutorMatching.Notification.Api/Program.cs) và [ProcessDueReminders](../../../src/Services/Notification/TutorMatching.Notification.Api/Reminders/Application/ProcessDueReminders.cs).

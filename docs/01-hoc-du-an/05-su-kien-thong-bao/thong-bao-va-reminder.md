@@ -9,7 +9,7 @@
 
 BookingConfirmed được Notification xử lý để tạo thông báo trong ứng dụng và lịch nhắc. Với buổi 19:00 đặt đủ sớm, lịch nhắc một giờ trước rơi vào 18:00. Thông báo trong hộp thư ứng dụng và email nhắc là hai kết quả khác thời điểm; có thông báo xác nhận không có nghĩa email đã gửi.
 
-Worker chạy theo chu kỳ 15 giây, lấy lịch đã tới hạn. Nó không tạo một đồng hồ riêng trong RAM cho từng booking, nên khởi động lại vẫn có thể tìm công việc trong database. Ngay trước khi gửi email, code kiểm tra lại:
+ReminderWorker gọi ProcessDueReminders rồi nghỉ 15 giây trước lượt tiếp theo. Processor là nơi chọn lịch đã tới hạn và điều phối gửi. Nó không tạo một đồng hồ riêng trong RAM cho từng booking, nên khởi động lại vẫn có thể tìm công việc trong database. Ngay trước khi gửi email, code kiểm tra lại:
 
 **Code thật:** [SmtpEmailSender.cs](<../../../src/Services/Notification/TutorMatching.Notification.Api/Reminders/Infrastructure/Email/SmtpEmailSender.cs>)
 

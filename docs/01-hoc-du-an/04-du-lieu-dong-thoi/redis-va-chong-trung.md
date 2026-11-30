@@ -14,14 +14,14 @@ Giả sử Lan chọn gia sư T lúc 19:00, Minh chọn cùng gia sư lúc 19:30
 ```csharp
 private static string[] BuildLockKeys(Guid tutorId, Guid studentId, DateTimeOffset start)
 {
-    var starts = new[] { start.AddMinutes(-30), start, start.AddMinutes(30) };
+    var starts = new[] { start, start.AddMinutes(30) };
     return starts.Select(value => $"booking:lock:tutor:{tutorId:N}:{value.ToUnixTimeSeconds()}")
         .Concat(starts.Select(value => $"booking:lock:student:{studentId:N}:{value.ToUnixTimeSeconds()}"))
         .ToArray();
 }
 ```
 
-Với Lan, ba mốc là 18:30, 19:00, 19:30; mỗi mốc có khóa gia sư và khóa học viên, tổng sáu khóa. Thực tế phần giờ trong key được đổi thành Unix seconds, còn ví dụ dùng giờ địa phương để dễ nhìn. Với Minh, ba mốc là 19:00, 19:30, 20:00. Hai bộ trùng khóa gia sư ở 19:00 và 19:30 nên không được giữ đồng thời. Khóa học viên còn ngăn một người giữ hai gia sư trong khoảng tương ứng.
+Với Lan, hai mốc là 19:00 và 19:30; mỗi mốc có khóa gia sư và khóa học viên, tổng bốn khóa. Giờ trong key được đổi thành Unix seconds. Với Minh bắt đầu lúc 19:30, hai mốc là 19:30 và 20:00. Hai yêu cầu dùng chung khóa gia sư ở 19:30 nên chỉ một hold được tạo. Khóa học viên còn ngăn một người giữ hai gia sư trong cùng khoảng.
 
 **Ai được trước?** Redis chạy đoạn Lua này thành một thao tác nguyên tử:
 
@@ -35,13 +35,13 @@ private const string CreateScript =
     + "redis.call('set',KEYS[7],ARGV[2],'PX',ARGV[3]); return 1";
 ```
 
-Vòng đầu kiểm tra cả sáu khóa: thấy bất kỳ khóa nào tồn tại thì trả 0. Chỉ khi tất cả trống, vòng sau mới ghi sáu khóa và metadata thứ bảy, rồi trả 1. Nguyên tử ở đây có nghĩa request khác không chen vào giữa phần kiểm tra và ghi của script. Nếu tách thành nhiều lệnh riêng, cả Lan và Minh có thể cùng đọc “chưa có” trước khi ghi.
+Vòng đầu kiểm tra cả bốn khóa: thấy bất kỳ khóa nào tồn tại thì trả 0. Chỉ khi tất cả trống, vòng sau mới ghi bốn khóa và metadata thứ năm, rồi trả 1. Nguyên tử ở đây có nghĩa request khác không chen vào giữa phần kiểm tra và ghi của script. Nếu tách thành nhiều lệnh riêng, cả Lan và Minh có thể cùng đọc “chưa có” trước khi ghi.
 
 `HoldSeconds = 300` là 5 phút. `PX` nhận thời gian sống theo mili giây; lời gọi script truyền `HoldSeconds * 1000`. Hết hạn thì chỗ tạm tự được thả dù người dùng đóng tab. Đồng hồ trên giao diện chỉ diễn đạt hạn này; đồng hồ không phải cơ chế bảo vệ ở server.
 
-**Giới hạn thấy ngay từ công thức:** hold 19:00–20:00 và hold 20:00–21:00 vẫn chung khóa 19:30. Hai buổi liền kề không giao nhau theo quy tắc nghiệp vụ nhưng cách chia khóa hiện tại vẫn có thể chặn nhau. Đây là chặn dư của implementation, không phải đặc tính bắt buộc của Redis.
+**Biên liền kề:** hold 19:00–20:00 chiếm mốc 19:00 và 19:30; hold 20:00–21:00 chiếm 20:00 và 20:30. Hai tập không giao nhau, nên ca sau được phép giữ. Không chiếm mốc trước giờ bắt đầu như phiên bản cũ.
 
-Còn [ScheduleWriteLock.cs](<../../../src/BuildingBlocks/TutorMatching.BuildingBlocks/Hosting/ScheduleWriteLock.cs>) là khóa chung cho thao tác ghi booking/course, khác sáu khóa giữ chỗ trên. Khóa chung sắp thứ tự các lần ghi giữa service; khóa hold giữ quyền tạm cho người dùng; constraint PostgreSQL bảo vệ booking đã xác nhận. Ba cơ chế phục vụ ba thời điểm, không thể thay tên lẫn nhau.
+Còn [ScheduleWriteLock.cs](<../../../src/BuildingBlocks/TutorMatching.BuildingBlocks/Hosting/ScheduleWriteLock.cs>) là khóa chung cho thao tác ghi booking/course, khác bốn khóa giữ chỗ trên. Khóa chung sắp thứ tự các lần ghi giữa service; khóa hold giữ quyền tạm cho người dùng; constraint PostgreSQL bảo vệ booking đã xác nhận. Ba cơ chế phục vụ ba thời điểm, không thể thay tên lẫn nhau.
 <!-- project-walkthrough:end -->
 
 ## Race condition bằng ví dụ đơn giản
@@ -66,13 +66,11 @@ Redis thực thi script như một thao tác nguyên tử trên instance: không
 
 Atomic trong Redis không có nghĩa atomic cùng PostgreSQL. Sau script vẫn còn request HTTP, database transaction và bước cleanup; chúng là các ranh giới khác nhau.
 
-## Sáu key trong code hiện tại
+## Bốn khóa thời gian trong code hiện tại
 
-Với start là 19:00, `BuildLockKeys` tạo mốc 18:30, 19:00, 19:30 cho Tutor, và ba mốc tương ứng cho Student. Khi tạo hold mới, cả sáu key phải chưa tồn tại.
+Mỗi buổi 60 phút chiếm hai ô 30 phút. Với start là 19:00, kho giữ chỗ tạo hai khóa Tutor ở 19:00/19:30 và hai khóa Student ở cùng mốc. Lua kiểm tra cả bốn khóa trước khi ghi. Ngoài bốn khóa thời gian còn có key chứa metadata hold; đừng nhầm số khóa tranh chỗ với tổng số key được truyền vào script.
 
-Mục đích là ngăn hold chồng lấn của cùng Tutor hoặc Student. Nhưng cách chiếm ba mốc có tính **bảo thủ quá mức**: hold 19:00–20:00 chiếm key 19:30; hold 20:00–21:00 cũng muốn chiếm key 19:30. Vì thế hai buổi chỉ tiếp giáp vẫn có thể không được hold đồng thời.
-
-Đây là kết luận trực tiếp từ tập key, không phải kết quả benchmark chạy thật. PostgreSQL `[start,end)` lại cho hai booking tiếp giáp tồn tại. Hai lớp bảo vệ hiện không hoàn toàn có cùng mức cho phép. Hướng cải tiến là mô hình khóa theo các ô 30 phút thực sự bị chiếm, nhưng cần sửa và test riêng.
+19:30–20:30 trùng một ô với 19:00–20:00 nên bị chặn. 20:00–21:00 không trùng ô nào nên được phép. Cách chia ô này phù hợp quy tắc khoảng nửa mở `[start,end)` dùng ở PostgreSQL.
 
 ## Release và token của chủ khóa
 

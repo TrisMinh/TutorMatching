@@ -62,19 +62,19 @@ Ranh giới mà mô hình và từ ngữ có nghĩa nhất quán gọi là **bou
 
 **Aggregate** là nhóm dữ liệu/nghiệp vụ cần được quản lý như một đơn vị nhất quán. **Aggregate root** là điểm vào để thay đổi nhóm đó. `Booking.Cancel()` kiểm người tham gia và chuyển trạng thái thay vì để caller tùy ý gán trạng thái.
 
-Tuy vậy, không phải mọi quy tắc đều nằm trong entity hiện tại. Kiểm hạn hủy nằm trong endpoint; Course dùng nhiều property có setter công khai và nghiệp vụ ở endpoint. Vì vậy mã có áp dụng ý tưởng DDD nhưng chưa phải một mô hình miền phong phú đồng đều trên mọi service.
+Tuy vậy, không phải mọi quy tắc đều nằm trong entity hiện tại. Kiểm hạn hủy nằm trong `Bookings/Application/CancelAsync.cs`; Course dùng nhiều property có setter công khai và các use case trong `Courses/Application` điều phối nghiệp vụ. Vì vậy mã có áp dụng ý tưởng DDD nhưng chưa phải một mô hình miền phong phú đồng đều trên mọi service.
 
 ## ASP.NET Core và Minimal API
 
-ASP.NET Core nhận HTTP, chọn endpoint, liên kết input vào tham số C#, gọi handler và tạo response. Dự án dùng **Minimal API**, ví dụ `MapPost("/holds", CreateHoldAsync)` thay vì bắt buộc tạo lớp Controller.
+ASP.NET Core nhận HTTP, chọn endpoint, liên kết input vào tham số C#, gọi handler và tạo response. Dự án dùng **Minimal API**, ví dụ `MapPost("/holds", ...)` nhận input/dependency rồi gọi `BookingHandlers.CreateHoldAsync(...)` thay vì bắt buộc tạo lớp Controller.
 
-`MapGroup("/api/v1/bookings")` gom tiền tố và chính sách chung. Handler có thể nhận `ClaimsPrincipal`, DbContext, HTTP client, `TimeProvider` và `CancellationToken` qua tham số.
+`MapGroup("/api/v1/bookings")` gom tiền tố và chính sách chung. Lambda của endpoint nhận `ClaimsPrincipal`, DbContext, HTTP client, `TimeProvider` và `CancellationToken` qua tham số. Nó truyền các giá trị cần thiết vào use case Application. `HttpContext` được đổi thành `CallerContext`; kết quả Application được đổi sang HTTP qua `ToHttpResult()`.
 
 **Model binding** là bước framework đọc route/query/body để đưa vào tham số. Chẳng hạn `reasonCode` của hủy booking là query string; `ConfirmBookingRequest` được đọc từ JSON body. Đặt sai vị trí dữ liệu có thể khiến request bị từ chối trước khi nghiệp vụ chạy.
 
 ## Dependency Injection — truyền công cụ vào nơi cần dùng
 
-Scheduling cần nơi giữ hold nhưng không nên tự tạo kết nối Redis ở từng handler. `Program.cs` đăng ký `IBookingHoldStore` với `RedisBookingHoldStore`. Framework truyền đối tượng đó vào handler khi cần. Đây là **DI**.
+Scheduling cần nơi giữ hold nhưng không nên tự tạo kết nối Redis ở từng handler. `Program.cs` đăng ký `IBookingHoldStore` với `RedisBookingHoldStore`. Framework truyền đối tượng đó vào lambda của endpoint. Lambda gọi phương thức Application và truyền tiếp object; các lớp `*Handlers` là static partial, không được DI tự tạo instance. Đây là **DI**.
 
 Lợi ích là tách “cần khả năng giữ chỗ” khỏi “giữ chỗ bằng Redis”. Khi kiểm thử, có thể thay bằng một hiện thực khác ở đúng ranh giới; khi chạy thật vẫn dùng Redis.
 

@@ -9,68 +9,37 @@
 <!-- project-walkthrough:start -->
 ## Từ ô chọn ngày đến danh sách giờ trống
 
-Màn hình chọn lịch trong [BookingFlow.tsx](<../../../src/Web/TutorMatching.Web/src/features/student/BookingFlow.tsx>) gọi `searchAvailableTutors` rồi lấy `availableSlots` của gia sư đang xem. Gateway ghép hai nguồn: Tutor biết gia sư khai báo rảnh lúc nào; Scheduling biết những khoảng đã được đặt.
+BookingFlow gửi ngày, múi giờ và Tutor ID đang xem tới API search. Endpoint ở `Search/Api` nhận request và gọi [SearchCompositionService.cs](../../../src/Gateway/TutorMatching.Gateway/Search/Application/SearchCompositionService.cs). Service này thu thập availability Tutor, booking, session khóa học và giờ bận Student; frontend không tự nối database của các service.
 
-**Bước 1 — lấy hồ sơ đúng môn:**
+**Bước 1 — đọc giờ bận và tìm hồ sơ.** Gateway gọi Student lấy busy-slots, rồi duyệt từng trang 100 hồ sơ Tutor. `sourcePage` là trang nguồn dùng để thu thập ứng viên, khác `page` mà người dùng yêu cầu trên kết quả đã lọc. Khi truyền Tutor ID, bộ lọc được gửi ngay tới Tutor API.
 
-**Code thật:** [SearchCompositionService.cs](<../../../src/Gateway/TutorMatching.Gateway/Search/Application/SearchCompositionService.cs>)
+**Bước 2 — lấy booking và course song song.** Trích từ Application:
 
 ```csharp
-var tutorClient = httpClientFactory.CreateClient("tutor");
-using var tutorRequest = new HttpRequestMessage(
-    HttpMethod.Get,
-    $"/api/v1/tutors?subjectId={subjectId:D}&page={page}&pageSize={pageSize}");
-CopyAuthorization(tutorRequest, authorization);
-using var tutorResponse = await tutorClient.SendAsync(tutorRequest, cancellationToken);
-tutorResponse.EnsureSuccessStatusCode();
-var tutors = await tutorResponse.Content.ReadFromJsonAsync<TutorSearchResponse>(cancellationToken)
-    ?? throw new HttpRequestException("Tutor service returned an empty response.");
+var payload = new { tutorIds = tutors.Items.Select(t => t.Id).ToArray(), fromUtc, toUtc };
+var bookingsTask = ReadAsync<BookedSlotResponse>("scheduling",
+    new(HttpMethod.Post, "/internal/v1/slots/query") { Content = JsonContent.Create(payload) }, authorization, cancellationToken);
+var coursesTask = ReadAsync<BookedSlotResponse>("tutor",
+    new(HttpMethod.Post, "/internal/v1/course-slots/query") { Content = JsonContent.Create(payload) }, authorization, cancellationToken);
+await Task.WhenAll(bookingsTask, coursesTask);
 ```
 
-`CreateClient("tutor")` lấy client có địa chỉ Tutor service. `subjectId` là môn; `page/pageSize` giới hạn hồ sơ. `CopyAuthorization` chuyển tiếp thông tin đăng nhập. JSON trả về được chuyển thành đối tượng C# để tiếp tục xử lý.
+Mỗi request mang nhiều Tutor ID nên không cần một request cho từng gia sư. Hai response còn phải cung cấp lịch của Student hiện tại; nếu thiếu dữ liệu cần thiết, code báo lỗi thay vì xem như học viên hoàn toàn rảnh.
 
-**Bước 2 — lấy lịch đã đặt của các hồ sơ đó:**
-
-**Code thật:** [SearchCompositionService.cs](<../../../src/Gateway/TutorMatching.Gateway/Search/Application/SearchCompositionService.cs>)
+**Bước 3 — thuật toán Domain loại giờ trùng.** [SlotComposer.cs](../../../src/Gateway/TutorMatching.Gateway/Search/Domain/SlotComposer.cs) gộp các khoảng bận trước, rồi duyệt giờ bắt đầu theo thứ tự:
 
 ```csharp
-var schedulingClient = httpClientFactory.CreateClient("scheduling");
-using var slotRequest = new HttpRequestMessage(HttpMethod.Post, "/internal/v1/slots/query")
+foreach (var start in windows.SelectMany(w => Starts(w, fromUtc, toUtc)).Distinct().Order())
 {
-    Content = JsonContent.Create(new
-    {
-        tutorIds = tutors.Items.Select(item => item.Id).Distinct().ToArray(),
-        fromUtc,
-        toUtc,
-    }),
-};
-CopyAuthorization(slotRequest, authorization);
-using var slotResponse = await schedulingClient.SendAsync(slotRequest, cancellationToken);
-slotResponse.EnsureSuccessStatusCode();
-var booked = await slotResponse.Content.ReadFromJsonAsync<BookedSlotResponse>(cancellationToken)
-    ?? throw new HttpRequestException("Scheduling service returned an empty response.");
+    while (index < merged.Count && merged[index].EndAtUtc <= start) index++;
+    if (index == merged.Count || merged[index].StartAtUtc >= start.AddHours(1))
+        result.Add(new(start, start.AddHours(1)));
+}
 ```
 
-Một yêu cầu mang nhiều `tutorIds`, tránh gọi riêng từng gia sư. `fromUtc/toUtc` là hai mốc UTC bao quanh ngày địa phương học viên chọn. Gateway không đọc trực tiếp hai database.
+`index` bỏ qua những khoảng bận đã kết thúc. Nếu khoảng bận kế tiếp bắt đầu từ lúc buổi 60 phút kết thúc trở đi, candidate không bị chặn. Ví dụ availability 19–21 giờ với lịch bận 19:30–20:30 thì các candidate 19:00, 19:30 và 20:00 đều bị loại.
 
-**Bước 3 — loại những giờ bị trùng:**
-
-**Code thật:** [SlotComposer.cs](<../../../src/Gateway/TutorMatching.Gateway/Search/Domain/SlotComposer.cs>)
-
-```csharp
-var booked = bookedSlots.ToArray();
-return windows
-    .SelectMany(window => Starts(window, fromUtc, toUtc))
-    .Distinct()
-    .OrderBy(start => start)
-    .Where(start => !booked.Any(slot => start < slot.EndAtUtc && slot.StartAtUtc < start.AddHours(1)))
-    .Select(start => new AvailableSlot(start, start.AddHours(1)))
-    .ToArray();
-```
-
-Ví dụ gia sư rảnh 19:00–21:00 thì sinh giờ bắt đầu 19:00, 19:30, 20:00, mỗi buổi 60 phút. Nếu booking 19:30–20:30 đã tồn tại, cả ba ứng viên đều bị loại. Hai dấu `<` kiểm tra khoảng thời gian giao nhau, không chỉ so giờ bắt đầu.
-
-Danh sách này chưa giữ chỗ và chưa loại hết hold Redis hay xung đột khóa học. Vì vậy thấy giờ trống rồi bấm Continue vẫn có thể nhận xung đột. `Total` lấy trước khi lọc giờ trống nên có thể lớn hơn số người đặt được. Màn hình chọn lịch lấy tối đa 100 hồ sơ rồi tìm gia sư trong trang đó; gia sư ngoài trang cũng có thể không xuất hiện ở bước này.
+**Bước 4 — trả trang kết quả.** Chỉ Tutor còn ít nhất một slot được đưa vào tập phù hợp. Sau khi duyệt các trang nguồn, Gateway sắp xếp, tính total và lấy trang kết quả. Danh sách này chưa giữ chỗ Redis; Continue/Confirm vẫn kiểm tra lại vì lịch có thể thay đổi.
 <!-- project-walkthrough:end -->
 
 ## Gateway là cửa vào, không phải người quyết định mọi việc
@@ -110,15 +79,15 @@ Student hỏi: “Ngày này, môn này, gia sư nào có giờ trống?”. Tut
 
 `GET /api/v1/search/available-tutors` nằm ngay trong Gateway. `SearchCompositionService` thực hiện:
 
-1. Chuẩn hóa page tối thiểu 1 và pageSize từ 1 đến 100.
-2. Chuyển ngày theo timezone thành hai mốc UTC.
-3. Gọi Tutor để lấy **một trang** gia sư có môn phù hợp.
-4. Nếu trang không có người, trả rỗng ngay.
-5. Lấy các Tutor ID rồi gọi một batch `POST /internal/v1/slots/query` tới Scheduling.
-6. Với từng Tutor, sinh slot từ availability, bỏ slot trùng booking.
-7. Bỏ Tutor không còn slot, trả kết quả.
+1. Chuẩn hóa page/pageSize và đổi ngày theo múi giờ thành khoảng UTC; loại giờ quá khứ hoặc ngoài 90 ngày.
+2. Đọc giờ bận người dùng khai báo từ Student.
+3. Lấy từng trang 100 hồ sơ Tutor theo môn, ID hoặc từ khóa.
+4. Với ID của trang đó, gọi batch booking ở Scheduling và batch course ở Tutor **song song**.
+5. Ghép giờ bận Tutor với booking/course của Student và lịch bận khai báo.
+6. Gọi `Search/Domain/SlotComposer.cs` để tìm các slot còn phù hợp; bỏ Tutor không còn slot.
+7. Duyệt hết các trang ứng viên, sắp xếp tập phù hợp, tính total rồi lấy trang kết quả người dùng yêu cầu.
 
-Hai request chính đi **tuần tự** vì request thứ hai cần ID từ request thứ nhất. Batch tránh gọi Scheduling một lần cho mỗi gia sư, nhưng không có nghĩa hai dependency được gọi song song.
+Lấy hồ sơ phải diễn ra trước vì batch cần Tutor ID. Sau đó hai truy vấn booking/course được chờ bằng `Task.WhenAll`. Vì vậy không mô tả cả quy trình là hoàn toàn tuần tự hoặc hoàn toàn song song.
 
 ## Ví dụ tính slot được giải trọn vẹn
 
@@ -138,21 +107,19 @@ Không có 11:30–12:30 vì vượt availability. Nếu booking đã có là 10
 
 `SlotComposer` còn cắt availability theo ngày đang truy vấn, làm tròn start lên mốc 00/30, loại trùng bằng `Distinct`, rồi sắp xếp tăng dần.
 
-## Độ phức tạp không phải một thuật ngữ trang trí
+## Thuật toán tránh so sánh lại mọi khoảng bận
 
-Nếu có C candidate và B booking, mỗi candidate kiểm với các booking, nên bước lọc khoảng **O(C × B)**. Chẳng hạn 20 candidate và 10 booking có thể cần khoảng 200 lần so sánh. Mã chưa dùng interval tree hay thuật toán tìm khoảng tối ưu phức tạp.
+`SlotComposer` sắp xếp B khoảng bận rồi gộp các khoảng giao nhau/tiếp giáp. Nó sinh, loại trùng và sắp xếp C giờ bắt đầu ứng viên, sau đó dùng một chỉ số tiến dần qua danh sách bận. Khi khoảng bận kết thúc trước một candidate, các candidate sau cũng không cần xét lại khoảng ấy.
 
-Giới hạn trang và batch giúp bài toán nhỏ hơn. Nếu dữ liệu lớn, có thể chuyển sang thuật toán trên các khoảng đã sắp xếp hoặc read model phù hợp; đó là hướng cải tiến, không phải cơ chế hiện tại.
+Bước sắp xếp tốn khoảng O(B log B + C log C), bước gộp/quét tốn O(B + C). Đây là chi phí xử lý khoảng trong bộ nhớ; chưa tính HTTP, database hay số trang hồ sơ phải tải. Duyệt hết ứng viên cho kết quả total chính xác hơn nhưng có thể tốn thời gian khi dữ liệu tăng.
 
-## Vì sao search có thể có total lớn nhưng items ít?
+## Total là số Tutor còn slot sau lọc
 
-`total` lấy từ kết quả Tutor **trước khi** bỏ người không còn slot. Ví dụ Tutor trả total 50, một trang 10 người; chỉ 3 người có slot thì response có 3 items nhưng total vẫn 50. Đây không phải tổng 50 người chắc chắn còn giờ trống.
-
-Lọc sau phân trang có thể tạo trang rỗng dù trang sau vẫn có người phù hợp. Tài liệu API cần diễn đạt đúng nghĩa `total`, hoặc thiết kế lại cách phân trang nếu UX muốn “tổng số gia sư còn trống”.
+Ví dụ tìm được 50 hồ sơ theo môn nhưng chỉ 13 người còn giờ phù hợp, response có `total = 13`. Với pageSize 10, trang đầu có tối đa 10 người, trang sau tối đa 3 người. `total` không còn lấy nguyên từ một trang Tutor trước lọc availability.
 
 ## Search là gợi ý, confirm mới là quyết định
 
-Composition hiện loại confirmed booking; không trừ đầy đủ Redis hold, lịch course và lịch cá nhân Student trong kết quả này. Luồng tạo hold/confirm còn kiểm availability và conflict ở service. Vì thế bấm một slot vừa hiện trên màn hình vẫn có thể bị từ chối hợp lệ.
+Composition hiện xét confirmed booking, lịch course và lịch cá nhân Student đã khai báo; chưa trừ toàn bộ hold Redis đang tồn tại. Luồng tạo hold/confirm còn kiểm availability và conflict ở service. Vì thế bấm một slot vừa hiện trên màn hình vẫn có thể bị từ chối hợp lệ.
 
 Không nên để UI biến lỗi 409 thành “hệ thống hỏng”. Thông điệp đúng là lịch đã thay đổi, cần chọn thời gian khác.
 
