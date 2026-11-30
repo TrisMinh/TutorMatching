@@ -1,3 +1,5 @@
+// Điều chỉnh vùng hiển thị cài đặt theo kích thước viewport và dọn listener khi gỡ component.
+
 import {useLayoutEffect,useRef,type ReactNode} from 'react';
 
 // Preserve the illustration and form proportions; scale the composition only when needed.

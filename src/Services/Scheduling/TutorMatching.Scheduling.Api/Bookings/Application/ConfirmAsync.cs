@@ -14,9 +14,11 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Scheduling.Api.Bookings.Application;
 public static partial class BookingHandlers
 {
+    // Xác minh hold và kiểm tra lại lịch; lưu booking cùng outbox trong một transaction rồi dọn hold.
     public static async Task<ApplicationResult> ConfirmAsync(ConfirmBookingRequest request, ClaimsPrincipal principal, CallerContext httpContext, SchedulingDbContext dbContext, IBookingHoldStore holdStore, ITutorClient tutorClient, StudentBusyClient busyClient, TimeProvider timeProvider, ILoggerFactory loggerFactory, CancellationToken cancellationToken)
     {
         var existing = await dbContext.Bookings.AsNoTracking().SingleOrDefaultAsync(booking => booking.SourceHoldId == request.HoldId, cancellationToken);
+        // Yêu cầu xác nhận có thể được gửi lại: chỉ trả booking cũ khi đúng chủ sở hữu và token hold gốc.
         if (existing is not null)
         {
             if (existing.StudentUserId != GetUserId(principal))
@@ -47,6 +49,7 @@ public static partial class BookingHandlers
         booking.SetCancellationPolicy(hold.CancellationNoticeHours);
         var correlationId = GetCorrelationId(httpContext);
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        // Booking và outbox được ghi cùng transaction: lưu booking thành công thì luôn có sự kiện chờ gửi.
         dbContext.Bookings.Add(booking);
         dbContext.OutboxMessages.Add(OutboxMessage.BookingConfirmed(booking, correlationId, Activity.Current?.Id, now));
         try
@@ -62,6 +65,7 @@ public static partial class BookingHandlers
 
         try
         {
+            // Booking đã commit; dọn hold lỗi sẽ được TTL xử lý, không đảo ngược booking đã lưu.
             await holdStore.ReleaseAsync(hold, cancellationToken);
         }
         catch (Exception exception)when (exception is StackExchange.Redis.RedisException or OperationCanceledException)

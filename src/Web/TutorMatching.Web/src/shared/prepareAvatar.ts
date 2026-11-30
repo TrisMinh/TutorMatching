@@ -1,3 +1,5 @@
+// Kiểm tra file ảnh, thu nhỏ/nén ở trình duyệt và trả data URL trong giới hạn trước khi lưu hồ sơ.
+
 export const MAX_AVATAR_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_AVATAR_DATA_LENGTH = 1_800_000;
 

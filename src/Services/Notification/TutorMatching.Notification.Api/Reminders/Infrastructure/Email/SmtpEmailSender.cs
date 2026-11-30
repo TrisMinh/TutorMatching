@@ -1,3 +1,5 @@
+// Kiểm tra buổi học/người nhận và tùy chọn tài khoản trước khi gửi email nhắc lịch qua SMTP.
+
 using TutorMatching.Notification.Api.Infrastructure.Persistence;
 using TutorMatching.Notification.Api.Reminders.Application;
 using TutorMatching.BuildingBlocks.Email;

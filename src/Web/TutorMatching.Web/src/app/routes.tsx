@@ -13,6 +13,7 @@ export type AppRoute = {
   access?: AccountRole;
 };
 
+// Hiển thị trang không tìm thấy khi URL không khớp route đã đăng ký.
 export function NotFoundFoundation() {
   return (
     <main className="foundation-screen">

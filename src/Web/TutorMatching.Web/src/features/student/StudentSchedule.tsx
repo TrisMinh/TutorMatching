@@ -8,6 +8,7 @@ import { Button } from '../../design-system/Button';
 const zone = 'Asia/Ho_Chi_Minh';
 const localDate = (value: string | Date) => new Intl.DateTimeFormat('en-CA', {timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));
 const time = (value: string) => new Date(value).toLocaleTimeString('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit'});
+// Hiển thị booking theo tuần ở múi giờ Việt Nam, cho chọn buổi để xem chi tiết.
 export function StudentSchedule() {
   const [anchor,setAnchor] = useState(() => localDate(new Date()));
   const [selected,setSelected] = useState('');

@@ -8,6 +8,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Profiles.Application;
 public static partial class TutorHandlers
 {
+    // Kiểm tra môn học rồi thay danh sách môn dạy của gia sư.
     public static async Task<ApplicationResult> ReplaceSubjectsAsync(IReadOnlyCollection<TutorSubjectRequest> request, ClaimsPrincipal principal, TutorDbContext dbContext, CancellationToken cancellationToken)
     {
         var userId = GetUserId(principal);

@@ -1,3 +1,5 @@
+// Khởi động Scheduling: PostgreSQL, Redis giữ chỗ, clients kiểm lịch và worker gửi outbox.
+
 using TutorMatching.Scheduling.Api.Bookings.Api;
 using TutorMatching.Scheduling.Api.Bookings.Application.Ports;
 using TutorMatching.Scheduling.Api.Bookings.Infrastructure.Http;
@@ -10,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
 using TutorMatching.BuildingBlocks.Hosting;
 
+// Tạo ứng dụng và đăng ký các dependency; các thành phần được lấy qua DI khi xử lý request.
 var builder = WebApplication.CreateBuilder(args)
     .AddTutorMatchingApi("scheduling");
 builder.Services.AddDbContext<SchedulingDbContext>(options =>
@@ -30,6 +33,7 @@ builder.Services.AddHttpClient<StudentBusyClient>(client => {client.BaseAddress 
 builder.Services.AddHostedService<OutboxPublisher>();
 builder.Services.AddDependencyReadiness("database",(sp,ct)=>sp.GetRequiredService<SchedulingDbContext>().Database.CanConnectAsync(ct));
 builder.Services.AddDependencyReadiness("redis",async(sp,ct)=>{await sp.GetRequiredService<StackExchange.Redis.IConnectionMultiplexer>().GetDatabase().PingAsync().WaitAsync(ct);return true;});
+// Hoàn tất đăng ký, tạo ứng dụng rồi bật middleware và ánh xạ các nhóm API.
 var app = builder.Build();
 
 app.MapTutorMatchingDefaults();
@@ -46,6 +50,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     }
 }
 
+// Bắt đầu nhận request và chạy các background service đã đăng ký.
 app.Run();
 
 public partial class Program;

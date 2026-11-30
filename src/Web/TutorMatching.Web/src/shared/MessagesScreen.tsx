@@ -11,8 +11,10 @@ const errorText=(error:unknown)=>error instanceof Error?error.message:'Unable to
 const initials=(name:string)=>name.split(/\s+/).filter(Boolean).slice(0,2).map(word=>word[0]).join('').toUpperCase();
 const clock=(value:string)=>new Date(value).toLocaleTimeString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'});
 const day=(value:string)=>new Date(value).toLocaleDateString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',day:'numeric',month:'short',year:'numeric'});
+// Gộp tin cũ/mới theo ID để tránh lặp rồi sắp xếp đúng thứ tự.
 function mergeMessages(current:ChatMessage[],incoming:ChatMessage[]){return [...new Map([...current,...incoming].map(item=>[item.id,item])).values()].sort((a,b)=>a.id-b.id);}
 
+// Quản lý danh sách hội thoại, tải tin cũ, polling tin mới, gửi tin và cập nhật mốc đã đọc.
 export function MessagesScreen({mode='student'}:{mode?:'student'|'tutor'}){
  const [params,setParams]=useSearchParams(),id=params.get('conversation')??'',tutorId=params.get('tutor');
  const [conversations,setConversations]=useState<Conversation[]>([]),[total,setTotal]=useState(0),[pages,setPages]=useState(1);

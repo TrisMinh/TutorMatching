@@ -7,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Student.Api.Profiles.Application;
 public static partial class StudentHandlers
 {
+    // Lưu một gia sư vào danh sách yêu thích của học sinh hiện tại.
     public static async Task<ApplicationResult> SaveTutor(Guid tutorId, ClaimsPrincipal user, StudentDbContext db, StudentProfileBootstrap bootstrap, IHttpClientFactory clients, IConfiguration config, CancellationToken ct)
     {
         var uid = GetUserId(user);

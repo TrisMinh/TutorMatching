@@ -1,3 +1,5 @@
+// Gộp khóa học và booking đã xác nhận thành lịch cá nhân có cùng định dạng để Web hiển thị.
+
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -6,6 +8,7 @@ namespace TutorMatching.Gateway.Schedule.Application;
 
 public sealed class ScheduleCompositionService(IHttpClientFactory clients)
 {
+    // Lấy khóa học và booking song song, lọc khoảng ngày rồi bổ sung tên gia sư/môn để tạo lịch chung.
     public async Task<IReadOnlyList<ScheduleCourse>> ReadAsync(string authorization, DateTimeOffset? from,
         DateTimeOffset? to, CancellationToken ct)
     {
@@ -37,6 +40,7 @@ public sealed class ScheduleCompositionService(IHttpClientFactory clients)
         }
         return courses.OrderBy(c=>c.Sessions.Min(s=>s.StartAtUtc)).ThenBy(c=>c.Id,StringComparer.Ordinal).ToArray();
     }
+    // Gọi một service với token người dùng và timeout 5 giây, yêu cầu response có dữ liệu.
     private async Task<T> Read<T>(string name,string path,string authorization,CancellationToken ct)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get,path);

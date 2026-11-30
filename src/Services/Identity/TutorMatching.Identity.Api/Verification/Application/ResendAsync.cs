@@ -8,6 +8,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Identity.Api.Verification.Application;
 public static partial class EmailVerificationHandlers
 {
+    // Kiểm tra điều kiện gửi lại rồi phát mã xác minh mới, có khoảng chờ giữa các lần gửi.
     public static async Task<ApplicationResult> ResendAsync(ResendInput input, IdentityDbContext db, EmailVerificationService service, TimeProvider clock, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(input.Email) || input.Email.Length > 320)

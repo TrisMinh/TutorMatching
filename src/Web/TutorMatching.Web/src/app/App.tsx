@@ -6,6 +6,7 @@ import { browserSession, type AccountRole } from '../api';
 import { appRoutes } from './routes';
 import { PersistentAppLayout } from '../shared/AppShell';
 
+// Chọn điều hướng theo phiên đăng nhập và vai trò; kiểm tra UI này không thay thế phân quyền ở backend.
 export function ProtectedRoute({ children, role }: { children: ReactNode; role: AccountRole }) {
   if (import.meta.env.VITE_DISABLE_AUTH_GUARD === 'true') return children;
   const session = browserSession.load();
@@ -16,6 +17,7 @@ export function ProtectedRoute({ children, role }: { children: ReactNode; role: 
   return <ProfileCompletionGate role={role}>{children}</ProfileCompletionGate>;
 }
 
+// Ghép router và layout theo vai trò, bao các trang cần đăng nhập bằng ProtectedRoute.
 export function App() {
   return (
     <>

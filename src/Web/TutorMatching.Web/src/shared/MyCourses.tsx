@@ -9,6 +9,7 @@ import { useGatewayResource } from '../api/useGatewayResource';
 import { AppShell } from './AppShell';
 import './my-courses.css';
 
+// Hiển thị các khóa học để khám phá và đi đến chi tiết.
 function CourseDiscovery({preview=false}:{preview?:boolean}) {
   const load=useCallback(()=>gatewayClient.listCourses(),[]);
   const {data:courses,loading,error,reload}=useGatewayResource<Course[]>(load,[]);
@@ -19,6 +20,7 @@ function CourseDiscovery({preview=false}:{preview?:boolean}) {
   </section>;
 }
 
+// Quản lý danh sách khóa học của người dùng, chọn khóa và mở editor khi ở vai trò Tutor.
 export function MyCourses({mode='student'}:{mode?:'student'|'tutor'}) {
   const load=useCallback(()=>gatewayClient.listMyCourses(),[]);
   const {data:courses,loading,error,reload}=useGatewayResource<Course[]>(load,[]);

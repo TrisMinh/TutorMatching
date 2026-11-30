@@ -1,3 +1,5 @@
+// Tải/lưu tùy chọn tài khoản theo vai trò, giữ version để backend phát hiện cập nhật từ dữ liệu cũ.
+
 import {useCallback,useEffect,useState} from 'react';
 import {gatewayClient,type AccountPreferences} from '../api';
 import {Button} from '../design-system/Button';

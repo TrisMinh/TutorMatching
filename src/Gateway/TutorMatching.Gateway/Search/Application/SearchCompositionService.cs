@@ -1,3 +1,5 @@
+// Tổng hợp lịch rảnh Tutor, booking Scheduling, buổi học khóa và lịch bận Student để tìm gia sư khả dụng.
+
 using TutorMatching.Gateway.Search.Domain;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -6,6 +8,7 @@ namespace TutorMatching.Gateway.Search.Application;
 
 public sealed class SearchCompositionService(IHttpClientFactory httpClientFactory, TimeProvider timeProvider)
 {
+    // Đổi ngày địa phương sang UTC, lấy lịch từ các service, loại giờ bận rồi mới sắp xếp/phân trang kết quả.
     public async Task<AvailableTutorSearchResponse> SearchAsync(
         Guid? subjectId,
         DateOnly date,
@@ -69,6 +72,7 @@ public sealed class SearchCompositionService(IHttpClientFactory httpClientFactor
         return new(ordered.Skip((int)offset).Take(pageSize).ToArray(), page, pageSize, matches.Count, now, false);
     }
 
+    // Gọi service với token của người dùng và đọc JSON; dữ liệu thiếu/lỗi thì báo lỗi thay vì suy đoán lịch rảnh.
     private async Task<T> ReadAsync<T>(string client, HttpRequestMessage request, string authorization, CancellationToken ct)
     {
         using (request)
@@ -81,6 +85,7 @@ public sealed class SearchCompositionService(IHttpClientFactory httpClientFactor
         }
     }
 
+    // Tính hai mốc UTC của ngày theo múi giờ người dùng, kiểm tra mốc giờ địa phương không hợp lệ.
     private static (DateTimeOffset FromUtc, DateTimeOffset ToUtc) UtcDayRange(DateOnly date, TimeZoneInfo zone)
     {
         var localStart = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
@@ -94,6 +99,7 @@ public sealed class SearchCompositionService(IHttpClientFactory httpClientFactor
             new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(localEnd, zone), TimeSpan.Zero));
     }
 
+    // Gắn Authorization hợp lệ vào request gửi tiếp đến service.
     private static void CopyAuthorization(HttpRequestMessage request, string authorization)
     {
         if (AuthenticationHeaderValue.TryParse(authorization, out var value))

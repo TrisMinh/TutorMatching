@@ -9,6 +9,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Notification.Api.Messaging.Application;
 public static partial class ConversationHandlers
 {
+    // Phân trang hội thoại của người gọi và bổ sung tên người đối thoại.
     public static async Task<ApplicationResult> List(int? page, int? pageSize, ClaimsPrincipal user, NotificationDbContext db, IHttpClientFactory clients, IConfiguration configuration, CancellationToken ct)
     {
         var number = Math.Clamp(page ?? 1, 1, 100000);

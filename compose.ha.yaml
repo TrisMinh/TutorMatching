@@ -6,7 +6,9 @@ x-single-instance: &single-instance
     DOTNET_GCHeapHardLimit: '0x10000000'
     Diagnostics__ExposeInstance: 'true'
 
+# File bổ sung dùng cùng compose.yaml để cấu hình HAProxy và số replica của các ứng dụng.
 services:
+  # HAProxy tìm instance qua Docker DNS và chỉ chuyển request đến backend vượt qua readiness check.
   service-lb:
     image: haproxy:3.2-alpine
     restart: unless-stopped

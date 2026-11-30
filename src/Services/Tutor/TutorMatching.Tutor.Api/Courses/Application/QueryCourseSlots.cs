@@ -7,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Courses.Application;
 public static partial class CourseHandlers
 {
+    // Trả các khoảng giờ khóa học chiếm dụng để phối hợp tìm giờ trống và kiểm tra lịch.
     public static async Task<ApplicationResult> QueryCourseSlots(CourseSlotQuery request, ClaimsPrincipal user, TutorDbContext db, CancellationToken ct)
     {
         if (request.ToUtc <= request.FromUtc || request.ToUtc - request.FromUtc > TimeSpan.FromDays(7) || request.TutorIds.Count > 100)

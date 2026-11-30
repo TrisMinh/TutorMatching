@@ -6,6 +6,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Student.Api.Profiles.Application;
 public static partial class StudentHandlers
 {
+    // Tra hồ sơ theo UserId trong phạm vi quyền mà API đã kiểm tra.
     public static async Task<ApplicationResult> GetByUserIdAsync(Guid userId, StudentDbContext dbContext, StudentProfileBootstrap bootstrap, CancellationToken cancellationToken)
     {
         await bootstrap.EnsureAsync(userId, cancellationToken);

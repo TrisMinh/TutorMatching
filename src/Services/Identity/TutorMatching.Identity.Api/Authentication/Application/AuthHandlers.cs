@@ -1,3 +1,5 @@
+// Các hàm dùng chung cho đăng nhập/refresh: khóa family, chuẩn hóa lỗi và dữ liệu token trả về.
+
 using TutorMatching.Identity.Api.Authentication.Infrastructure.Security;
 using TutorMatching.Identity.Api.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +9,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Identity.Api.Authentication.Application;
 public static partial class AuthHandlers
 {
+    // Khóa transaction theo family của refresh token để các request xoay/thu hồi cùng chuỗi được phối hợp.
     private static async Task LockRefreshFamilyAsync(IdentityDbContext db, string hash, CancellationToken ct)
     {
         if (!db.Database.IsRelational())
@@ -19,6 +22,7 @@ public static partial class AuthHandlers
     }
 
     private static ApplicationResult Unauthorized() => ApplicationResult.Problem(title: "Invalid credentials or session.", type: "https://tutormatching.local/problems/invalid-credentials", statusCode: 401);
+    // Chọn dữ liệu token được trả cho client; không đưa hash lưu nội bộ vào response.
     private static object ToResponse(TokenPair pair) => new
     {
         pair.AccessToken,

@@ -7,6 +7,7 @@ namespace TutorMatching.BuildingBlocks.Email;
 public sealed record SmtpSettings(string Host, int Port, bool EnableSsl, string From,
     string? Username = null, string? Password = null)
 {
+    // Đọc cấu hình email, chọn Mailpit/Gmail hoặc SMTP trực tiếp; báo lỗi sớm nếu cấu hình thiếu/sai.
     public static SmtpSettings FromConfiguration(IConfiguration config)
     {
         var provider = config["Email:Provider"]?.Trim().ToLowerInvariant();
@@ -36,6 +37,7 @@ public sealed record SmtpSettings(string Host, int Port, bool EnableSsl, string 
             config["Email:Username"], config["Email:Password"]);
     }
 
+    // Tạo kết nối SMTP theo cấu hình đã đọc và gắn thông tin đăng nhập khi có.
     public SmtpClient CreateClient()
     {
         var client = new SmtpClient(Host, Port) { EnableSsl = EnableSsl };
@@ -44,5 +46,6 @@ public sealed record SmtpSettings(string Host, int Port, bool EnableSsl, string 
         return client;
     }
 
+    // Chỉ mô tả host/port/TLS, không đưa mật khẩu vào chuỗi có thể được ghi log.
     public override string ToString() => $"SMTP {Host}:{Port} (TLS={EnableSsl})";
 }

@@ -1,3 +1,5 @@
+// Thông báo của một người nhận, liên kết sự kiện/booking và trạng thái đã đọc.
+
 using System.Text.Json.Serialization;
 
 namespace TutorMatching.Notification.Api.Notifications.Domain;
@@ -19,6 +21,7 @@ public sealed class NotificationItem
     public DateTimeOffset CreatedAtUtc { get; private set; }
     public DateTimeOffset? ReadAtUtc { get; private set; }
 
+    // Tạo thông báo cho một người nhận từ sự kiện nguồn và booking liên quan.
     public static NotificationItem Create(
         Guid recipientUserId,
         Guid bookingId,
@@ -44,6 +47,7 @@ public sealed class NotificationItem
         };
     }
 
+    // Chỉ người nhận được đánh dấu đã đọc; trả kết quả để caller biết có thay đổi hay không.
     public bool MarkRead(Guid actorUserId, DateTimeOffset now)
     {
         if (actorUserId != RecipientUserId)

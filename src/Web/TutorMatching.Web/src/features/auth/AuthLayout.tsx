@@ -30,6 +30,7 @@ type AuthLayoutProps = {
   slideTitle: string;
 };
 
+// Hiển thị nhận diện thương hiệu trên các trang tài khoản.
 export function Brand() {
   return (
     <a aria-label="Teach. home" className="auth-brand" href="/">
@@ -39,6 +40,7 @@ export function Brand() {
   );
 }
 
+// Khung giao diện dùng chung cho đăng nhập/đăng ký và các bước xác minh tài khoản.
 export function AuthLayout({ children, screen, slideNumber, slideTitle }: AuthLayoutProps) {
   const initialSlide = (slideNumber - 1) % tutorSlides.length;
   const [activeSlide, setActiveSlide] = useState(initialSlide);

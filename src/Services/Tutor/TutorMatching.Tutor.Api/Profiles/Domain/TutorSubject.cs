@@ -1,3 +1,5 @@
+// Liên kết gia sư với một môn dạy và mức độ thành thạo.
+
 namespace TutorMatching.Tutor.Api.Profiles.Domain;
 
 public sealed class TutorSubject

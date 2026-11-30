@@ -1,3 +1,5 @@
+// Trạng thái đã đọc hoặc chưa đọc của thông báo.
+
 using System.Text.Json.Serialization;
 
 namespace TutorMatching.Notification.Api.Notifications.Domain;

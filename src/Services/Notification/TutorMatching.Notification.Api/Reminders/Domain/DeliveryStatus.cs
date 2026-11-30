@@ -1,3 +1,5 @@
+// Các trạng thái xử lý một lịch nhắc.
+
 using System.Text.Json.Serialization;
 
 namespace TutorMatching.Notification.Api.Reminders.Domain;

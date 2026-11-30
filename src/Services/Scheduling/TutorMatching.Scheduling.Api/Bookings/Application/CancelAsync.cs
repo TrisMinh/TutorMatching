@@ -12,6 +12,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Scheduling.Api.Bookings.Application;
 public static partial class BookingHandlers
 {
+    // Kiểm tra người tham gia và hạn hủy, cập nhật booking và ghi sự kiện hủy vào outbox.
     public static async Task<ApplicationResult> CancelAsync(Guid bookingId, string reasonCode, ClaimsPrincipal principal, CallerContext httpContext, SchedulingDbContext dbContext, TimeProvider timeProvider, CancellationToken cancellationToken)
     {
         var booking = await dbContext.Bookings.SingleOrDefaultAsync(candidate => candidate.Id == bookingId, cancellationToken);

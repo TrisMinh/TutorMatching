@@ -1,3 +1,5 @@
+// Worker đọc outbox rồi phát sự kiện lên RabbitMQ; đánh dấu đã gửi sau publisher confirmation.
+
 using TutorMatching.Scheduling.Api.Infrastructure.Persistence;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +15,7 @@ public sealed partial class OutboxPublisher(
 {
     private const string ExchangeName = "tutormatching.events";
 
+    // Lặp gửi outbox; khi lỗi tăng khoảng chờ để tránh gọi dồn RabbitMQ đang gặp sự cố.
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var failures=0;
@@ -33,6 +36,7 @@ public sealed partial class OutboxPublisher(
         }
     }
 
+    // Lấy tối đa 20 message, giữ transaction khi gửi và lưu kết quả gửi/thử lại.
     private async Task PublishBatchAsync(CancellationToken cancellationToken)
     {
         var factory = new ConnectionFactory
@@ -98,6 +102,7 @@ public sealed partial class OutboxPublisher(
         }
     }
     // The owning transaction is the lease: process death releases it without waiting for a TTL.
+    // FOR UPDATE SKIP LOCKED lấy một message chưa gửi mà replica khác chưa khóa, trong transaction hiện tại.
     public static async Task<OutboxMessage?> ClaimNextAsync(SchedulingDbContext db,DateTimeOffset now,CancellationToken ct){
         if(db.Database.CurrentTransaction is null)throw new InvalidOperationException("An outbox claim requires a transaction.");
         var rows=await db.OutboxMessages.FromSqlInterpolated($"""

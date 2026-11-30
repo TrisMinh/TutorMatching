@@ -7,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Identity.Api.Authentication.Application;
 public static partial class AuthHandlers
 {
+    // Lấy thông tin tài khoản đang đăng nhập từ định danh sub trong token.
     public static async Task<ApplicationResult> GetCurrentAccount(ClaimsPrincipal principal, IdentityDbContext db, CancellationToken ct)
     {
         var id = Guid.Parse(principal.FindFirstValue("sub")!);

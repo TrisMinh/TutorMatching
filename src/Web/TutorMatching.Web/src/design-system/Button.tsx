@@ -1,3 +1,5 @@
+// Nút dùng chung, thống nhất biến thể màu/kích thước và nhận các thuộc tính button tiêu chuẩn.
+
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import './primitives.css';
 

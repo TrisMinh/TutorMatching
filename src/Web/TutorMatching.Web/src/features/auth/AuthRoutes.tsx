@@ -13,6 +13,7 @@ type AuthHeaderProps = {
   description: string;
 };
 
+// Tiêu đề và mô tả dùng chung cho các form tài khoản.
 function AuthHeader({ title, description }: AuthHeaderProps) {
   return (
     <div className="auth-copy">
@@ -22,6 +23,7 @@ function AuthHeader({ title, description }: AuthHeaderProps) {
   );
 }
 
+// Cho người dùng chọn vai trò Student hoặc Tutor trên form.
 function RoleSwitch({ onChange, value }: { onChange?: (role: 'student' | 'tutor') => void; value?: 'student' | 'tutor' }) {
   const [internalRole, setInternalRole] = useState<'student' | 'tutor'>('student');
   const role = value ?? internalRole;
@@ -53,6 +55,7 @@ function RoleSwitch({ onChange, value }: { onChange?: (role: 'student' | 'tutor'
   );
 }
 
+// Nhận email/mật khẩu, gọi login, lưu phiên và chuyển đến giao diện phù hợp với vai trò.
 export function SignInScreen({ error = false }: { error?: boolean }) {
   const navigate = useMotionNavigate();
   const [email, setEmail] = useState(error ? 'minh@example.com' : '');
@@ -130,6 +133,7 @@ export function SignInScreen({ error = false }: { error?: boolean }) {
   );
 }
 
+// Thu thập thông tin đăng ký, kiểm tra form rồi chuyển người dùng sang xác minh email.
 export function SignUpScreen() {
   const navigate = useMotionNavigate();
   const [fullName, setFullName] = useState('');
@@ -201,6 +205,7 @@ export function SignUpScreen() {
   );
 }
 
+// Gửi yêu cầu khôi phục mật khẩu và hiển thị phản hồi mà không tiết lộ tài khoản có tồn tại.
 export function ForgotPasswordScreen() {
  const navigate=useMotionNavigate();
  const [email,setEmail]=useState(()=>browserSession.load()?.email??sessionStorage.getItem('tutormatching.recoveryEmail')??'');
@@ -209,6 +214,7 @@ export function ForgotPasswordScreen() {
  return <AuthLayout screen="forgot-password" slideNumber={3} slideTitle="We’ll help you get back on track."><AuthHeader description="Enter your email to request a one-time password reset link." title="Forgot password?"/><form className="auth-form" onSubmit={event=>void submit(event)}><TextField autoComplete="email" label="Email address" placeholder="you@example.com" type="email" required maxLength={320} value={email} onChange={e=>setEmail(e.target.value)}/>{error?<p role="alert" className="tm-field__message tm-field__message--error">{error}</p>:null}<Button fullWidth size="large" type="submit" disabled={busy}>{busy?'Sending…':'Send reset link'}</Button></form><Link className="auth-back-link" to="/auth/sign-in">← Back to sign in</Link></AuthLayout>;
 }
 
+// Hướng dẫn người dùng kiểm tra email để tiếp tục khôi phục tài khoản.
 export function CheckEmailScreen() {
  const [cooldown,setCooldown]=useState(60);const [busy,setBusy]=useState(false);const [error,setError]=useState('');
  const email=sessionStorage.getItem('tutormatching.recoveryEmail')??'';
@@ -217,6 +223,7 @@ export function CheckEmailScreen() {
  return <AuthLayout screen="check-email" slideNumber={4} slideTitle="Secure recovery, without the stress."><AuthHeader description={`If an active account exists for ${email||'that address'}, a reset link will arrive shortly. The link expires in 30 minutes.`} title="Check your email"/><div className="auth-form auth-form--actions"><p>Check your inbox and spam folder. For the local demo, open Mailpit at localhost:8025.</p>{error?<p role="alert" className="tm-field__message tm-field__message--error">{error}</p>:null}<Button fullWidth disabled={!email||cooldown>0||busy} onClick={()=>void resend()} size="large">{busy?'Sending…':cooldown>0?`Resend in ${cooldown}s`:'Resend email'}</Button><Link className="auth-secondary-action" to="/auth/forgot-password">Use another email</Link><Link className="auth-secondary-action" to="/auth/sign-in">Back to sign in</Link></div></AuthLayout>;
 }
 
+// Lấy token reset từ URL và gửi mật khẩu mới đến backend.
 export function ResetPasswordScreen() {
  const [token]=useState(()=>new URLSearchParams(window.location.search).get('token')??'');
  const [password,setPassword]=useState('');const [confirm,setConfirm]=useState('');const [busy,setBusy]=useState(false);const [done,setDone]=useState(false);const [error,setError]=useState('');
@@ -225,6 +232,7 @@ export function ResetPasswordScreen() {
  return <AuthLayout screen="reset-password" slideNumber={5} slideTitle="A fresh password keeps your learning safe."><AuthHeader description={done?'Your password has been updated. Sign in with your new password.':'Choose a password with 12–128 characters.'} title={done?'Password updated':'Create a new password'}/>{done?<Link className="auth-secondary-action" to="/auth/sign-in">Back to sign in →</Link>:!token?<div className="auth-form"><p role="alert">Open the reset link from your email. This page needs a valid link.</p><Link to="/auth/forgot-password">Request a new reset link</Link></div>:<form className="auth-form" onSubmit={event=>void submit(event)}><TextField autoComplete="new-password" label="New password" type="password" required minLength={12} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/><TextField autoComplete="new-password" label="Confirm password" type="password" required minLength={12} maxLength={128} value={confirm} onChange={e=>setConfirm(e.target.value)}/>{error?<p role="alert" className="tm-field__message tm-field__message--error">{error}</p>:null}<Button fullWidth size="large" type="submit" disabled={busy}>{busy?'Updating…':'Reset password'}</Button><Link to="/auth/forgot-password">Request a new reset link</Link></form>}</AuthLayout>;
 }
 
+// Nhập mã xác minh, gửi lại mã có đếm ngược và chuyển bước khi tài khoản được xác minh.
 export function VerifyEmailScreen() {
   const navigate = useMotionNavigate();
   const [email] = useState(() => sessionStorage.getItem('tutormatching.registration.email') ?? '');
@@ -310,6 +318,7 @@ export function VerifyEmailScreen() {
 
 type AccountRole = 'Student' | 'Tutor';
 
+// Giao diện chọn vai trò trước khi tiếp tục luồng tài khoản.
 export function ChooseRoleScreen() {
   const [role, setRole] = useState<AccountRole>('Student');
   const navigate = useMotionNavigate();
@@ -345,6 +354,7 @@ export function ChooseRoleScreen() {
   );
 }
 
+// Thông báo phiên hết hạn và hướng người dùng đăng nhập lại.
 export function SessionExpiredScreen() {
   return (
     <AuthLayout screen="session-expired" slideNumber={8} slideTitle="Your account stays protected at every step.">

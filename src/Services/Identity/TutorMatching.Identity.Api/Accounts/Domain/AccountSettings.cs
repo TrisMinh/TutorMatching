@@ -1,3 +1,5 @@
+// Tùy chọn riêng của tài khoản, gồm nhận thông báo, hiển thị hồ sơ và chính sách hủy.
+
 namespace TutorMatching.Identity.Api.Accounts.Domain;
 
 public sealed class AccountSettings

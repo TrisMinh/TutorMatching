@@ -1,3 +1,5 @@
+// Cấu hình Vite/React: dev proxy /api đến Gateway; Vitest dùng jsdom và tách khỏi bộ Playwright.
+
 import { configDefaults, defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 

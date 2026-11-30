@@ -7,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Profiles.Application;
 public static partial class TutorHandlers
 {
+    // Tìm/lọc/phân trang hồ sơ gia sư, loại tài khoản đã ẩn khỏi kết quả công khai.
     public static async Task<ApplicationResult> SearchAsync(Guid? subjectId, int page, int pageSize, Guid? tutorId, string? query, AccountDirectoryClient directory, TutorDbContext dbContext, CancellationToken cancellationToken)
     {
         page = Math.Max(page, 1);

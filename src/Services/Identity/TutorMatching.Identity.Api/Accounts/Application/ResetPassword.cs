@@ -8,6 +8,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Identity.Api.Accounts.Application;
 public static partial class AccountHandlers
 {
+    // Kiểm tra token reset, đổi hash mật khẩu, vô hiệu hóa token reset và thu hồi refresh session.
     public static async Task<ApplicationResult> ResetPassword(ResetPasswordInput input, IdentityDbContext db, IPasswordHasher<string> hasher, TimeProvider clock, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(input.Token) || input.Token.Length > 256 || input.Password is null || input.Password.Length is < 12 or > 128)

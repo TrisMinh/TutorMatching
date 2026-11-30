@@ -1,3 +1,5 @@
+// Một môn học mà học sinh quan tâm, kèm mức ưu tiên.
+
 namespace TutorMatching.Student.Api.Profiles.Domain;
 
 public sealed class SubjectInterest

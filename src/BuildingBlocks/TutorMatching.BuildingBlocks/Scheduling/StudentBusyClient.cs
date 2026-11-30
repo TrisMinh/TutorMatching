@@ -4,6 +4,8 @@ namespace TutorMatching.BuildingBlocks.Scheduling;
 public sealed record BusySlot(DateTimeOffset StartAtUtc, DateTimeOffset EndAtUtc);
 public sealed class StudentBusyClient(HttpClient client)
 {
+    // Chuyển tiếp token người dùng để lấy các khoảng bận của chính học sinh trong khoảng UTC yêu cầu.
+    // Nếu gọi thất bại thì báo lỗi, không coi như học sinh hoàn toàn rảnh.
     public async Task<IReadOnlyList<BusySlot>> GetSlotsAsync(DateTimeOffset from, DateTimeOffset to, string authorization, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get,

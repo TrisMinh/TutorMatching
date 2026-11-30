@@ -1,9 +1,12 @@
 type RetryOptions={repeatable:boolean;maxAttempts?:number;attemptTimeoutMs?:number;budgetMs?:number;baseDelayMs?:number};
+// Chờ trước lần thử tiếp theo và dừng ngay nếu caller hủy yêu cầu.
 function pause(ms:number,signal?:AbortSignal|null){return new Promise<void>((resolve,reject)=>{
  if(signal?.aborted){reject(signal.reason);return;}
  const abort=()=>{clearTimeout(timer);reject(signal?.reason);};
  const timer=setTimeout(()=>{signal?.removeEventListener('abort',abort);resolve();},ms);signal?.addEventListener('abort',abort,{once:true});
 });}
+// Gọi fetch có timeout và tổng thời gian giới hạn; chỉ retry lỗi tạm thời khi thao tác được đánh dấu repeatable.
+// Áp dụng backoff và Retry-After để tránh gửi dồn; không tự lặp mọi thao tác ghi.
 export async function resilientFetch(fetcher:typeof fetch,url:string,init:RequestInit,{repeatable,maxAttempts=3,attemptTimeoutMs=5000,budgetMs=12000,baseDelayMs=150}:RetryOptions):Promise<Response>{
  const deadline=Date.now()+budgetMs;
  for(let attempt=0;;attempt++){

@@ -1,3 +1,5 @@
+// Hàm chung kiểm tra dữ liệu khóa học và gọi Scheduling để phát hiện trùng booking.
+
 using TutorMatching.Tutor.Api.Courses.Domain;
 using TutorMatching.BuildingBlocks.Scheduling;
 using TutorMatching.BuildingBlocks.Application;
@@ -5,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Courses.Application;
 public static partial class CourseHandlers
 {
+    // Kiểm tra ID, tiêu đề, sức chứa và các buổi tương lai không chồng nhau trước khi lưu khóa.
     public static string? ValidateInput(string id, CourseInput input, DateTimeOffset now)
     {
         if (string.IsNullOrWhiteSpace(id) || id.Length > 100)
@@ -25,6 +28,7 @@ public static partial class CourseHandlers
         return null;
     }
 
+    // Gọi Scheduling bằng token người dùng rồi kiểm tra các buổi khóa có giao booking Confirmed không.
     private static async Task<bool> ConflictsWithBookings(IEnumerable<CourseSessionInput> sessions, CallerContext context, IHttpClientFactory clients, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/bookings");

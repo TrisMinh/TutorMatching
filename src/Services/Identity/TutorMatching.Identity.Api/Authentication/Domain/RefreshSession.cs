@@ -1,3 +1,5 @@
+// Phiên refresh lưu hash token và family; hỗ trợ xoay token và thu hồi phiên.
+
 namespace TutorMatching.Identity.Api.Authentication.Domain;
 
 public sealed class RefreshSession
@@ -15,6 +17,7 @@ public sealed class RefreshSession
     public Guid? ReplacedByTokenId { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
 
+    // Tạo phiên lưu hash token, thời hạn và family để theo dõi chuỗi refresh.
     public static RefreshSession Create(
         Guid userId,
         string tokenHash,
@@ -39,8 +42,10 @@ public sealed class RefreshSession
         };
     }
 
+    // Phiên còn dùng được khi chưa bị thu hồi và chưa hết hạn.
     public bool IsActive(DateTimeOffset now) => RevokedAtUtc is null && ExpiresAtUtc > now;
 
+    // Thu hồi phiên hiện tại và tạo phiên thay thế trong cùng family.
     public RefreshSession Rotate(string newTokenHash, DateTimeOffset now, DateTimeOffset newExpiry)
     {
         if (!IsActive(now))
@@ -54,6 +59,7 @@ public sealed class RefreshSession
         return replacement;
     }
 
+    // Đánh dấu phiên đã thu hồi tại thời điểm chỉ định.
     public void Revoke(DateTimeOffset now)
     {
         RevokedAtUtc ??= now;

@@ -1,3 +1,5 @@
+// Lấy UserId từ claim sub của token để các thao tác hồ sơ dùng đúng tài khoản đang đăng nhập.
+
 using System.Security.Claims;
 
 namespace TutorMatching.Student.Api.Profiles.Application;

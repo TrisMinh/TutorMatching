@@ -6,6 +6,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Courses.Application;
 public static partial class CourseHandlers
 {
+    // Trả chi tiết khóa học, lịch các buổi, tên gia sư và số đăng ký đang hoạt động.
     public static async Task<ApplicationResult> GetCourse(string id, TutorDbContext db, CancellationToken ct)
     {
         var course = await db.Courses.AsNoTracking().Include(c => c.Sessions).Include(c => c.Enrollments).SingleOrDefaultAsync(c => c.Id == id, ct);

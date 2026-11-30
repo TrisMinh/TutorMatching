@@ -1,3 +1,5 @@
+// Các màn hình minh họa loading, lỗi, xác nhận, validation và giữ chỗ để tham khảo giao diện.
+
 import type { ReactNode } from 'react';
 import type { AppRoute } from '../../app/routes';
 import './states.css';

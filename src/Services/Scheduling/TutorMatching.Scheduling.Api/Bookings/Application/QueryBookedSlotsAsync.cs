@@ -10,6 +10,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Scheduling.Api.Bookings.Application;
 public static partial class BookingHandlers
 {
+    // Trả các khoảng booking đã xác nhận để Gateway/Tutor kiểm tra giờ bị chiếm dụng.
     public static async Task<ApplicationResult> QueryBookedSlotsAsync(SlotQueryRequest request, ClaimsPrincipal user, SchedulingDbContext dbContext, CancellationToken cancellationToken)
     {
         if (request.ToUtc <= request.FromUtc || request.TutorIds.Count > 100 || request.ToUtc - request.FromUtc > TimeSpan.FromDays(7))

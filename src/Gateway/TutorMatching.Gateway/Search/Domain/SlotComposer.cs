@@ -1,7 +1,10 @@
+// Tạo các suất học từ lịch rảnh rồi loại suất giao với khoảng bận; chỉ tính toán, không giữ chỗ.
+
 namespace TutorMatching.Gateway.Search.Domain;
 
 public static class SlotComposer
 {
+    // Gộp các khoảng bận rồi quét các suất học ứng viên để trả những suất một giờ không giao lịch.
     public static IReadOnlyList<AvailableSlot> Compose(
         IEnumerable<AvailabilityWindowResponse> windows,
         IEnumerable<BookedSlotResponseItem> bookedSlots,
@@ -28,6 +31,7 @@ public static class SlotComposer
         return result;
     }
 
+    // Sinh giờ bắt đầu cách nhau 30 phút, làm tròn lên mốc 00/30 và giữ toàn bộ buổi trong cửa sổ rảnh.
     private static IEnumerable<DateTimeOffset> Starts(
         AvailabilityWindowResponse window,
         DateTimeOffset fromUtc,

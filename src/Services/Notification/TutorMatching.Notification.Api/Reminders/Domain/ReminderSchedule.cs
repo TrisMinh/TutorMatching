@@ -1,3 +1,5 @@
+// Lịch nhắc và vòng đời Pending/Processing/Sent/Failed/Cancelled, có lease và lịch retry.
+
 using System.Text.Json.Serialization;
 
 namespace TutorMatching.Notification.Api.Reminders.Domain;
@@ -20,6 +22,7 @@ public sealed class ReminderSchedule
     public string? LastError { get; private set; }
     public Guid SourceEventId { get; private set; }
 
+    // Tạo lịch nhắc Pending với thời điểm gửi và sự kiện nguồn.
     public static ReminderSchedule Create(
         Guid bookingId,
         Guid recipientUserId,
@@ -37,6 +40,7 @@ public sealed class ReminderSchedule
             Status = DeliveryStatus.Pending,
         };
 
+    // Chỉ nhận reminder đến hạn đang chờ hoặc đã hết lease của lần xử lý trước.
     public bool TryClaim(DateTimeOffset now, TimeSpan leaseDuration)
     {
         var available = Status == DeliveryStatus.Pending
@@ -51,6 +55,7 @@ public sealed class ReminderSchedule
         return true;
     }
 
+    // Đánh dấu gửi thành công cho reminder đang Processing và xóa lease/lỗi cũ.
     public void MarkSent()
     {
         if (Status != DeliveryStatus.Processing)
@@ -63,6 +68,7 @@ public sealed class ReminderSchedule
         LastError = null;
     }
 
+    // Tăng số lần lỗi, đặt lịch thử lại lùi dần hoặc chuyển Failed khi hết số lần cho phép.
     public void MarkFailed(string error, DateTimeOffset now, int maxAttempts)
     {
         if (Status != DeliveryStatus.Processing)
@@ -83,6 +89,7 @@ public sealed class ReminderSchedule
         NextAttemptAtUtc = now.AddSeconds(Math.Min(300, Math.Pow(2, Attempts) * 10));
     }
 
+    // Hủy reminder chưa gửi; không thay trạng thái của reminder đã gửi thành công.
     public void Cancel()
     {
         if (Status is not DeliveryStatus.Sent)

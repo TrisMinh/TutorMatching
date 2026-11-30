@@ -1,3 +1,5 @@
+// Băm token giữ chỗ để kiểm chứng token mà không cần lưu giá trị bí mật thô.
+
 using System.Security.Cryptography;
 using System.Text;
 

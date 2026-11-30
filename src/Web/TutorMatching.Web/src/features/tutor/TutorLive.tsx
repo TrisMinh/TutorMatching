@@ -17,15 +17,19 @@ const dateKey=(value:string|Date)=>new Intl.DateTimeFormat('en-CA',{timeZone:zon
 const dateTime=(value:string)=>new Date(value).toLocaleString('en-GB',{timeZone:zone,day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const time=(value:string)=>new Date(value).toLocaleTimeString('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit'});
 const status=(booking:Booking)=>booking.status==='Cancelled'?'Cancelled':+new Date(booking.endAtUtc)<=Date.now()?'Past':'Upcoming';
+// Hiển thị lỗi tải dữ liệu gia sư và nút thử lại.
 function Failure({retry}:{retry:()=>void}){return <section className="student-card" role="alert"><p>Unable to load teaching data.</p><Button onClick={retry}>Try again</Button></section>;}
+// Mở dashboard dùng chung ở chế độ Tutor.
 export function LiveTutorDashboard(){return <TemplateDashboardReference mode="tutor"/>;}
 
+// Tải và hiển thị các booking thuộc gia sư.
 export function LiveTutorBookings(){
  const load=useCallback(async()=>({bookings:await gatewayClient.listBookings(),subjects:await gatewayClient.listSubjects()}),[]);
  const {data,loading,error,reload}=useGatewayResource(load,null);const [tab,setTab]=useState('Upcoming');
  return <AppShell mode="tutor" active="bookings" title="My bookings" contentClassName="bookings"><div className="booking-tabs" role="tablist" aria-label="Booking status">{['Upcoming','Past','Cancelled'].map(t=><button key={t} role="tab" data-status={t==='Past'?'Completed':t} aria-selected={tab===t} className={tab===t?'is-active':''} onClick={()=>setTab(t)}>{t}</button>)}</div>{loading?<p role="status">Loading bookings…</p>:error?<Failure retry={()=>void reload()}/>:<div className="booking-list">{data?.bookings.filter(b=>status(b)===tab).map(b=><article className="student-card booking-item" key={b.id}><div className="booking-date"><strong>{new Date(b.startAtUtc).toLocaleDateString('en-GB',{timeZone:zone,day:'2-digit'})}</strong><span>{new Date(b.startAtUtc).toLocaleDateString('en-GB',{timeZone:zone,month:'short'}).toUpperCase()}</span></div><div className="booking-item__content"><h2>{data.subjects.find(s=>s.id===b.subjectId)?.name??'Private'} lesson</h2><p>{time(b.startAtUtc)} – {time(b.endAtUtc)} · Online lesson</p></div><span className="booking-status" data-status={b.status}>{b.status}</span><Link className="student-primary-link" to={`/tutor/lessons/${b.id}`}>View booking</Link></article>)}{!data?.bookings.some(b=>status(b)===tab)&&<FriendlyEmptyState kind="calendar" illustration={tab==='Upcoming'?'teddy':'icon'} title={`No ${tab.toLowerCase()} bookings.`} description={tab==='Upcoming'?'A new connection starts with an open time slot. Keep your availability up to date so students can book.':'Bookings in this category will appear here when there is an update.'} action={tab==='Upcoming'?{label:'Manage availability',to:'/tutor/availability'}:undefined}/>}</div>}</AppShell>;
 }
 
+// Hiển thị chi tiết buổi dạy và các thao tác liên quan.
 export function LiveTutorLesson(){
  const navigate=useNavigate();
  const {bookingId}=useParams();const load=useCallback(async()=>({detail:await gatewayClient.getBookingDetails(bookingId??''),subjects:await gatewayClient.listSubjects()}),[bookingId]);
@@ -37,6 +41,7 @@ export function LiveTutorLesson(){
 </>}/>}{message&&<Toast message={message} onClose={close}/>}</AppShell>;
 }
 
+// Cho gia sư xem và cập nhật các khoảng lịch rảnh qua API.
 export function LiveTutorAvailability(){
  const load=useCallback(()=>gatewayClient.getMyTutorProfile(),[]);const {data,loading,error,reload}=useGatewayResource(load,null);
  const [windows,setWindows]=useState<AvailabilityWindow[]>([]);const [day,setDay]=useState(dateKey(new Date()));const [start,setStart]=useState('09:00');const [end,setEnd]=useState('12:00');const [failure,setFailure]=useState('');const [busy,setBusy]=useState(false);const [dirty,setDirty]=useState(false);const [message,setMessage]=useState('');const close=useCallback(()=>setMessage(''),[]);
@@ -46,6 +51,7 @@ export function LiveTutorAvailability(){
  return <AppShell mode="tutor" active="availability" title="Availability" contentClassName="tutor-live tutor-availability-workspace">{loading?<p role="status">Loading availability…</p>:error?<Failure retry={()=>void reload()}/>:<div className="availability-workspace"><section className="student-card availability-saved"><header className="tutor-live-heading"><h2>Saved availability</h2><span>GMT+7 · Dated time blocks</span></header><p>These dates are bookable windows. Removing a window does not cancel an existing booking; manage it from Bookings.</p><div className="availability-window-list" role="region" aria-label="Saved time blocks" tabIndex={0}>{windows.map((w,index)=><div className="tutor-live-row" key={`${w.startAtUtc}-${w.endAtUtc}`}><span>{dateTime(w.startAtUtc)} – {time(w.endAtUtc)}</span><Button variant="secondary" disabled={busy} onClick={()=>{setWindows(v=>v.filter((_,i)=>i!==index));setDirty(true);}}>Remove</Button></div>)}{!windows.length&&<FriendlyEmptyState compact kind="calendar" title="No availability saved." description="Start with a time that works for you. Add a dated time block using the form, then save your availability."/>}</div></section><aside className="availability-editor"><section className="student-card"><h2>Add availability</h2><div className="tutor-availability-fields"><TextField label="Date" type="date" value={day} onChange={e=>setDay(e.target.value)}/><TextField label="Start time" type="time" step="1800" value={start} onChange={e=>setStart(e.target.value)}/><TextField label="End time" type="time" step="1800" value={end} onChange={e=>setEnd(e.target.value)}/></div><Button variant="secondary" disabled={busy} onClick={add}>Add time block</Button></section>{failure&&<p role="alert">{failure}</p>}<div className="tutor-calendar-controls"><Button disabled={busy||!dirty} onClick={()=>void save()}>{busy?'Saving…':'Save availability'}</Button>{dirty&&<span>Unsaved changes</span>}</div></aside></div>}{message&&<Toast message={message} onClose={close}/>}</AppShell>;
 }
 
+// Tải hồ sơ học sinh thông qua booking mà gia sư được phép xem.
 export function TutorStudentProfile(){
  const {bookingId}=useParams();const load=useCallback(()=>gatewayClient.getBookingStudentProfile(bookingId??''),[bookingId]);
  const {data:student,loading,error,reload}=useGatewayResource(load,null);
@@ -53,6 +59,7 @@ export function TutorStudentProfile(){
  return <AppShell mode="tutor" active="bookings" title="Student profile" contentClassName="tutor-live tutor-student-profile"><Link className="course-library-link" to={`/tutor/lessons/${bookingId}`}>← Back to booking</Link>{loading?<p role="status">Loading student profile…</p>:error?<section className="student-card" role="alert"><h2>Student profile unavailable</h2><p>You can view profiles through your own bookings. If the profile is temporarily unavailable, try again.</p><Button variant="secondary" onClick={()=>void reload()}>Try again</Button></section>:student&&<section className="student-card student-profile-preview"><header><NotificationAvatar item={{id:student.id,title:student.displayName,type:'Student',body:'',status:'Read',createdAtUtc:'',actorName:student.displayName,avatarUrl:student.avatarUrl}}/><div><span>Student</span><h2>{student.displayName}</h2><p>{levels[student.educationLevel??'']??'Learning profile'}</p></div></header><div className="detail-rows"><div><span>School level</span><strong>{levels[student.educationLevel??'']??'Not provided'}</strong></div><div><span>Timezone</span><strong>{student.timezone==='Asia/Ho_Chi_Minh'?'Vietnam (GMT+7)':student.timezone}</strong></div></div><section className="student-learning-goal"><h3>Learning goal</h3><p>{student.learningGoal||'No learning goal provided yet.'}</p></section></section>}</AppShell>;
 }
 
+// Cho gia sư chọn môn dạy và mức độ thành thạo rồi lưu qua API.
 export function LiveTutorSubjects(){
  const load=useCallback(async()=>({profile:await gatewayClient.getMyTutorProfile(),subjects:await gatewayClient.listSubjects()}),[]);
  const {data,loading,error,reload}=useGatewayResource(load,null);

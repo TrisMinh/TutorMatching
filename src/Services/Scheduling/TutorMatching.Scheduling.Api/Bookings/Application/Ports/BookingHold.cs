@@ -1,3 +1,5 @@
+// Thông tin giữ chỗ tạm thời: người tham gia, giờ học, hash token, hạn dùng và các khóa Redis.
+
 namespace TutorMatching.Scheduling.Api.Bookings.Application.Ports;
 
 public sealed record BookingHold(

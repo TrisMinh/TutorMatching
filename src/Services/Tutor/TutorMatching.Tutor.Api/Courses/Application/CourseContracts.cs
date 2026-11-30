@@ -1,3 +1,5 @@
+// Hợp đồng dữ liệu tạo/sửa khóa học và các buổi học.
+
 using TutorMatching.BuildingBlocks.Scheduling;
 
 namespace TutorMatching.Tutor.Api.Courses.Application;

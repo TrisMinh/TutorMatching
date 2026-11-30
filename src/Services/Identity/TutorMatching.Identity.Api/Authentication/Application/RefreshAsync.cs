@@ -7,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Identity.Api.Authentication.Application;
 public static partial class AuthHandlers
 {
+    // Đổi refresh token còn hiệu lực lấy cặp token mới; thu hồi cả family nếu phiên cũ bị dùng lại.
     public static async Task<ApplicationResult> RefreshAsync(RefreshRequest request, IdentityDbContext dbContext, TokenService tokenService, TimeProvider timeProvider, CancellationToken cancellationToken)
     {
         var now = timeProvider.GetUtcNow();
@@ -26,6 +27,7 @@ public static partial class AuthHandlers
             return Unauthorized();
         }
 
+        // Refresh cũ được gửi lại có thể là replay; thu hồi cả family thay vì cấp tiếp token.
         if (!session.IsActive(now))
         {
             var family = await dbContext.RefreshSessions.Where(candidate => candidate.FamilyId == session.FamilyId).ToListAsync(cancellationToken);

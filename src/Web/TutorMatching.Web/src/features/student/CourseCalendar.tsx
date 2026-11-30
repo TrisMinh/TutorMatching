@@ -2,10 +2,12 @@ import type { Course } from '../../api';
 import {useEffect,useLayoutEffect,useRef} from 'react';
 import { MemberAvatars } from '../../shared/MemberAvatars';
 export const calendarZones=[['Asia/Ho_Chi_Minh','(GMT +07:00) Vietnam',420],['UTC','(GMT +00:00) UTC',0],['Asia/Dubai','(GMT +04:00) Dubai',240],['Asia/Kolkata','(GMT +05:30) India',330],['Asia/Dhaka','(GMT +06:00) Dhaka',360],['Asia/Singapore','(GMT +08:00) Singapore',480],['Asia/Tokyo','(GMT +09:00) Tokyo',540]] as const;
+// Đổi ngày được chọn thành mốc đầu ngày UTC theo offset của các múi giờ được hỗ trợ.
 export function calendarDay(key:string,zone='Asia/Ho_Chi_Minh'){
   const minutes=calendarZones.find(item=>item[0]===zone)?.[2]??420;
   return new Date(+new Date(key+'T00:00:00Z')-minutes*60000);
 }
+// Tìm thứ Hai của tuần hiện tại theo múi giờ, cộng offset tuần; không đổi mốc theo dữ liệu mới tải.
 export function calendarWeek(_courses:Course[],offset:number,zone='Asia/Ho_Chi_Minh'){
   // Personal calendars stay anchored to this week as schedule data loads.
   const date=new Date(Date.now());
@@ -15,6 +17,7 @@ export function calendarWeek(_courses:Course[],offset:number,zone='Asia/Ho_Chi_M
   monday.setUTCDate(monday.getUTCDate()-(weekday+6)%7+offset*7);
   return monday;
 }
+// Vẽ các buổi học trên lưới tuần; tính vị trí theo giờ, chia cột khi chồng nhau và cuộn đến giờ có lớp.
 export function CourseCalendar({courses,offset,onOpen,selectedDate,zone='Asia/Ho_Chi_Minh'}:{courses:Course[];offset:number;selectedDate?:string;zone?:string;onOpen:(id:string)=>void}){
  const frame=useRef<HTMLDivElement>(null);
  const previousOffset=useRef(offset);
@@ -55,6 +58,7 @@ export function CourseCalendar({courses,offset,onOpen,selectedDate,zone='Asia/Ho
  },[offset,selectedDate,courses,zone]);
  return <div ref={frame} className="course-calendar-frame" role="region" aria-label="Weekly calendar" tabIndex={0}><div className="course-calendar-header"><span/>{days.map(day=><span key={+day}>{day.toLocaleDateString('en-GB',{timeZone:zone,weekday:'short'})}<small>{day.toLocaleDateString('en-GB',{timeZone:zone,day:'2-digit',month:'short'})}</small></span>)}</div><div className="course-calendar-timeline"><div className="course-calendar-hours">{Array.from({length:24},(_,h)=><span key={h}>{String(h).padStart(2,'0')}:00</span>)}</div>{days.map(day=>{
  const events=courses.flatMap(course=>course.sessions.map(session=>({course,session}))).filter(e=>+new Date(e.session.startAtUtc)>=+day&&+new Date(e.session.startAtUtc)<+day+86400000).sort((a,b)=>a.session.startAtUtc.localeCompare(b.session.startAtUtc));
+ // Gom các buổi giao nhau để chia chiều ngang; đây là cách vẽ lịch, không phải kiểm tra đặt trùng ở backend.
  const groups:typeof events[]=[];
  let end=0;
  for(const event of events){if(+new Date(event.session.startAtUtc)>=end){groups.push([]);end=0;}groups[groups.length-1].push(event);end=Math.max(end,+new Date(event.session.endAtUtc));}

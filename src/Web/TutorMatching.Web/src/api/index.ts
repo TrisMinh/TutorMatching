@@ -1,3 +1,5 @@
+// Tạo GatewayClient dùng chung với địa chỉ Gateway và nơi lưu phiên trong trình duyệt; xuất API cho các trang.
+
 import { browserSession } from './browserSession';
 import { GatewayClient } from './GatewayClient';
 

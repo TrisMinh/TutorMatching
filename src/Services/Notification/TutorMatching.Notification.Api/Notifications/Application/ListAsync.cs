@@ -8,6 +8,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Notification.Api.Notifications.Application;
 public static partial class NotificationHandlers
 {
+    // Lấy thông báo của người gọi, áp dụng bộ lọc/phân trang và tùy chọn hiển thị liên quan.
     public static async Task<ApplicationResult> ListAsync(ClaimsPrincipal principal, NotificationDbContext dbContext, AccountDirectoryClient directory, CancellationToken cancellationToken, string? status = null, string? type = null, int page = 1, int pageSize = 20)
     {
         page = Math.Max(page, 1);

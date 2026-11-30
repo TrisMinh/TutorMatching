@@ -1,3 +1,5 @@
+// Một buổi trong lịch cá nhân với khoảng thời gian UTC.
+
 using System.Net;
 
 namespace TutorMatching.Gateway.Schedule.Application;

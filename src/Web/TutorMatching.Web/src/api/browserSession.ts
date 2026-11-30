@@ -2,6 +2,7 @@ import type { AuthSession, AuthSessionRepository } from './GatewayClient';
 
 const sessionKey = 'tutormatching.auth.session';
 
+// Đọc JSON phiên từ storage; dữ liệu hỏng hoặc thiếu token thì coi như chưa có phiên.
 function parse(value: string | null): AuthSession | undefined {
   if (!value) return undefined;
   try {
@@ -12,6 +13,8 @@ function parse(value: string | null): AuthSession | undefined {
   }
 }
 
+// Kho lưu phiên: load đọc phiên, save chọn localStorage hoặc sessionStorage, clear xóa cả hai.
+// Giữ các thao tác lưu trữ ở đây để GatewayClient không phụ thuộc trực tiếp vào browser storage.
 export const browserSession: AuthSessionRepository = {
   load() {
     if (typeof window === 'undefined') return undefined;

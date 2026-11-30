@@ -13,6 +13,8 @@ namespace TutorMatching.BuildingBlocks.Hosting;
 
 public static class ServiceDefaultsExtensions
 {
+    // Đăng ký bộ thành phần dùng chung: lỗi chuẩn, health checks, OpenAPI, rate-limit policy và JWT.
+    // Gọi lúc khởi động trong Program.cs; mỗi service bổ sung dependency nghiệp vụ riêng sau đó.
     public static WebApplicationBuilder AddTutorMatchingApi(
         this WebApplicationBuilder builder,
         string serviceName,
@@ -52,6 +54,7 @@ public static class ServiceDefaultsExtensions
                 .AddJwtBearer(options =>
                 {
                     options.MapInboundClaims = false;
+                    // Kiểm tra nơi cấp/nơi nhận, chữ ký và thời hạn JWT; sub là ID người dùng, role dùng phân quyền.
                     options.TokenValidationParameters = new TokenValidationParameters
                     {
                         ValidateIssuer = true,
@@ -73,6 +76,8 @@ public static class ServiceDefaultsExtensions
         return builder;
     }
 
+    // Bật middleware xử lý lỗi/xác thực/phân quyền và mở các endpoint OpenAPI, health checks.
+    // /live kiểm tra ứng dụng còn đáp ứng; /ready chạy các health check đã đăng ký.
     public static WebApplication MapTutorMatchingDefaults(this WebApplication app, bool useJwt = true)
     {
         app.UseExceptionHandler();

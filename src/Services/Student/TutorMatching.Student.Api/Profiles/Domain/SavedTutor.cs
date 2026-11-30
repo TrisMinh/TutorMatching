@@ -1,3 +1,5 @@
+// Liên kết học sinh với gia sư đã lưu vào danh sách yêu thích.
+
 namespace TutorMatching.Student.Api.Profiles.Domain;
 
 public sealed class SavedTutor

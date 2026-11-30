@@ -7,6 +7,8 @@ using TutorMatching.BuildingBlocks.Hosting;
 namespace TutorMatching.Student.Api.BusyTimes.Api;
 public static class BusyScheduleEndpoints
 {
+    // Đăng ký nhóm endpoint BusySchedule: đường dẫn HTTP, dữ liệu đầu vào và yêu cầu quyền truy cập.
+    // Endpoint chuyển việc xử lý cho Application và đổi kết quả thành HTTP response.
     public static IEndpointRouteBuilder MapBusySchedule(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/v1/students/me").RequireAuthorization(p => p.RequireRole("Student"));

@@ -7,6 +7,8 @@ using TutorMatching.BuildingBlocks.Hosting;
 namespace TutorMatching.Student.Api.Profiles.Api;
 public static class StudentEndpoints
 {
+    // Đăng ký nhóm endpoint Student: đường dẫn HTTP, dữ liệu đầu vào và yêu cầu quyền truy cập.
+    // Endpoint chuyển việc xử lý cho Application và đổi kết quả thành HTTP response.
     public static IEndpointRouteBuilder MapStudentEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/v1/students").WithTags("Students").RequireAuthorization(policy => policy.RequireRole("Student"));

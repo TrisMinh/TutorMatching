@@ -22,11 +22,13 @@ const tutorShell = (active: string, title: string, className: string, content: R
 
 const tutorProfileKey = 'tutormatching.tutor.profileId';
 
+// Chọn thông báo từ lỗi API, dùng câu dự phòng khi không có nội dung cụ thể.
 function apiMessage(reason: unknown, fallback: string) {
   return reason instanceof Error ? reason.message : fallback;
 }
 
 
+// Tải hồ sơ để gia sư hoàn thiện/cập nhật, hỗ trợ ảnh đại diện và xử lý lỗi lưu.
 export function TutorOnboarding() {
   const navigate = useMotionNavigate();
   const [headline, setHeadline] = useState(browserSession.load()?.displayName ?? '');
@@ -71,6 +73,7 @@ export function TutorOnboarding() {
 
 
 
+// Hiển thị hồ sơ gia sư theo dữ liệu được tải cho trang.
 export function TutorPublicProfile() {
   const navigate=useMotionNavigate();
   const load=useCallback(async()=>({profile:await gatewayClient.getMyTutorProfile(),subjects:await gatewayClient.listSubjects()}),[]);
@@ -85,6 +88,7 @@ export function TutorPublicProfile() {
   </>);
 }
 
+// Trang thông báo của gia sư, bao gồm thông tin liên quan đến đăng ký khóa học.
 export function TutorNotifications() {
   const load=useCallback(()=>gatewayClient.listNotifications(),[]);
   const {data,loading,error,reload,setData}=useGatewayResource(load,null);
@@ -99,6 +103,7 @@ export function TutorNotifications() {
   </>);
 }
 
+// Hiển thị phần cài đặt dùng chung ở chế độ gia sư.
 export function TutorSettings() {
   return tutorShell('settings','Settings','tutor-settings',<SettingsViewport><div className="settings-layout"><AccountSettingsPanel mode="tutor"/><SettingsCompanion/></div></SettingsViewport>);
 }

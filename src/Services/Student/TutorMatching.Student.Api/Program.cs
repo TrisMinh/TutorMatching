@@ -1,3 +1,5 @@
+// Khởi động Student: hồ sơ/lịch bận, PostgreSQL, HTTP clients và cơ chế phối hợp ghi lịch.
+
 using TutorMatching.Student.Api.BusyTimes.Api;
 using TutorMatching.Student.Api.Infrastructure.Persistence;
 using TutorMatching.Student.Api.Profiles.Api;
@@ -7,6 +9,7 @@ using TutorMatching.BuildingBlocks.Security;
 using Microsoft.EntityFrameworkCore;
 using TutorMatching.BuildingBlocks.Hosting;
 
+// Tạo ứng dụng và đăng ký các dependency; các thành phần được lấy qua DI khi xử lý request.
 var builder = WebApplication.CreateBuilder(args)
     .AddTutorMatchingApi("student");
 builder.Services.AddDbContext<StudentDbContext>(options =>
@@ -21,6 +24,7 @@ builder.Services.AddHttpClient<AccountDirectoryClient>(client => {
 });
 builder.Services.AddScoped<StudentProfileBootstrap>();
 builder.Services.AddDependencyReadiness("database",(sp,ct)=>sp.GetRequiredService<StudentDbContext>().Database.CanConnectAsync(ct));
+// Hoàn tất đăng ký, tạo ứng dụng rồi bật middleware và ánh xạ các nhóm API.
 var app = builder.Build();
 
 app.MapTutorMatchingDefaults();
@@ -38,6 +42,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     }
 }
 
+// Bắt đầu nhận request và chạy các background service đã đăng ký.
 app.Run();
 
 public partial class Program;

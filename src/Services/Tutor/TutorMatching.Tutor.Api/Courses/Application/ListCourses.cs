@@ -7,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Courses.Application;
 public static partial class CourseHandlers
 {
+    // Liệt kê khóa học còn buổi học trong tương lai, chưa hủy và không thuộc gia sư ẩn hồ sơ.
     public static async Task<ApplicationResult> ListCourses(TutorDbContext db, AccountDirectoryClient directory, CancellationToken ct)
     {
         var hidden = await directory.HiddenTutorsAsync(ct);

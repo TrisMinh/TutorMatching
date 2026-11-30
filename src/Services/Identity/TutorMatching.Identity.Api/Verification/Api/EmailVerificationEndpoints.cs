@@ -7,6 +7,8 @@ using TutorMatching.BuildingBlocks.Hosting;
 namespace TutorMatching.Identity.Api.Verification.Api;
 public static class EmailVerificationEndpoints
 {
+    // Đăng ký nhóm endpoint EmailVerification: đường dẫn HTTP, dữ liệu đầu vào và yêu cầu quyền truy cập.
+    // Endpoint chuyển việc xử lý cho Application và đổi kết quả thành HTTP response.
     public static void MapEmailVerificationEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/v1/auth").RequireRateLimiting("auth");

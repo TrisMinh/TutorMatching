@@ -9,6 +9,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Identity.Api.Accounts.Application;
 public static partial class AccountHandlers
 {
+    // Lưu tùy chọn của chính tài khoản, kiểm tra quyền theo vai trò và version để tránh ghi đè thay đổi mới.
     public static async Task<ApplicationResult> SaveSettings(AccountPreferences input, ClaimsPrincipal user, IdentityDbContext db, CancellationToken ct)
     {
         if (!new[]

@@ -1,3 +1,5 @@
+// Điểm khởi chạy React: nạp CSS và gắn ứng dụng vào phần tử root của trang HTML.
+
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';

@@ -1,3 +1,5 @@
+// Hiệu ứng chúc mừng khi đặt lịch thành công, tôn trọng tùy chọn giảm chuyển động.
+
 import {useId} from 'react';
 
 export function BookingCelebration(){

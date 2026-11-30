@@ -1,3 +1,5 @@
+// Worker định kỳ lấy buổi học sắp tới từ Tutor và bổ sung reminder, tránh tạo trùng bằng ràng buộc DB.
+
 using TutorMatching.Notification.Api.Infrastructure.Persistence;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;

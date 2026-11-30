@@ -7,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Student.Api.BusyTimes.Application;
 public static partial class BusyScheduleHandlers
 {
+    // Kiểm tra và lưu mục lịch bận mới cho học sinh đang đăng nhập.
     public static async Task<ApplicationResult> CreateBusyTime(BusyTimeInput input, ClaimsPrincipal user, StudentDbContext db, CancellationToken ct)
     {
         if (!Valid(input))

@@ -9,6 +9,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Scheduling.Api.Bookings.Application;
 public static partial class BookingHandlers
 {
+    // Liệt kê booking liên quan đến tài khoản đang đăng nhập, không trả lịch của người khác.
     public static async Task<ApplicationResult> ListAsync(ClaimsPrincipal principal, SchedulingDbContext dbContext, CancellationToken cancellationToken)
     {
         var userId = GetUserId(principal);

@@ -1,3 +1,5 @@
+// Khởi tạo hồ sơ Student từ thông tin tài khoản Identity khi người dùng chưa có hồ sơ.
+
 using TutorMatching.Student.Api.Infrastructure.Persistence;
 using TutorMatching.Student.Api.Profiles.Domain;
 using Microsoft.EntityFrameworkCore;

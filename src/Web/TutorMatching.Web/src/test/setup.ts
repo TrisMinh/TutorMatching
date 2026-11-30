@@ -1,3 +1,5 @@
+// Thiết lập môi trường DOM và các tiện ích dùng chung trước khi chạy test frontend.
+
 import '@testing-library/jest-dom/vitest';
 Element.prototype.scrollIntoView=()=>{};
 // jsdom has no layout/scroll implementation; calendar scrolling is checked in browser audits.

@@ -8,6 +8,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Courses.Application;
 public static partial class CourseHandlers
 {
+    // Lấy các thông báo đăng ký khóa học dành cho gia sư hiện tại.
     public static async Task<ApplicationResult> GetEnrollmentNotifications(ClaimsPrincipal user, TutorDbContext db, AccountDirectoryClient directory, CancellationToken ct)
     {
         var uid = Guid.Parse(user.FindFirstValue("sub")!);

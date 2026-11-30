@@ -1,3 +1,5 @@
+// Khung bề mặt dùng chung để nhóm nội dung theo thiết kế.
+
 import type { HTMLAttributes, ReactNode } from 'react';
 import './primitives.css';
 

@@ -1,3 +1,5 @@
+// Ánh xạ dữ liệu của Notification vào PostgreSQL qua EF Core; service khác không đọc/ghi DB này trực tiếp.
+
 using TutorMatching.Notification.Api.Messaging.Domain;
 using TutorMatching.Notification.Api.Notifications.Domain;
 using TutorMatching.Notification.Api.Reminders.Domain;
@@ -14,6 +16,7 @@ public sealed class NotificationDbContext(DbContextOptions<NotificationDbContext
     public DbSet<ReminderSchedule> ReminderSchedules => Set<ReminderSchedule>();
     public DbSet<DeliveryAttempt> DeliveryAttempts => Set<DeliveryAttempt>();
 
+    // Khai báo bảng/cột, khóa, quan hệ và các ràng buộc/chỉ mục cho mô hình EF Core.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var conversations = modelBuilder.Entity<Conversation>();

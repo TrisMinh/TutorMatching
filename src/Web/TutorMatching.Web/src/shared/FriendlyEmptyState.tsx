@@ -1,3 +1,5 @@
+// Nhóm giao diện trạng thái chưa có dữ liệu với minh họa và thao tác gợi ý.
+
 import {TeddyCompanion} from './TeddyCompanion';
 import type {ReactNode} from 'react';
 import {MotionLink} from './MotionLink';

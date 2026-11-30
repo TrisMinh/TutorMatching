@@ -11,6 +11,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Identity.Api.Accounts.Application;
 public static partial class AccountHandlers
 {
+    // Tạo token đặt lại mật khẩu, lưu hash và gửi email; phản hồi chung để không tiết lộ email có tồn tại.
     public static async Task<ApplicationResult> ForgotPassword(ForgotPasswordInput input, IdentityDbContext db, IConfiguration config, TimeProvider clock, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(input.Email) || input.Email.Length > 320 || !MailAddress.TryCreate(input.Email, out _))

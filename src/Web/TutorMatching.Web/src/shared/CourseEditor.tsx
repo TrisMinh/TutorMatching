@@ -1,3 +1,5 @@
+// Form tạo/sửa khóa học và các buổi học; chuyển dữ liệu form thành request lưu khóa.
+
 import {useRef,useState,type FormEvent} from 'react';
 import {gatewayClient,type Course} from '../api';
 import {Button} from '../design-system/Button';

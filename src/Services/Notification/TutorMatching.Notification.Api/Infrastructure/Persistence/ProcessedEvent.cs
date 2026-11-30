@@ -1,3 +1,5 @@
+// Lưu EventId đã xử lý để lần giao lại không tạo trùng thông báo/reminder.
+
 namespace TutorMatching.Notification.Api.Infrastructure.Persistence;
 
 public sealed class ProcessedEvent

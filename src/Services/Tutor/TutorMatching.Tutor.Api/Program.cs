@@ -1,3 +1,5 @@
+// Khởi động Tutor: hồ sơ gia sư, môn học, khóa học, PostgreSQL và các kết nối liên dịch vụ.
+
 using TutorMatching.Tutor.Api.Subjects.Api;
 using TutorMatching.Tutor.Api.Courses.Api;
 using TutorMatching.Tutor.Api.Infrastructure.Persistence;
@@ -8,6 +10,7 @@ using TutorMatching.BuildingBlocks.Security;
 using Microsoft.EntityFrameworkCore;
 using TutorMatching.BuildingBlocks.Hosting;
 
+// Tạo ứng dụng và đăng ký các dependency; các thành phần được lấy qua DI khi xử lý request.
 var builder = WebApplication.CreateBuilder(args)
     .AddTutorMatchingApi("tutor");
 builder.Services.AddDbContext<TutorDbContext>(options =>
@@ -25,6 +28,7 @@ builder.Services.AddHttpClient("scheduling",client=>client.BaseAddress=new Uri(b
 builder.Services.AddSingleton<StackExchange.Redis.IConnectionMultiplexer>(_=>StackExchange.Redis.ConnectionMultiplexer.Connect(builder.Configuration.GetConnectionString("Redis")??"redis:6379,abortConnect=false"));
 builder.Services.AddDependencyReadiness("database",(sp,ct)=>sp.GetRequiredService<TutorDbContext>().Database.CanConnectAsync(ct));
 builder.Services.AddDependencyReadiness("redis",async(sp,ct)=>{await sp.GetRequiredService<StackExchange.Redis.IConnectionMultiplexer>().GetDatabase().PingAsync().WaitAsync(ct);return true;});
+// Hoàn tất đăng ký, tạo ứng dụng rồi bật middleware và ánh xạ các nhóm API.
 var app = builder.Build();
 
 app.MapTutorMatchingDefaults();
@@ -65,6 +69,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     }
 }
 
+// Bắt đầu nhận request và chạy các background service đã đăng ký.
 app.Run();
 
 public partial class Program;

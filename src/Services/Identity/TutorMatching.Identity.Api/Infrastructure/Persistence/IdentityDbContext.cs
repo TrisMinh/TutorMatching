@@ -1,3 +1,5 @@
+// Ánh xạ dữ liệu của Identity vào PostgreSQL qua EF Core; service khác không đọc/ghi DB này trực tiếp.
+
 using TutorMatching.Identity.Api.Accounts.Domain;
 using TutorMatching.Identity.Api.Authentication.Domain;
 using TutorMatching.Identity.Api.Verification.Domain;
@@ -15,6 +17,7 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
     public DbSet<EmailVerification> EmailVerifications => Set<EmailVerification>();
     public DbSet<PasswordReset> PasswordResets => Set<PasswordReset>();
 
+    // Khai báo bảng/cột, khóa, quan hệ và các ràng buộc/chỉ mục cho mô hình EF Core.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var verification = modelBuilder.Entity<EmailVerification>();

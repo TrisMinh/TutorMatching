@@ -11,6 +11,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Scheduling.Api.Bookings.Application;
 public static partial class BookingHandlers
 {
+    // Kiểm tra hồ sơ, giờ rảnh, lịch bận và booking đã có trước khi tạo giữ chỗ tạm thời trong Redis.
     public static async Task<ApplicationResult> CreateHoldAsync(CreateHoldRequest request, ClaimsPrincipal principal, CallerContext httpContext, SchedulingDbContext dbContext, IBookingHoldStore holdStore, ITutorClient tutorClient, StudentBusyClient busyClient, IStudentClient studentClient, AccountDirectoryClient directory, TimeProvider timeProvider, CancellationToken cancellationToken)
     {
         var studentUserId = GetUserId(principal);

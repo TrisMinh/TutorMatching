@@ -10,6 +10,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Scheduling.Api.Bookings.Application;
 public static partial class BookingHandlers
 {
+    // Cho gia sư của booking xem hồ sơ học sinh liên quan.
     public static async Task<ApplicationResult> GetBookingStudentProfile(Guid bookingId, ClaimsPrincipal user, CallerContext context, SchedulingDbContext db, IStudentClient students, CancellationToken ct)
     {
         var uid = GetUserId(user);

@@ -1,3 +1,5 @@
+// Dropdown thông báo: tải danh sách, hiển thị unread và đánh dấu đã đọc.
+
 import {FriendlyEmptyState} from './FriendlyEmptyState';
 import {useEffect,useId,useRef,useState} from 'react';
 import {gatewayClient,type NotificationItem} from '../api';

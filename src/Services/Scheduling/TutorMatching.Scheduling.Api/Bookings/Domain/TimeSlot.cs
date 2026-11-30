@@ -1,3 +1,5 @@
+// Khoảng giờ học hợp lệ và phép kiểm tra giao nhau giữa hai khoảng thời gian.
+
 namespace TutorMatching.Scheduling.Api.Bookings.Domain;
 
 public readonly record struct TimeSlot
@@ -11,6 +13,7 @@ public readonly record struct TimeSlot
     public DateTimeOffset StartAtUtc { get; }
     public DateTimeOffset EndAtUtc { get; }
 
+    // Kiểm tra khoảng thời gian UTC hợp lệ trước khi tạo TimeSlot.
     public static TimeSlot Create(DateTimeOffset startAtUtc, DateTimeOffset endAtUtc)
     {
         if (startAtUtc.Offset != TimeSpan.Zero || endAtUtc.Offset != TimeSpan.Zero)
@@ -31,5 +34,6 @@ public readonly record struct TimeSlot
         return new TimeSlot(startAtUtc, endAtUtc);
     }
 
+    // Hai khoảng giao nhau khi bắt đầu của mỗi khoảng nằm trước kết thúc khoảng kia; sát nhau không tính trùng.
     public bool Overlaps(TimeSlot other) => StartAtUtc < other.EndAtUtc && other.StartAtUtc < EndAtUtc;
 }

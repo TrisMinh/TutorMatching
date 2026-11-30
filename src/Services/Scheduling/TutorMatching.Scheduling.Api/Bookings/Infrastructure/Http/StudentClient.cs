@@ -1,3 +1,5 @@
+// Gọi HTTP sang Student để lấy hồ sơ; chuyển tiếp token thay vì đọc Student DB.
+
 using TutorMatching.Scheduling.Api.Bookings.Application.Ports;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;

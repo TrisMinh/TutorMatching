@@ -7,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Courses.Application;
 public static partial class CourseLifecycleHandlers
 {
+    // Lấy các thông báo thay đổi vòng đời khóa học dành cho người gọi.
     public static async Task<ApplicationResult> GetLifecycleNotifications(ClaimsPrincipal user, TutorDbContext db, AccountDirectoryClient directory, CancellationToken ct)
     {
         var uid = Guid.Parse(user.FindFirstValue("sub")!);

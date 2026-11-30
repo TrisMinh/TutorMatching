@@ -1,3 +1,5 @@
+// Dữ liệu booking nhận từ Scheduling để ghép vào lịch cá nhân.
+
 using System.Net;
 
 namespace TutorMatching.Gateway.Schedule.Application;

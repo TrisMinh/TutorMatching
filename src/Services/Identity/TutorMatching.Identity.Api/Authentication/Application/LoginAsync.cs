@@ -10,6 +10,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Identity.Api.Authentication.Application;
 public static partial class AuthHandlers
 {
+    // Kiểm tra mật khẩu/trạng thái tài khoản, cấp cặp token và lưu phiên bằng hash refresh token.
     public static async Task<ApplicationResult> LoginAsync(LoginRequest request, IdentityDbContext dbContext, IPasswordHasher<string> passwordHasher, TokenService tokenService, TimeProvider timeProvider, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.Email) || request.Email.Length > 320 || string.IsNullOrEmpty(request.Password) || request.Password.Length > 128)

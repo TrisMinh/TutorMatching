@@ -7,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Identity.Api.Authentication.Application;
 public static partial class AuthHandlers
 {
+    // Thu hồi phiên theo refresh token; không làm mọi access JWT đã phát mất hiệu lực tức thì.
     public static async Task<ApplicationResult> RevokeAsync(RefreshRequest request, IdentityDbContext dbContext, TimeProvider timeProvider, CancellationToken cancellationToken)
     {
         var hash = TokenService.HashRefreshToken(request.RefreshToken);

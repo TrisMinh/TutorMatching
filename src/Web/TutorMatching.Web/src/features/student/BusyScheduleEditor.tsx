@@ -6,6 +6,7 @@ import './BusyScheduleEditor.css';
 const blank={label:'',start:'',end:'',weeks:'1'};
 const localInput=(utc:string)=>new Date(+new Date(utc)+7*3600000).toISOString().slice(0,16);
 const displayDate=(utc:string)=>new Date(utc).toLocaleString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+// Form thêm/sửa/xóa lịch bận, kiểm tra ngày giờ và số tuần lặp trước khi gọi API.
 export function BusyScheduleEditor({onChanged}:{onChanged?:()=>void}){
  const [items,setItems]=useState<BusyTime[]>([]);
  const [form,setForm]=useState(blank);
@@ -64,6 +65,7 @@ export function BusyScheduleEditor({onChanged}:{onChanged?:()=>void}){
  </section>;
 }
 
+// Tải danh sách lịch bận rồi nối editor với thao tác tải lại dữ liệu.
 export function BusySchedulePanel(){
  const [open,setOpen]=useState(false);const id=useId();
  return <section className="busy-schedule-panel">

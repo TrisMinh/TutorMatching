@@ -10,6 +10,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Identity.Api.Authentication.Application;
 public static partial class AuthHandlers
 {
+    // Kiểm tra đăng ký, hash mật khẩu, tạo tài khoản chờ xác minh và gửi mã email.
     public static async Task<ApplicationResult> RegisterAsync(RegisterRequest request, EmailVerificationService emailVerification, IdentityDbContext dbContext, IPasswordHasher<string> passwordHasher, TimeProvider timeProvider, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.Email) || request.Email.Length > 320 || request.Password is null || request.Password.Length is < 12 or > 128)

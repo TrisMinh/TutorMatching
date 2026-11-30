@@ -1,3 +1,5 @@
+// Nhãn trạng thái có kiểu hiển thị thống nhất.
+
 import './primitives.css';
 
 export type Status = 'confirmed' | 'pending' | 'cancelled' | 'completed';

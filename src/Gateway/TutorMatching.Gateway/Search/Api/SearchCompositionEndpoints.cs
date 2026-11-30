@@ -4,6 +4,8 @@ namespace TutorMatching.Gateway.Search.Api;
 
 public static class SearchCompositionEndpoints
 {
+    // Đăng ký nhóm endpoint SearchComposition: đường dẫn HTTP, dữ liệu đầu vào và yêu cầu quyền truy cập.
+    // Endpoint chuyển việc xử lý cho Application và đổi kết quả thành HTTP response.
     public static IEndpointRouteBuilder MapAvailableTutorSearch(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet("/api/v1/search/available-tutors", async (

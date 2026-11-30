@@ -1,3 +1,5 @@
+// Ánh xạ dữ liệu của Scheduling vào PostgreSQL qua EF Core; service khác không đọc/ghi DB này trực tiếp.
+
 using TutorMatching.Scheduling.Api.Bookings.Domain;
 using TutorMatching.Scheduling.Api.Bookings.Infrastructure.Messaging;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +12,7 @@ public sealed class SchedulingDbContext(DbContextOptions<SchedulingDbContext> op
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
+    // Khai báo bảng/cột, khóa, quan hệ và các ràng buộc/chỉ mục cho mô hình EF Core.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasPostgresExtension("btree_gist");

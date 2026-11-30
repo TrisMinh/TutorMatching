@@ -1,3 +1,5 @@
+// Dữ liệu khóa học mẫu cho giao diện tham khảo/demo; không phải dữ liệu đọc từ database.
+
 export const demoCourses = [
   ['portrait-photography','Portrait Photography Masterclass','Jane Copper','One by One','dashboard-course-camera.png','Camera settings, natural light and portrait composition.'],
   ['interface-design','User Interface Design Masterclass','Jane Copper','Workshop','dashboard-course-ui.png','Build a consistent interface with typography, spacing and reusable components.'],

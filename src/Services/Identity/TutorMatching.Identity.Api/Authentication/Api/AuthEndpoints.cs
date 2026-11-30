@@ -11,6 +11,8 @@ using TutorMatching.BuildingBlocks.Hosting;
 namespace TutorMatching.Identity.Api.Authentication.Api;
 public static class AuthEndpoints
 {
+    // Đăng ký nhóm endpoint Auth: đường dẫn HTTP, dữ liệu đầu vào và yêu cầu quyền truy cập.
+    // Endpoint chuyển việc xử lý cho Application và đổi kết quả thành HTTP response.
     public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/v1/auth").WithTags("Authentication").RequireRateLimiting("auth");

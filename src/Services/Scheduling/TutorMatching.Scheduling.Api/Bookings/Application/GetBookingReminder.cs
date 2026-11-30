@@ -8,6 +8,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Scheduling.Api.Bookings.Application;
 public static partial class BookingHandlers
 {
+    // Trả thông tin booking cho luồng nhắc lịch nội bộ.
     public static async Task<ApplicationResult> GetBookingReminder(Guid id, SchedulingDbContext db, CancellationToken ct)
     {
         var b = await db.Bookings.AsNoTracking().SingleOrDefaultAsync(b => b.Id == id, ct);

@@ -1,3 +1,5 @@
+// Dữ liệu khóa học: gia sư phụ trách, sức chứa, trạng thái, các buổi và đăng ký.
+
 namespace TutorMatching.Tutor.Api.Courses.Domain;
 
 public sealed class Course

@@ -1,3 +1,5 @@
+// Nhân vật gấu minh họa dùng trong giao diện.
+
 import './teddy-companion.css';
 
 // Decorative only: use once in a spacious empty state, never alongside another mascot.

@@ -1,3 +1,5 @@
+// Khung hiển thị thông tin booking và các nút hành động dùng lại ở nhiều trang.
+
 import type {ReactNode} from 'react';
 import {MotionLink} from './MotionLink';
 import './booking-details-panel.css';

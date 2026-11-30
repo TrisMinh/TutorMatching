@@ -1,3 +1,5 @@
+// Khởi động Gateway: YARP chuyển tiếp request; Search/Schedule tự gọi các service để tổng hợp dữ liệu.
+
 using TutorMatching.Gateway.Schedule.Api;
 using TutorMatching.Gateway.Schedule.Application;
 using TutorMatching.Gateway.Search.Api;
@@ -8,6 +10,7 @@ using TutorMatching.Gateway;
 
 var builder = WebApplication.CreateBuilder(args)
     .AddTutorMatchingApi("gateway");
+// Nạp routes và clusters của YARP từ cấu hình; không tự viết lại phần chuyển tiếp HTTP.
 builder.Services.AddReverseProxy().LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 builder.Services.AddHttpClient("tutor", client => client.BaseAddress = new Uri(
     builder.Configuration["Services:Tutor"] ?? "http://tutor-service:8080"));
@@ -23,6 +26,7 @@ app.MapTutorMatchingDefaults();
 app.MapGet("/", () => Results.Ok(new { service = "gateway", status = "ok" })).AllowAnonymous();
 app.MapAvailableTutorSearch();
 app.MapPersonalSchedule();
+// Bật các route proxy, bên cạnh các endpoint tổng hợp đã khai báo ở trên.
 app.MapReverseProxy();
 
 app.Run();

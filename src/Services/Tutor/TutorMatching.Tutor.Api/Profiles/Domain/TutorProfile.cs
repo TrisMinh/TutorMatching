@@ -1,3 +1,5 @@
+// Hồ sơ nghiệp vụ gia sư, gồm môn dạy/lịch rảnh và các quy tắc cập nhật hồ sơ.
+
 namespace TutorMatching.Tutor.Api.Profiles.Domain;
 
 public sealed class TutorProfile
@@ -22,6 +24,7 @@ public sealed class TutorProfile
     public IReadOnlyCollection<TutorSubject> Subjects => subjects;
     public IReadOnlyCollection<AvailabilityWindow> AvailabilityWindows => availabilityWindows;
 
+    // Kiểm tra dữ liệu cơ bản rồi tạo hồ sơ gia sư gắn với UserId.
     public static TutorProfile Create(
         Guid userId,
         string displayName,
@@ -44,6 +47,7 @@ public sealed class TutorProfile
         };
     }
 
+    // Cập nhật hồ sơ, chuẩn hóa chuỗi và tăng version.
     public void Update(
         string displayName,
         string bio,
@@ -60,6 +64,7 @@ public sealed class TutorProfile
         Version++;
     }
 
+    // Thay danh sách môn dạy, yêu cầu đúng chủ hồ sơ và không lặp SubjectId.
     public void ReplaceSubjects(IEnumerable<TutorSubject> replacements)
     {
         var values = replacements.ToList();
@@ -77,6 +82,7 @@ public sealed class TutorProfile
         subjects.AddRange(values);
     }
 
+    // Thay lịch rảnh, kiểm tra các khoảng thuộc gia sư này và không chồng nhau.
     public void ReplaceAvailability(IEnumerable<AvailabilityWindow> replacements)
     {
         var values = replacements.OrderBy(window => window.StartAtUtc).ToList();
@@ -97,6 +103,7 @@ public sealed class TutorProfile
         availabilityWindows.AddRange(values);
     }
 
+    // Kiểm tra tên, độ dài giới thiệu và số năm kinh nghiệm.
     private static void Validate(string displayName, string bio, short experienceYears)
     {
         if (string.IsNullOrWhiteSpace(displayName) || displayName.Trim().Length > 100)

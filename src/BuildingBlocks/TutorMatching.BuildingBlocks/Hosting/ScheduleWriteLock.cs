@@ -8,6 +8,9 @@ namespace TutorMatching.BuildingBlocks.Hosting;
 public static class ScheduleWriteLock
 {
     private static readonly Action<ILogger,Exception?> LogReleaseFailure=LoggerMessage.Define(LogLevel.Warning,new EventId(1301,"ScheduleLockCleanup"),"Schedule lock cleanup failed; conservative TTL will release the lock.");
+    // Middleware dùng một khóa Redis chung để phối hợp request thay đổi khóa học, booking và lịch bận.
+    // Bỏ qua GET/đường dẫn khác; không lấy được khóa thì trả 503 thay vì tiếp tục ghi lịch.
+    // Khóa có TTL và chỉ chủ sở hữu được nhả khóa; đây không phải hold đặt chỗ của học sinh.
     public static void UseScheduleWriteLock(this WebApplication app) => app.Use(async (context,next)=>{
         if(HttpMethods.IsGet(context.Request.Method)||(!context.Request.Path.StartsWithSegments("/api/v1/courses")&&!context.Request.Path.StartsWithSegments("/api/v1/bookings")&&!context.Request.Path.StartsWithSegments("/api/v1/students/me/busy-times"))){await next(context);return;}
         var redis=context.RequestServices.GetService(typeof(IConnectionMultiplexer)) as IConnectionMultiplexer;

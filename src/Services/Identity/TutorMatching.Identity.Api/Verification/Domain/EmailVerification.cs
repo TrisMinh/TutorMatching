@@ -1,3 +1,5 @@
+// Bản ghi xác minh email: hash mã, thời hạn, số lần thử và thời điểm gửi.
+
 namespace TutorMatching.Identity.Api.Verification.Domain;
 
 public sealed class EmailVerification

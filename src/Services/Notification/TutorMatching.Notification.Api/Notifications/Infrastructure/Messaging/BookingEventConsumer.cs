@@ -1,3 +1,5 @@
+// Consumer RabbitMQ nhận sự kiện booking, cập nhật DB rồi ACK; lỗi được chuyển retry hoặc DLQ.
+
 using TutorMatching.Notification.Api.Infrastructure.Persistence;
 using TutorMatching.Notification.Api.Notifications.Application;
 using System.Text;
@@ -21,6 +23,7 @@ public sealed partial class BookingEventConsumer(
     private const string RetryQueue = "notification.booking-events.retry";
     private const string DeadLetterQueue = "notification.booking-events.dlq";
 
+    // Duy trì consumer và thử kết nối lại sau lỗi khi ứng dụng chưa dừng.
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         while (!stoppingToken.IsCancellationRequested)
@@ -37,6 +40,7 @@ public sealed partial class BookingEventConsumer(
         }
     }
 
+    // Mở kết nối/channel, khai báo exchange/queue rồi nhận message với ACK thủ công.
     private async Task ConsumeUntilDisconnectedAsync(CancellationToken cancellationToken)
     {
         var factory = new ConnectionFactory
@@ -68,6 +72,7 @@ public sealed partial class BookingEventConsumer(
         await disconnected.Task;
     }
 
+    // Xử lý một delivery; thành công thì ACK, thất bại thì chuyển retry/DLQ trước khi ACK bản gốc.
     private async Task HandleDeliveryAsync(
         IChannel channel,
         BasicDeliverEventArgs delivery,
@@ -98,6 +103,7 @@ public sealed partial class BookingEventConsumer(
         }
     }
 
+    // Kiểm tra metadata, áp dụng sự kiện và commit DB trước khi caller xác nhận message đã xử lý.
     private async Task ProcessEventAsync(BasicDeliverEventArgs delivery, CancellationToken cancellationToken)
     {
         if (!Guid.TryParse(delivery.BasicProperties.MessageId, out var eventId))
@@ -124,6 +130,7 @@ public sealed partial class BookingEventConsumer(
         await transaction.CommitAsync(cancellationToken);
     }
 
+    // Gửi lại payload kèm số lần thử tới exchange retry hoặc dead-letter.
     private static async Task PublishFailureAsync(
         IChannel channel,
         BasicDeliverEventArgs delivery,
@@ -167,6 +174,7 @@ public sealed partial class BookingEventConsumer(
         };
     }
 
+    // Khai báo exchange/queue/binding chính, retry và dead-letter để điều phối sự kiện booking.
     private static async Task DeclareTopologyAsync(IChannel channel, CancellationToken cancellationToken)
     {
         await channel.ExchangeDeclareAsync(EventsExchange, ExchangeType.Topic, durable: true, autoDelete: false, cancellationToken: cancellationToken);
