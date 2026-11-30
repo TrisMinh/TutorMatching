@@ -1,0 +1,135 @@
+{
+  "backend": {
+    "passed": 133,
+    "skipped": 0,
+    "dependencies": "isolated Redis/PostgreSQL"
+  },
+  "frontend": {
+    "passed": 125
+  },
+  "acceptance": {
+    "checkedAtUtc": "2026-11-29T14:42:07.414824+00:00",
+    "checks": [
+      {
+        "name": "Gateway combines owned course and booking",
+        "passed": true
+      },
+      {
+        "name": "Booking includes current tutor name",
+        "passed": true
+      },
+      {
+        "name": "Cancelled booking excluded and other student cannot see owner schedule",
+        "passed": true
+      },
+      {
+        "name": "Tutor receives own calendar",
+        "passed": true
+      },
+      {
+        "name": "Adjacent interval boundaries exclude both events",
+        "passed": true
+      },
+      {
+        "name": "Anonymous schedule blocked",
+        "passed": true
+      },
+      {
+        "name": "Incomplete range rejected",
+        "passed": true
+      },
+      {
+        "name": "Active booking delivered to student and tutor via real SMTP",
+        "passed": true
+      },
+      {
+        "name": "Cancelled booking sends no reminder",
+        "passed": true
+      },
+      {
+        "name": "Email opt-out suppresses only opted-out recipient",
+        "passed": true
+      },
+      {
+        "name": "No duplicate emails observed",
+        "passed": true
+      },
+      {
+        "name": "Sent and suppressed states persisted",
+        "passed": true
+      }
+    ]
+  },
+  "gatewaySimulation": [
+    {
+      "name": "empty owned schedule",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "name": "anonymous",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "name": "service role",
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "name": "invalid subject",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "name": "upstream outage",
+      "status": 503,
+      "expected": 503
+    },
+    {
+      "name": "malformed upstream JSON",
+      "status": 503,
+      "expected": 503
+    },
+    {
+      "name": "incomplete range",
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "name": "reversed range",
+      "status": 400,
+      "expected": 400
+    }
+  ],
+  "browser": [
+    {
+      "role": "Student",
+      "width": 1440,
+      "items": 33,
+      "apiStatus": 200,
+      "pageErrors": []
+    },
+    {
+      "role": "Student",
+      "width": 390,
+      "items": 33,
+      "apiStatus": 200,
+      "pageErrors": []
+    },
+    {
+      "role": "Tutor",
+      "width": 1440,
+      "items": 9,
+      "apiStatus": 200,
+      "pageErrors": []
+    },
+    {
+      "role": "Tutor",
+      "width": 390,
+      "items": 9,
+      "apiStatus": 200,
+      "pageErrors": []
+    }
+  ]
+}

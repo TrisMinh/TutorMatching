@@ -39,6 +39,20 @@ public static class TutorEndpoints
         endpoints.MapGet("/internal/v1/tutors/{id:guid}/availability", ValidateAvailabilityAsync)
             .RequireAuthorization()
             .WithTags("Internal");
+        endpoints.MapPost("/internal/v1/course-slots/query", async (CourseSlotQuery request, ClaimsPrincipal user, TutorDbContext db, CancellationToken ct) =>
+        {
+            if (request.ToUtc <= request.FromUtc || request.ToUtc - request.FromUtc > TimeSpan.FromDays(7) || request.TutorIds.Count > 100)
+                return Results.BadRequest();
+            var userId = GetUserId(user);
+            var sessions = db.CourseSessions.AsNoTracking().Where(s => s.StartAtUtc < request.ToUtc && request.FromUtc < s.EndAtUtc);
+            var bookedSlots = await (from s in sessions join c in db.Courses on s.CourseId equals c.Id
+                where c.Status != "Cancelled" && request.TutorIds.Contains(c.TutorId)
+                select new { c.TutorId, s.StartAtUtc, s.EndAtUtc }).ToListAsync(ct);
+            var studentSlots = await sessions.Where(s => db.Courses.Any(c => c.Id == s.CourseId && c.Status != "Cancelled")
+                && db.CourseEnrollments.Any(e => e.CourseId == s.CourseId && e.StudentUserId == userId && e.WithdrawnAtUtc == null))
+                .Select(s => new { s.StartAtUtc, s.EndAtUtc }).ToListAsync(ct);
+            return Results.Ok(new { bookedSlots, studentSlots });
+        }).RequireAuthorization(p => p.RequireRole("Student")).WithTags("Internal");
         return endpoints;
     }
 
@@ -46,6 +60,8 @@ public static class TutorEndpoints
         Guid? subjectId,
         int page,
         int pageSize,
+        Guid? tutorId,
+        string? query,
         AccountDirectoryClient directory,
         TutorDbContext dbContext,
         CancellationToken cancellationToken)
@@ -53,14 +69,21 @@ public static class TutorEndpoints
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, 100);
         var hidden = await directory.HiddenTutorsAsync(cancellationToken);
-        var query = dbContext.TutorProfiles.AsNoTracking().Where(profile => profile.Status == TutorStatus.Active && !hidden.Contains(profile.UserId));
+        var profiles = dbContext.TutorProfiles.AsNoTracking().Where(profile => profile.Status == TutorStatus.Active && !hidden.Contains(profile.UserId));
         if (subjectId is not null)
         {
-            query = query.Where(profile => profile.Subjects.Any(subject => subject.SubjectId == subjectId));
+            profiles = profiles.Where(profile => profile.Subjects.Any(subject => subject.SubjectId == subjectId));
         }
 
-        var total = await query.CountAsync(cancellationToken);
-        var items = await query.OrderBy(profile => profile.DisplayName)
+        if (tutorId is not null) profiles = profiles.Where(p => p.Id == tutorId);
+        if (!string.IsNullOrWhiteSpace(query))
+        {
+            var term = "%" + query.Trim().Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
+            profiles = profiles.Where(p => EF.Functions.ILike(p.DisplayName, term, "\\") || EF.Functions.ILike(p.Bio, term, "\\")
+                || p.Subjects.Any(s => dbContext.Subjects.Any(subject => subject.Id == s.SubjectId && EF.Functions.ILike(subject.Name, term, "\\"))));
+        }
+        var total = await profiles.CountAsync(cancellationToken);
+        var items = await profiles.OrderBy(profile => profile.DisplayName).ThenBy(profile => profile.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(profile => new
@@ -102,6 +125,12 @@ public static class TutorEndpoints
         TimeProvider timeProvider,
         CancellationToken cancellationToken)
     {
+        if(string.IsNullOrWhiteSpace(request.DisplayName)||request.DisplayName.Trim().Length>100)
+            return Results.BadRequest(new{error="Display name is required and cannot exceed 100 characters."});
+        if(request.Bio is null||request.Bio.Length>2000)
+            return Results.BadRequest(new{error="Bio must be text and cannot exceed 2000 characters."});
+        if(request.ExperienceYears is < 0 or > 80)
+            return Results.BadRequest(new{error="Experience must be between 0 and 80 years."});
         var userId = GetUserId(principal);
         var profile = await dbContext.TutorProfiles.SingleOrDefaultAsync(
             candidate => candidate.UserId == userId,
@@ -212,3 +241,5 @@ public sealed record TutorProfileRequest(string DisplayName, string Bio, short E
 public sealed record TutorSubjectRequest(Guid SubjectId, ProficiencyLevel ProficiencyLevel);
 public sealed record AvailabilityRequest(DateTimeOffset StartAtUtc, DateTimeOffset EndAtUtc);
 
+
+public sealed record CourseSlotQuery(IReadOnlyCollection<Guid> TutorIds, DateTimeOffset FromUtc, DateTimeOffset ToUtc);

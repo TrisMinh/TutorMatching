@@ -1,3 +1,4 @@
+using StackExchange.Redis;
 using TutorMatching.BuildingBlocks.Security;
 using Microsoft.EntityFrameworkCore;
 using TutorMatching.BuildingBlocks.Hosting;
@@ -10,6 +11,7 @@ builder.Services.AddDbContext<StudentDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("StudentDb")
         ?? "Host=localhost;Port=54323;Database=student_db;Username=student_app;Password=student_dev"));
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(builder.Configuration.GetConnectionString("Redis") ?? "redis:6379,abortConnect=false"));
 builder.Services.AddHttpClient();
 builder.Services.AddHttpClient<AccountDirectoryClient>(client => {
     client.BaseAddress = new Uri(builder.Configuration["Services:Identity"] ?? "http://identity-service:8080");
@@ -20,7 +22,9 @@ builder.Services.AddDependencyReadiness("database",(sp,ct)=>sp.GetRequiredServic
 var app = builder.Build();
 
 app.MapTutorMatchingDefaults();
+if (app.Configuration.GetValue("Scheduling:UseWriteLock", true)) app.UseScheduleWriteLock();
 app.MapStudentEndpoints();
+app.MapBusySchedule();
 app.MapGet("/", () => Results.Ok(new { service = "student", status = "ok" })).AllowAnonymous();
 
 await using (var scope = app.Services.CreateAsyncScope())

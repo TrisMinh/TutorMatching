@@ -13,6 +13,7 @@ beforeEach(()=>{
  vi.spyOn(gatewayClient,'listBookings').mockResolvedValue([]);
  vi.spyOn(gatewayClient,'listCourses').mockResolvedValue([]);
  vi.spyOn(gatewayClient,'listMyCourses').mockResolvedValue([]);
+ vi.spyOn(gatewayClient,'listPersonalSchedule').mockResolvedValue([]);
  vi.spyOn(gatewayClient,'getTutor').mockResolvedValue(tutor);
  vi.spyOn(gatewayClient,'searchTutors').mockResolvedValue({items:[tutor,{...tutor,id:'33333333-3333-4333-8333-333333333333',displayName:'Tran Thu Ha',subjects:[{subjectId:'english',proficiencyLevel:2}]}],page:1,pageSize:100,total:2});
 });
@@ -44,6 +45,18 @@ describe('student routes from Figma', () => {
   ])('renders %s with heading %s', async (path, heading) => {
     renderAt(path);
     expect(await screen.findByRole('heading', { name: heading }, {timeout: 3500})).toBeInTheDocument();
+  });
+
+  it('renders the composed Gateway schedule with the tutor name',async()=>{
+    const start=new Date(); start.setUTCSeconds(0,0);
+    vi.spyOn(gatewayClient,'listPersonalSchedule').mockResolvedValue([{
+      id:'booking:44444444-4444-4444-8444-444444444444',title:'Composed mathematics lesson',tutorId:tutor.id,
+      instructor:'Current tutor name',image:'/assets/figma/default-avatar.svg',category:'Booking',description:'',capacity:1,enrolled:1,
+      sessions:[{id:'session',startAtUtc:start.toISOString(),endAtUtc:new Date(+start+3600000).toISOString()}]
+    }]);
+    renderAt('/student/dashboard');
+    expect(await screen.findByRole('button',{name:/Composed mathematics lesson, Current tutor name/})).toBeInTheDocument();
+    expect(gatewayClient.listPersonalSchedule).toHaveBeenCalled();
   });
 
   it('filters tutors from the Figma search field', async () => {
@@ -129,4 +142,34 @@ describe('student routes from Figma', () => {
     expect(save).not.toHaveBeenCalled();
   });
 
+});
+
+describe('schedule-aware matching', () => {
+ it('matches a schedule across all subjects and forwards the selected date', async () => {
+  const user=userEvent.setup();
+  const search=vi.spyOn(gatewayClient,'searchAvailableTutors').mockResolvedValue({items:[],total:0,page:1,pageSize:20,partial:false,generatedAtUtc:new Date().toISOString()});
+  renderAt('/student/find-tutors');
+  await user.click(await screen.findByRole('button',{name:'Fits my schedule'}));
+  await waitFor(()=>expect(search).toHaveBeenCalledWith(expect.objectContaining({subjectId:undefined,page:1,pageSize:20,timezone:'Asia/Ho_Chi_Minh'})));
+  expect(screen.getByRole('button',{name:'Fits my schedule'})).toHaveAttribute('aria-pressed','true');
+  expect(screen.getByText(/Showing 60-minute slots/)).toBeInTheDocument();
+  await user.click(screen.getByRole('combobox',{name:'Subject'}));
+  await user.click(await screen.findByRole('option',{name:'Mathematics'}));
+  await waitFor(()=>expect(search).toHaveBeenLastCalledWith(expect.objectContaining({subjectId:subject.id})));
+  expect(screen.getByRole('button',{name:'Fits my schedule'})).toHaveAttribute('aria-pressed','true');
+ });
+ it('does not show stale directory cards when schedule verification fails', async () => {
+  const user=userEvent.setup();
+  vi.spyOn(gatewayClient,'searchAvailableTutors').mockRejectedValue(new Error('Dependency unavailable'));
+  renderAt('/student/find-tutors');
+  await screen.findAllByText('Nguyen Minh Anh');
+  await user.click(screen.getByRole('button',{name:'Fits my schedule'}));
+  await screen.findByText('Unable to load tutors.');
+  expect(screen.queryByText('Nguyen Minh Anh')).not.toBeInTheDocument();
+ });
+ it('targets the selected tutor instead of searching only the first page', async () => {
+  const search=vi.spyOn(gatewayClient,'searchAvailableTutors').mockResolvedValue({items:[],total:0,page:1,pageSize:100,partial:false,generatedAtUtc:new Date().toISOString()});
+  renderAt('/student/book/select-schedule?tutorId='+tutor.id+'&subjectId='+subject.id);
+  await waitFor(()=>expect(search).toHaveBeenCalledWith(expect.objectContaining({tutorId:tutor.id,subjectId:subject.id})));
+ });
 });

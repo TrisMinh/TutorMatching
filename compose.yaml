@@ -97,6 +97,7 @@ services:
     environment:
       <<: *api-environment
       ConnectionStrings__StudentDb: Host=student-db;Port=5432;Database=student_db;Username=student_app;Password=${LOCAL_ADMIN_PASSWORD:-change-me-local-password}
+      ConnectionStrings__Redis: redis:6379,abortConnect=false
     depends_on:
       student-db: { condition: service_healthy }
 

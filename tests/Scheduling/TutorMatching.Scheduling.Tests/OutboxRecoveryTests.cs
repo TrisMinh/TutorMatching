@@ -1,3 +1,4 @@
+using TutorMatching.Tests;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using TutorMatching.Scheduling.Api.Domain;
@@ -6,9 +7,9 @@ using TutorMatching.Scheduling.Api.Infrastructure;
 namespace TutorMatching.Scheduling.Tests;
 public sealed class OutboxRecoveryTests
 {
-    [Fact]
+    [IntegrationFact("TEST_SCHEDULING_DB")]
     public async Task ConcurrentWorkersSkipClaimedRowsAndRecoverAfterConnectionDies(){
-        var connection=Environment.GetEnvironmentVariable("TEST_SCHEDULING_DB");if(string.IsNullOrWhiteSpace(connection))return;
+        var connection=IntegrationDependencies.Require("TEST_SCHEDULING_DB");
         var builder=new NpgsqlConnectionStringBuilder(connection){Database="retry_test_"+Guid.NewGuid().ToString("N")};
         await using var admin=new NpgsqlConnection(connection);await admin.OpenAsync();
         await using(var create=new NpgsqlCommand($"CREATE DATABASE {builder.Database}",admin))await create.ExecuteNonQueryAsync();
@@ -30,9 +31,9 @@ public sealed class OutboxRecoveryTests
             await using var check=new SchedulingDbContext(options);Assert.Equal(1,await check.OutboxMessages.CountAsync(m=>m.PublishedAtUtc!=null));
         }finally{await using var drop=new NpgsqlCommand($"DROP DATABASE {builder.Database} WITH (FORCE)",admin);await drop.ExecuteNonQueryAsync();}
     }
-    [Fact]
+    [IntegrationFact("TEST_SCHEDULING_DB")]
     public async Task RollbackLeavesNeitherBookingNorOutboxAndCommitPersistsBoth(){
-        var connection=Environment.GetEnvironmentVariable("TEST_SCHEDULING_DB");if(string.IsNullOrWhiteSpace(connection))return;
+        var connection=IntegrationDependencies.Require("TEST_SCHEDULING_DB");
         var builder=new NpgsqlConnectionStringBuilder(connection){Database="rollback_test_"+Guid.NewGuid().ToString("N")};
         await using var admin=new NpgsqlConnection(connection);await admin.OpenAsync();await using(var create=new NpgsqlCommand($"CREATE DATABASE {builder.Database}",admin))await create.ExecuteNonQueryAsync();
         try{

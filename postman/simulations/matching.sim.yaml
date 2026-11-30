@@ -1,0 +1,8 @@
+simulation: schedule-aware-matching
+mocks:
+  - name: matching-dependencies
+    routeKey: matching
+    origin:
+      - tutor-service
+      - scheduling-service
+    path: postman/mocks/matching-dependencies/default.js

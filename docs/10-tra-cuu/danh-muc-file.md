@@ -1,0 +1,660 @@
+# 29. Danh mục file và bản đồ trách nhiệm
+
+[Mục lục](../README.md)
+
+Chỉ mục lấy từ `git ls-files` của worktree tích hợp tại commit `90a0241`, ngày 28/11/2026: **572 file được Git theo dõi**. Không bao gồm `.env` local hoặc đầu ra ngoài Git.
+
+Các liên kết mở nguồn trên máy hiện tại; khi di chuyển dự án, dùng đường dẫn tương đối ghi ở tên file. Mô tả phân loại trách nhiệm theo loại file, không thay thế phần giảng giải trong các chương. Asset và mã sinh tự động được nhận diện riêng.
+
+| Nhóm | Số file |
+|---|---:|
+| Cấu hình gốc và triển khai | 22 |
+| Tài liệu và sơ đồ có sẵn | 103 |
+| Postman và hợp đồng API | 47 |
+| Script vận hành và kiểm chứng | 26 |
+| Backend — BuildingBlocks | 9 |
+| Backend — Gateway | 6 |
+| Backend — Identity | 24 |
+| Backend — Notification | 19 |
+| Backend — Scheduling | 19 |
+| Backend — Student | 17 |
+| Backend — Tutor | 23 |
+| Frontend | 226 |
+| Kiểm thử backend | 31 |
+
+## Cấu hình gốc và triển khai
+
+| File nguồn | Trách nhiệm |
+|---|---|
+| [.dockerignore](<../../.dockerignore>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [.editorconfig](<../../.editorconfig>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [.env.example](<../../.env.example>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [.gitignore](<../../.gitignore>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [.markdownlint-cli2.jsonc](<../../.markdownlint-cli2.jsonc>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [AGENTS.md](<../../AGENTS.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [Directory.Build.props](<../../Directory.Build.props>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [Directory.Packages.props](<../../Directory.Packages.props>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [README.md](<../../README.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [TutorMatching.slnx](<../../TutorMatching.slnx>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [compose.debug.yaml](<../../compose.debug.yaml>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [compose.ha.yaml](<../../compose.ha.yaml>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [compose.yaml](<../../compose.yaml>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [deploy/Dockerfile](<../../deploy/Dockerfile>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [deploy/haproxy/replicas.cfg](<../../deploy/haproxy/replicas.cfg>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [deploy/nginx/ha.conf](<../../deploy/nginx/ha.conf>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [deploy/pgadmin/servers.json](<../../deploy/pgadmin/servers.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [dotnet-tools.json](<../../dotnet-tools.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [global.json](<../../global.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [rebuild.cmd](<../../rebuild.cmd>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [seed-data.cmd](<../../seed-data.cmd>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [setup.cmd](<../../setup.cmd>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+
+## Tài liệu và sơ đồ có sẵn
+
+| File nguồn | Trách nhiệm |
+|---|---|
+| [docs/00-overview/implementation-roadmap.md](<../00-overview/implementation-roadmap.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/00-overview/system-scope.md](<../00-overview/system-scope.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/00-overview/technology-baseline.md](<../00-overview/technology-baseline.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/01-architecture/api-standards.md](<../01-architecture/api-standards.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/01-architecture/architecture-decisions.md](<../01-architecture/architecture-decisions.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/01-architecture/data-ownership.md](<../01-architecture/data-ownership.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/01-architecture/domain-model.md](<../01-architecture/domain-model.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/01-architecture/event-catalog.md](<../01-architecture/event-catalog.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/01-architecture/service-communication.md](<../01-architecture/service-communication.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/01-architecture/system-architecture.md](<../01-architecture/system-architecture.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/02-services/course-lifecycle.md](<../02-services/course-lifecycle.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/02-services/identity-service.md](<../02-services/identity-service.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/02-services/notification-service.md](<../02-services/notification-service.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/02-services/scheduling-service.md](<../02-services/scheduling-service.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/02-services/student-service.md](<../02-services/student-service.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/02-services/tutor-service.md](<../02-services/tutor-service.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/03-platform/api-gateway.md](<../03-platform/api-gateway.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/03-platform/configuration-reference.md](<../03-platform/configuration-reference.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/03-platform/docker-compose.md](<../03-platform/docker-compose.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/03-platform/instances-load-balancing.md](<../03-platform/instances-load-balancing.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/03-platform/ports-and-networking.md](<../03-platform/ports-and-networking.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/03-platform/postgresql.md](<../03-platform/postgresql.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/03-platform/rabbitmq.md](<../03-platform/rabbitmq.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/03-platform/redis.md](<../03-platform/redis.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/03-platform/retry-rollback-recovery.md](<../03-platform/retry-rollback-recovery.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/04-security/jwt-and-authorization.md](<../04-security/jwt-and-authorization.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/04-security/secrets-and-data-protection.md](<../04-security/secrets-and-data-protection.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/04-security/security-hardening.md](<../04-security/security-hardening.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/05-operations/backup-and-recovery.md](<../05-operations/backup-and-recovery.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/05-operations/observability.md](<../05-operations/observability.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/05-operations/runbook.md](<../05-operations/runbook.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/06-testing/e2e-scenarios.md](<../06-testing/e2e-scenarios.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/06-testing/postman-guide.md](<../06-testing/postman-guide.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/06-testing/test-strategy.md](<../06-testing/test-strategy.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/07-delivery/definition-of-done.md](<../07-delivery/definition-of-done.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/07-delivery/development-workflow.md](<../07-delivery/development-workflow.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/07-delivery/team-ownership.md](<../07-delivery/team-ownership.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/08-account-experience/cancellation-policy.md](<../08-account-experience/cancellation-policy.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/08-account-experience/email-reminders.md](<../08-account-experience/email-reminders.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/08-account-experience/email-verification.md](<../08-account-experience/email-verification.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/08-account-experience/password-recovery.md](<../08-account-experience/password-recovery.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/08-account-experience/settings.md](<../08-account-experience/settings.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/08-account-experience/verification.md](<../08-account-experience/verification.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/README.md](<../README.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/TutorMatching_BaoCaoThietKe_HoanThien.docx](<../TutorMatching_BaoCaoThietKe_HoanThien.docx>) | Báo cáo thiết kế lịch sử. |
+| [docs/coursework/README.md](<../coursework/README.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/coursework/api-composition.md](<../coursework/api-composition.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/coursework/demo-and-verification.md](<../coursework/demo-and-verification.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/coursework/reminder-jobs.md](<../coursework/reminder-jobs.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/coursework/requirements-and-scope.md](<../coursework/requirements-and-scope.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/coursework/scheduling-algorithms.md](<../coursework/scheduling-algorithms.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/data-and-validation.md](<../data-and-validation.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/diagrams/README.md](<../diagrams/README.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/diagrams/_style.puml](<../diagrams/_style.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/architecture.md](<../diagrams/architecture.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/diagrams/booking-sequence.puml](<../diagrams/booking-sequence.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/booking-state.puml](<../diagrams/booking-state.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/cancel-sequence.puml](<../diagrams/cancel-sequence.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/container-architecture.puml](<../diagrams/container-architecture.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/data.md](<../diagrams/data.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/diagrams/database-erd.puml](<../diagrams/database-erd.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/ddd-context-map.puml](<../diagrams/ddd-context-map.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/deployment-compose.puml](<../diagrams/deployment-compose.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/domain.md](<../diagrams/domain.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/diagrams/identity-database-schema.puml](<../diagrams/identity-database-schema.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/identity-domain.puml](<../diagrams/identity-domain.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/login-sequence.puml](<../diagrams/login-sequence.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/notification-database-schema.puml](<../diagrams/notification-database-schema.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/notification-domain.puml](<../diagrams/notification-domain.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/notification-sequence.puml](<../diagrams/notification-sequence.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/rabbitmq-topology.puml](<../diagrams/rabbitmq-topology.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/redis-hold-flow.puml](<../diagrams/redis-hold-flow.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/request-tracing.puml](<../diagrams/request-tracing.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/scheduling-database-schema.puml](<../diagrams/scheduling-database-schema.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/scheduling-domain.puml](<../diagrams/scheduling-domain.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/search-sequence.puml](<../diagrams/search-sequence.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/sequences.md](<../diagrams/sequences.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/diagrams/state-and-infrastructure.md](<../diagrams/state-and-infrastructure.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/diagrams/student-database-schema.puml](<../diagrams/student-database-schema.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/student-domain.puml](<../diagrams/student-domain.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/system-context.puml](<../diagrams/system-context.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/tutor-database-schema.puml](<../diagrams/tutor-database-schema.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/diagrams/tutor-domain.puml](<../diagrams/tutor-domain.puml>) | Sơ đồ thiết kế có sẵn; đối chiếu với implementation hiện tại. |
+| [docs/docker-multi-instance.md](<../docker-multi-instance.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/images/course-lifecycle.png](<../images/course-lifecycle.png>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [docs/images/sign-in.png](<../images/sign-in.png>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [docs/images/student-courses.png](<../images/student-courses.png>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [docs/images/student-dashboard.png](<../images/student-dashboard.png>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [docs/images/tutor-dashboard.png](<../images/tutor-dashboard.png>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [docs/images/tutor-settings.png](<../images/tutor-settings.png>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [docs/messaging-contract.md](<../messaging-contract.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/retry-recovery.md](<../retry-recovery.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/setup-windows.md](<../setup-windows.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/student-profile-contract.md](<../student-profile-contract.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/superpowers/plans/2026-11-14-complete-technical-documentation.md](<../superpowers/plans/2026-11-14-complete-technical-documentation.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/superpowers/plans/2026-11-14-figma-ui-integration.md](<../superpowers/plans/2026-11-14-figma-ui-integration.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/superpowers/plans/2026-11-14-multi-instance-docker.md](<../superpowers/plans/2026-11-14-multi-instance-docker.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/superpowers/plans/2026-11-14-retry-recovery.md](<../superpowers/plans/2026-11-14-retry-recovery.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/superpowers/plans/2026-11-14-service-implementation.md](<../superpowers/plans/2026-11-14-service-implementation.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/superpowers/plans/2026-11-14-tutor-schedule-audit.md](<../superpowers/plans/2026-11-14-tutor-schedule-audit.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/superpowers/specs/2026-11-14-figma-ui-integration-design.md](<../superpowers/specs/2026-11-14-figma-ui-integration-design.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/superpowers/specs/2026-11-14-service-implementation-design.md](<../superpowers/specs/2026-11-14-service-implementation-design.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [docs/ui-quality-checks.md](<../ui-quality-checks.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+
+## Postman và hợp đồng API
+
+| File nguồn | Trách nhiệm |
+|---|---|
+| [postman/README.md](<../../postman/README.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [postman/account-preferences-contract.md](<../../postman/account-preferences-contract.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [postman/collections/TutorMatching Messaging/.resources/definition.yaml](<../../postman/collections/TutorMatching Messaging/.resources/definition.yaml>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [postman/collections/TutorMatching Messaging/01-login-student.request.yaml](<../../postman/collections/TutorMatching Messaging/01-login-student.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/02-login-tutor.request.yaml](<../../postman/collections/TutorMatching Messaging/02-login-tutor.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/03-resolve-own-tutor-profile.request.yaml](<../../postman/collections/TutorMatching Messaging/03-resolve-own-tutor-profile.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/04-start-private-conversation.request.yaml](<../../postman/collections/TutorMatching Messaging/04-start-private-conversation.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/05-student-sends-message.request.yaml](<../../postman/collections/TutorMatching Messaging/05-student-sends-message.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/06-retry-does-not-duplicate.request.yaml](<../../postman/collections/TutorMatching Messaging/06-retry-does-not-duplicate.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/07-tutor-receives-message.request.yaml](<../../postman/collections/TutorMatching Messaging/07-tutor-receives-message.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/08-tutor-marks-displayed-message-read.request.yaml](<../../postman/collections/TutorMatching Messaging/08-tutor-marks-displayed-message-read.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/09-read-count-clears.request.yaml](<../../postman/collections/TutorMatching Messaging/09-read-count-clears.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/10-tutor-replies.request.yaml](<../../postman/collections/TutorMatching Messaging/10-tutor-replies.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/11-student-receives-reply.request.yaml](<../../postman/collections/TutorMatching Messaging/11-student-receives-reply.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/12-login-outsider.request.yaml](<../../postman/collections/TutorMatching Messaging/12-login-outsider.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/13-outsider-cannot-read.request.yaml](<../../postman/collections/TutorMatching Messaging/13-outsider-cannot-read.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/14-outsider-cannot-send.request.yaml](<../../postman/collections/TutorMatching Messaging/14-outsider-cannot-send.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/15-anonymous-cannot-read.request.yaml](<../../postman/collections/TutorMatching Messaging/15-anonymous-cannot-read.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/16-tutor-cannot-forge-a-student-contact.request.yaml](<../../postman/collections/TutorMatching Messaging/16-tutor-cannot-forge-a-student-contact.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/17-whitespace-message-rejected.request.yaml](<../../postman/collections/TutorMatching Messaging/17-whitespace-message-rejected.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/18-conflicting-retry-key-rejected.request.yaml](<../../postman/collections/TutorMatching Messaging/18-conflicting-retry-key-rejected.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/19-student-marks-reply-read.request.yaml](<../../postman/collections/TutorMatching Messaging/19-student-marks-reply-read.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Messaging/20-nul-text-rejected.request.yaml](<../../postman/collections/TutorMatching Messaging/20-nul-text-rejected.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/.resources/definition.yaml](<../../postman/collections/TutorMatching Smoke/.resources/definition.yaml>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [postman/collections/TutorMatching Smoke/01-health.request.yaml](<../../postman/collections/TutorMatching Smoke/01-health.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/02-register-student.request.yaml](<../../postman/collections/TutorMatching Smoke/02-register-student.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/02a-read-verification-delivery.request.yaml](<../../postman/collections/TutorMatching Smoke/02a-read-verification-delivery.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/02b-read-verification-code.request.yaml](<../../postman/collections/TutorMatching Smoke/02b-read-verification-code.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/02c-verify-email.request.yaml](<../../postman/collections/TutorMatching Smoke/02c-verify-email.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/03-login-student.request.yaml](<../../postman/collections/TutorMatching Smoke/03-login-student.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/03a-default-student-profile.request.yaml](<../../postman/collections/TutorMatching Smoke/03a-default-student-profile.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/04-upsert-student.request.yaml](<../../postman/collections/TutorMatching Smoke/04-upsert-student.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/05-register-tutor.request.yaml](<../../postman/collections/TutorMatching Smoke/05-register-tutor.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/05a-read-verification-delivery.request.yaml](<../../postman/collections/TutorMatching Smoke/05a-read-verification-delivery.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/05b-read-verification-code.request.yaml](<../../postman/collections/TutorMatching Smoke/05b-read-verification-code.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/05c-verify-email.request.yaml](<../../postman/collections/TutorMatching Smoke/05c-verify-email.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/06-login-tutor.request.yaml](<../../postman/collections/TutorMatching Smoke/06-login-tutor.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/07-upsert-tutor.request.yaml](<../../postman/collections/TutorMatching Smoke/07-upsert-tutor.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/08-list-subjects.request.yaml](<../../postman/collections/TutorMatching Smoke/08-list-subjects.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/09-set-tutor-subject.request.yaml](<../../postman/collections/TutorMatching Smoke/09-set-tutor-subject.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/10-set-availability.request.yaml](<../../postman/collections/TutorMatching Smoke/10-set-availability.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/11-search.request.yaml](<../../postman/collections/TutorMatching Smoke/11-search.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/12-create-hold.request.yaml](<../../postman/collections/TutorMatching Smoke/12-create-hold.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/13-confirm-booking.request.yaml](<../../postman/collections/TutorMatching Smoke/13-confirm-booking.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/collections/TutorMatching Smoke/14-list-notifications.request.yaml](<../../postman/collections/TutorMatching Smoke/14-list-notifications.request.yaml>) | Request/assertion Postman được lưu để tái sử dụng. |
+| [postman/course-lifecycle-contract.md](<../../postman/course-lifecycle-contract.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [postman/courses-contract.md](<../../postman/courses-contract.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+
+## Script vận hành và kiểm chứng
+
+| File nguồn | Trách nhiệm |
+|---|---|
+| [scripts/audit-schedule.mjs](<../../scripts/audit-schedule.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/cleanup-account-fixtures.mjs](<../../scripts/cleanup-account-fixtures.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/cleanup-lifecycle-ui-fixtures.mjs](<../../scripts/cleanup-lifecycle-ui-fixtures.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/cleanup-public-test-fixtures.mjs](<../../scripts/cleanup-public-test-fixtures.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/cleanup-scheduling-audit.mjs](<../../scripts/cleanup-scheduling-audit.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/initialize-env.ps1](<../../scripts/initialize-env.ps1>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/replay-outbox.mjs](<../../scripts/replay-outbox.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/seed-courses.mjs](<../../scripts/seed-courses.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/seed-data.ps1](<../../scripts/seed-data.ps1>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/seed-demo-avatars.mjs](<../../scripts/seed-demo-avatars.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/seed-demo.mjs](<../../scripts/seed-demo.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/setup-windows.ps1](<../../scripts/setup-windows.ps1>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/start-ha.ps1](<../../scripts/start-ha.ps1>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/sync-local-passwords.ps1](<../../scripts/sync-local-passwords.ps1>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/test-email-config.ps1](<../../scripts/test-email-config.ps1>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/verify-account-features.mjs](<../../scripts/verify-account-features.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/verify-course-lifecycle.mjs](<../../scripts/verify-course-lifecycle.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/verify-courses.mjs](<../../scripts/verify-courses.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/verify-data-integrity.mjs](<../../scripts/verify-data-integrity.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/verify-database-recovery.py](<../../scripts/verify-database-recovery.py>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/verify-demo-email.mjs](<../../scripts/verify-demo-email.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/verify-ha.mjs](<../../scripts/verify-ha.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/verify-messaging.mjs](<../../scripts/verify-messaging.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/verify-my-courses.mjs](<../../scripts/verify-my-courses.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/verify-schedule-conflicts.mjs](<../../scripts/verify-schedule-conflicts.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+| [scripts/verify-tutor-workflow.mjs](<../../scripts/verify-tutor-workflow.mjs>) | Tự động hóa; phân biệt thao tác đọc với ghi/dừng/xóa dữ liệu. |
+
+## Backend — BuildingBlocks
+
+| File nguồn | Trách nhiệm |
+|---|---|
+| [src/BuildingBlocks/TutorMatching.BuildingBlocks/Email/SmtpSettings.cs](<../../src/BuildingBlocks/TutorMatching.BuildingBlocks/Email/SmtpSettings.cs>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/BuildingBlocks/TutorMatching.BuildingBlocks/Hosting/DependencyExceptionHandler.cs](<../../src/BuildingBlocks/TutorMatching.BuildingBlocks/Hosting/DependencyExceptionHandler.cs>) | Pipeline, health, khóa hoặc exception dùng chung. |
+| [src/BuildingBlocks/TutorMatching.BuildingBlocks/Hosting/DependencyReadiness.cs](<../../src/BuildingBlocks/TutorMatching.BuildingBlocks/Hosting/DependencyReadiness.cs>) | Pipeline, health, khóa hoặc exception dùng chung. |
+| [src/BuildingBlocks/TutorMatching.BuildingBlocks/Hosting/ScheduleWriteLock.cs](<../../src/BuildingBlocks/TutorMatching.BuildingBlocks/Hosting/ScheduleWriteLock.cs>) | Pipeline, health, khóa hoặc exception dùng chung. |
+| [src/BuildingBlocks/TutorMatching.BuildingBlocks/Hosting/ServiceDefaultsExtensions.cs](<../../src/BuildingBlocks/TutorMatching.BuildingBlocks/Hosting/ServiceDefaultsExtensions.cs>) | Pipeline, health, khóa hoặc exception dùng chung. |
+| [src/BuildingBlocks/TutorMatching.BuildingBlocks/Messaging/IntegrationEvent.cs](<../../src/BuildingBlocks/TutorMatching.BuildingBlocks/Messaging/IntegrationEvent.cs>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/BuildingBlocks/TutorMatching.BuildingBlocks/Security/AccountDirectoryClient.cs](<../../src/BuildingBlocks/TutorMatching.BuildingBlocks/Security/AccountDirectoryClient.cs>) | Xác thực, token hoặc dịch vụ tài khoản. |
+| [src/BuildingBlocks/TutorMatching.BuildingBlocks/Security/JwtOptions.cs](<../../src/BuildingBlocks/TutorMatching.BuildingBlocks/Security/JwtOptions.cs>) | Xác thực, token hoặc dịch vụ tài khoản. |
+| [src/BuildingBlocks/TutorMatching.BuildingBlocks/TutorMatching.BuildingBlocks.csproj](<../../src/BuildingBlocks/TutorMatching.BuildingBlocks/TutorMatching.BuildingBlocks.csproj>) | Project .NET và dependency references. |
+
+## Backend — Gateway
+
+| File nguồn | Trách nhiệm |
+|---|---|
+| [src/Gateway/TutorMatching.Gateway/Program.cs](<../../src/Gateway/TutorMatching.Gateway/Program.cs>) | Khởi động API, DI, middleware, worker và migration. |
+| [src/Gateway/TutorMatching.Gateway/Properties/launchSettings.json](<../../src/Gateway/TutorMatching.Gateway/Properties/launchSettings.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Gateway/TutorMatching.Gateway/SearchComposition.cs](<../../src/Gateway/TutorMatching.Gateway/SearchComposition.cs>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Gateway/TutorMatching.Gateway/TutorMatching.Gateway.csproj](<../../src/Gateway/TutorMatching.Gateway/TutorMatching.Gateway.csproj>) | Project .NET và dependency references. |
+| [src/Gateway/TutorMatching.Gateway/appsettings.Development.json](<../../src/Gateway/TutorMatching.Gateway/appsettings.Development.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Gateway/TutorMatching.Gateway/appsettings.json](<../../src/Gateway/TutorMatching.Gateway/appsettings.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+
+## Backend — Identity
+
+| File nguồn | Trách nhiệm |
+|---|---|
+| [src/Services/Identity/TutorMatching.Identity.Api/Domain/AccountSettings.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Domain/AccountSettings.cs>) | Mô hình và quy tắc nghiệp vụ. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Domain/EmailVerification.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Domain/EmailVerification.cs>) | Mô hình và quy tắc nghiệp vụ. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Domain/RefreshSession.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Domain/RefreshSession.cs>) | Mô hình và quy tắc nghiệp vụ. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Domain/UserAccount.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Domain/UserAccount.cs>) | Mô hình và quy tắc nghiệp vụ. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Endpoints/AccountEndpoints.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Endpoints/AccountEndpoints.cs>) | Route, DTO, quyền, điều phối và response HTTP. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Endpoints/AuthEndpoints.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Endpoints/AuthEndpoints.cs>) | Route, DTO, quyền, điều phối và response HTTP. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Endpoints/EmailVerificationEndpoints.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Endpoints/EmailVerificationEndpoints.cs>) | Route, DTO, quyền, điều phối và response HTTP. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/IdentityDbContext.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/IdentityDbContext.cs>) | Mapping bảng, quan hệ, index và concurrency. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261114040216_InitialIdentity.Designer.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261114040216_InitialIdentity.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261114040216_InitialIdentity.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261114040216_InitialIdentity.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261114164116_AddAccountSettingsAndPasswordRecovery.Designer.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261114164116_AddAccountSettingsAndPasswordRecovery.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261114164116_AddAccountSettingsAndPasswordRecovery.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261114164116_AddAccountSettingsAndPasswordRecovery.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261115021737_RequireEmailVerification.Designer.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261115021737_RequireEmailVerification.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261115021737_RequireEmailVerification.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261115021737_RequireEmailVerification.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261115024331_PersistRegistrationName.Designer.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261115024331_PersistRegistrationName.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261115024331_PersistRegistrationName.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/20261115024331_PersistRegistrationName.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/IdentityDbContextModelSnapshot.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Migrations/IdentityDbContextModelSnapshot.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Program.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Program.cs>) | Khởi động API, DI, middleware, worker và migration. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Properties/launchSettings.json](<../../src/Services/Identity/TutorMatching.Identity.Api/Properties/launchSettings.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Security/EmailVerificationService.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Security/EmailVerificationService.cs>) | Xác thực, token hoặc dịch vụ tài khoản. |
+| [src/Services/Identity/TutorMatching.Identity.Api/Security/TokenService.cs](<../../src/Services/Identity/TutorMatching.Identity.Api/Security/TokenService.cs>) | Xác thực, token hoặc dịch vụ tài khoản. |
+| [src/Services/Identity/TutorMatching.Identity.Api/TutorMatching.Identity.Api.csproj](<../../src/Services/Identity/TutorMatching.Identity.Api/TutorMatching.Identity.Api.csproj>) | Project .NET và dependency references. |
+| [src/Services/Identity/TutorMatching.Identity.Api/appsettings.Development.json](<../../src/Services/Identity/TutorMatching.Identity.Api/appsettings.Development.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Services/Identity/TutorMatching.Identity.Api/appsettings.json](<../../src/Services/Identity/TutorMatching.Identity.Api/appsettings.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+
+## Backend — Notification
+
+| File nguồn | Trách nhiệm |
+|---|---|
+| [src/Services/Notification/TutorMatching.Notification.Api/Domain/Conversation.cs](<../../src/Services/Notification/TutorMatching.Notification.Api/Domain/Conversation.cs>) | Mô hình và quy tắc nghiệp vụ. |
+| [src/Services/Notification/TutorMatching.Notification.Api/Domain/NotificationItem.cs](<../../src/Services/Notification/TutorMatching.Notification.Api/Domain/NotificationItem.cs>) | Mô hình và quy tắc nghiệp vụ. |
+| [src/Services/Notification/TutorMatching.Notification.Api/Endpoints/ConversationEndpoints.cs](<../../src/Services/Notification/TutorMatching.Notification.Api/Endpoints/ConversationEndpoints.cs>) | Route, DTO, quyền, điều phối và response HTTP. |
+| [src/Services/Notification/TutorMatching.Notification.Api/Endpoints/NotificationEndpoints.cs](<../../src/Services/Notification/TutorMatching.Notification.Api/Endpoints/NotificationEndpoints.cs>) | Route, DTO, quyền, điều phối và response HTTP. |
+| [src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/BookingEventConsumer.cs](<../../src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/BookingEventConsumer.cs>) | Hiện thực lưu trữ, dependency hoặc worker. |
+| [src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/BookingEventProjector.cs](<../../src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/BookingEventProjector.cs>) | Hiện thực lưu trữ, dependency hoặc worker. |
+| [src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/CourseReminderSync.cs](<../../src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/CourseReminderSync.cs>) | Hiện thực lưu trữ, dependency hoặc worker. |
+| [src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/Migrations/20261114044049_InitialNotification.Designer.cs](<../../src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/Migrations/20261114044049_InitialNotification.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/Migrations/20261114044049_InitialNotification.cs](<../../src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/Migrations/20261114044049_InitialNotification.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/Migrations/20261115043101_AddStudentTutorMessaging.Designer.cs](<../../src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/Migrations/20261115043101_AddStudentTutorMessaging.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/Migrations/20261115043101_AddStudentTutorMessaging.cs](<../../src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/Migrations/20261115043101_AddStudentTutorMessaging.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/Migrations/NotificationDbContextModelSnapshot.cs](<../../src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/Migrations/NotificationDbContextModelSnapshot.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/NotificationDbContext.cs](<../../src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/NotificationDbContext.cs>) | Mapping bảng, quan hệ, index và concurrency. |
+| [src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/ReminderWorker.cs](<../../src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/ReminderWorker.cs>) | Hiện thực lưu trữ, dependency hoặc worker. |
+| [src/Services/Notification/TutorMatching.Notification.Api/Program.cs](<../../src/Services/Notification/TutorMatching.Notification.Api/Program.cs>) | Khởi động API, DI, middleware, worker và migration. |
+| [src/Services/Notification/TutorMatching.Notification.Api/Properties/launchSettings.json](<../../src/Services/Notification/TutorMatching.Notification.Api/Properties/launchSettings.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Services/Notification/TutorMatching.Notification.Api/TutorMatching.Notification.Api.csproj](<../../src/Services/Notification/TutorMatching.Notification.Api/TutorMatching.Notification.Api.csproj>) | Project .NET và dependency references. |
+| [src/Services/Notification/TutorMatching.Notification.Api/appsettings.Development.json](<../../src/Services/Notification/TutorMatching.Notification.Api/appsettings.Development.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Services/Notification/TutorMatching.Notification.Api/appsettings.json](<../../src/Services/Notification/TutorMatching.Notification.Api/appsettings.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+
+## Backend — Scheduling
+
+| File nguồn | Trách nhiệm |
+|---|---|
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Domain/Booking.cs](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Domain/Booking.cs>) | Mô hình và quy tắc nghiệp vụ. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Endpoints/BookingEndpoints.cs](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Endpoints/BookingEndpoints.cs>) | Route, DTO, quyền, điều phối và response HTTP. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/DependencyClients.cs](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/DependencyClients.cs>) | Hiện thực lưu trữ, dependency hoặc worker. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/Migrations/20261114041557_InitialScheduling.Designer.cs](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/Migrations/20261114041557_InitialScheduling.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/Migrations/20261114041557_InitialScheduling.cs](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/Migrations/20261114041557_InitialScheduling.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/Migrations/20261114142515_AddBookingReplayProof.Designer.cs](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/Migrations/20261114142515_AddBookingReplayProof.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/Migrations/20261114142515_AddBookingReplayProof.cs](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/Migrations/20261114142515_AddBookingReplayProof.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/Migrations/20261114164116_AddCancellationPolicySnapshot.Designer.cs](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/Migrations/20261114164116_AddCancellationPolicySnapshot.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/Migrations/20261114164116_AddCancellationPolicySnapshot.cs](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/Migrations/20261114164116_AddCancellationPolicySnapshot.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/Migrations/SchedulingDbContextModelSnapshot.cs](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/Migrations/SchedulingDbContextModelSnapshot.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/OutboxMessage.cs](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/OutboxMessage.cs>) | Hiện thực lưu trữ, dependency hoặc worker. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/OutboxPublisher.cs](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/OutboxPublisher.cs>) | Hiện thực lưu trữ, dependency hoặc worker. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/RedisBookingHoldStore.cs](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/RedisBookingHoldStore.cs>) | Hiện thực lưu trữ, dependency hoặc worker. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/SchedulingDbContext.cs](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/SchedulingDbContext.cs>) | Mapping bảng, quan hệ, index và concurrency. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Program.cs](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Program.cs>) | Khởi động API, DI, middleware, worker và migration. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/Properties/launchSettings.json](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Properties/launchSettings.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/TutorMatching.Scheduling.Api.csproj](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/TutorMatching.Scheduling.Api.csproj>) | Project .NET và dependency references. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/appsettings.Development.json](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/appsettings.Development.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Services/Scheduling/TutorMatching.Scheduling.Api/appsettings.json](<../../src/Services/Scheduling/TutorMatching.Scheduling.Api/appsettings.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+
+## Backend — Student
+
+| File nguồn | Trách nhiệm |
+|---|---|
+| [src/Services/Student/TutorMatching.Student.Api/Domain/SavedTutor.cs](<../../src/Services/Student/TutorMatching.Student.Api/Domain/SavedTutor.cs>) | Mô hình và quy tắc nghiệp vụ. |
+| [src/Services/Student/TutorMatching.Student.Api/Domain/StudentProfile.cs](<../../src/Services/Student/TutorMatching.Student.Api/Domain/StudentProfile.cs>) | Mô hình và quy tắc nghiệp vụ. |
+| [src/Services/Student/TutorMatching.Student.Api/Endpoints/StudentEndpoints.cs](<../../src/Services/Student/TutorMatching.Student.Api/Endpoints/StudentEndpoints.cs>) | Route, DTO, quyền, điều phối và response HTTP. |
+| [src/Services/Student/TutorMatching.Student.Api/Infrastructure/Migrations/20261114040949_InitialStudent.Designer.cs](<../../src/Services/Student/TutorMatching.Student.Api/Infrastructure/Migrations/20261114040949_InitialStudent.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Student/TutorMatching.Student.Api/Infrastructure/Migrations/20261114040949_InitialStudent.cs](<../../src/Services/Student/TutorMatching.Student.Api/Infrastructure/Migrations/20261114040949_InitialStudent.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Student/TutorMatching.Student.Api/Infrastructure/Migrations/20261114140757_AddStudentAvatar.Designer.cs](<../../src/Services/Student/TutorMatching.Student.Api/Infrastructure/Migrations/20261114140757_AddStudentAvatar.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Student/TutorMatching.Student.Api/Infrastructure/Migrations/20261114140757_AddStudentAvatar.cs](<../../src/Services/Student/TutorMatching.Student.Api/Infrastructure/Migrations/20261114140757_AddStudentAvatar.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Student/TutorMatching.Student.Api/Infrastructure/Migrations/20261115025717_PersistSavedTutors.Designer.cs](<../../src/Services/Student/TutorMatching.Student.Api/Infrastructure/Migrations/20261115025717_PersistSavedTutors.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Student/TutorMatching.Student.Api/Infrastructure/Migrations/20261115025717_PersistSavedTutors.cs](<../../src/Services/Student/TutorMatching.Student.Api/Infrastructure/Migrations/20261115025717_PersistSavedTutors.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Student/TutorMatching.Student.Api/Infrastructure/Migrations/StudentDbContextModelSnapshot.cs](<../../src/Services/Student/TutorMatching.Student.Api/Infrastructure/Migrations/StudentDbContextModelSnapshot.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Student/TutorMatching.Student.Api/Infrastructure/StudentDbContext.cs](<../../src/Services/Student/TutorMatching.Student.Api/Infrastructure/StudentDbContext.cs>) | Mapping bảng, quan hệ, index và concurrency. |
+| [src/Services/Student/TutorMatching.Student.Api/Infrastructure/StudentProfileBootstrap.cs](<../../src/Services/Student/TutorMatching.Student.Api/Infrastructure/StudentProfileBootstrap.cs>) | Hiện thực lưu trữ, dependency hoặc worker. |
+| [src/Services/Student/TutorMatching.Student.Api/Program.cs](<../../src/Services/Student/TutorMatching.Student.Api/Program.cs>) | Khởi động API, DI, middleware, worker và migration. |
+| [src/Services/Student/TutorMatching.Student.Api/Properties/launchSettings.json](<../../src/Services/Student/TutorMatching.Student.Api/Properties/launchSettings.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Services/Student/TutorMatching.Student.Api/TutorMatching.Student.Api.csproj](<../../src/Services/Student/TutorMatching.Student.Api/TutorMatching.Student.Api.csproj>) | Project .NET và dependency references. |
+| [src/Services/Student/TutorMatching.Student.Api/appsettings.Development.json](<../../src/Services/Student/TutorMatching.Student.Api/appsettings.Development.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Services/Student/TutorMatching.Student.Api/appsettings.json](<../../src/Services/Student/TutorMatching.Student.Api/appsettings.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+
+## Backend — Tutor
+
+| File nguồn | Trách nhiệm |
+|---|---|
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Domain/Course.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Domain/Course.cs>) | Mô hình và quy tắc nghiệp vụ. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Domain/Subject.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Domain/Subject.cs>) | Mô hình và quy tắc nghiệp vụ. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Domain/TutorProfile.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Domain/TutorProfile.cs>) | Mô hình và quy tắc nghiệp vụ. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Endpoints/CourseEndpoints.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Endpoints/CourseEndpoints.cs>) | Route, DTO, quyền, điều phối và response HTTP. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Endpoints/CourseLifecycleEndpoints.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Endpoints/CourseLifecycleEndpoints.cs>) | Route, DTO, quyền, điều phối và response HTTP. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Endpoints/TutorEndpoints.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Endpoints/TutorEndpoints.cs>) | Route, DTO, quyền, điều phối và response HTTP. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114040945_InitialTutor.Designer.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114040945_InitialTutor.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114040945_InitialTutor.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114040945_InitialTutor.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114114508_AddCourses.Designer.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114114508_AddCourses.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114114508_AddCourses.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114114508_AddCourses.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114135909_AddEnrollmentNotices.Designer.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114135909_AddEnrollmentNotices.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114135909_AddEnrollmentNotices.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114135909_AddEnrollmentNotices.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114140802_AddEnrollmentNoticeAvatar.Designer.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114140802_AddEnrollmentNoticeAvatar.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114140802_AddEnrollmentNoticeAvatar.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114140802_AddEnrollmentNoticeAvatar.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114171706_AddCourseLifecycle.Designer.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114171706_AddCourseLifecycle.Designer.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114171706_AddCourseLifecycle.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/20261114171706_AddCourseLifecycle.cs>) | Thay đổi schema; đọc theo thứ tự migration. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/TutorDbContextModelSnapshot.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/Migrations/TutorDbContextModelSnapshot.cs>) | Metadata/model EF sinh theo migration; đối chiếu schema. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/TutorDbContext.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Infrastructure/TutorDbContext.cs>) | Mapping bảng, quan hệ, index và concurrency. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Program.cs](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Program.cs>) | Khởi động API, DI, middleware, worker và migration. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/Properties/launchSettings.json](<../../src/Services/Tutor/TutorMatching.Tutor.Api/Properties/launchSettings.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/TutorMatching.Tutor.Api.csproj](<../../src/Services/Tutor/TutorMatching.Tutor.Api/TutorMatching.Tutor.Api.csproj>) | Project .NET và dependency references. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/appsettings.Development.json](<../../src/Services/Tutor/TutorMatching.Tutor.Api/appsettings.Development.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Services/Tutor/TutorMatching.Tutor.Api/appsettings.json](<../../src/Services/Tutor/TutorMatching.Tutor.Api/appsettings.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+
+## Frontend
+
+| File nguồn | Trách nhiệm |
+|---|---|
+| [src/Web/TutorMatching.Web/.dockerignore](<../../src/Web/TutorMatching.Web/.dockerignore>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Web/TutorMatching.Web/Dockerfile](<../../src/Web/TutorMatching.Web/Dockerfile>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Web/TutorMatching.Web/README.md](<../../src/Web/TutorMatching.Web/README.md>) | Tài liệu, hợp đồng hoặc kế hoạch; không tự chứng minh tính năng đã chạy. |
+| [src/Web/TutorMatching.Web/index.html](<../../src/Web/TutorMatching.Web/index.html>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Web/TutorMatching.Web/nginx.conf](<../../src/Web/TutorMatching.Web/nginx.conf>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Web/TutorMatching.Web/package-lock.json](<../../src/Web/TutorMatching.Web/package-lock.json>) | Khóa dependency để cài đặt lặp lại. |
+| [src/Web/TutorMatching.Web/package.json](<../../src/Web/TutorMatching.Web/package.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Web/TutorMatching.Web/playwright.config.ts](<../../src/Web/TutorMatching.Web/playwright.config.ts>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Web/TutorMatching.Web/playwright.live.config.ts](<../../src/Web/TutorMatching.Web/playwright.live.config.ts>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Web/TutorMatching.Web/public/assets/figma/auth-chevron-muted.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/auth-chevron-muted.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/auth-chevron-white.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/auth-chevron-white.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/auth-icon-04.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/auth-icon-04.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/auth-icon-05.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/auth-icon-05.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/auth-icon-06.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/auth-icon-06.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/auth-icon-07.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/auth-icon-07.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/auth-icon-08.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/auth-icon-08.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/auth-icon-09.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/auth-icon-09.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/auth-icon-10.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/auth-icon-10.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/auth-icon-11.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/auth-icon-11.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/auth-tutor-01.jpg](<../../src/Web/TutorMatching.Web/public/assets/figma/auth-tutor-01.jpg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/auth-tutor-02.jpg](<../../src/Web/TutorMatching.Web/public/assets/figma/auth-tutor-02.jpg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/auth-tutor-03.jpg](<../../src/Web/TutorMatching.Web/public/assets/figma/auth-tutor-03.jpg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/brand-mark.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/brand-mark.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/dashboard-app.png](<../../src/Web/TutorMatching.Web/public/assets/figma/dashboard-app.png>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/dashboard-avatar-1.png](<../../src/Web/TutorMatching.Web/public/assets/figma/dashboard-avatar-1.png>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/dashboard-avatar-2.png](<../../src/Web/TutorMatching.Web/public/assets/figma/dashboard-avatar-2.png>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/dashboard-avatar-3.png](<../../src/Web/TutorMatching.Web/public/assets/figma/dashboard-avatar-3.png>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/dashboard-course-camera.png](<../../src/Web/TutorMatching.Web/public/assets/figma/dashboard-course-camera.png>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/dashboard-course-ui.png](<../../src/Web/TutorMatching.Web/public/assets/figma/dashboard-course-ui.png>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/dashboard-figma.png](<../../src/Web/TutorMatching.Web/public/assets/figma/dashboard-figma.png>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/dashboard-research.png](<../../src/Web/TutorMatching.Web/public/assets/figma/dashboard-research.png>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/dashboard-zoom.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/dashboard-zoom.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/default-avatar.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/default-avatar.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/gilroy-bold.otf](<../../src/Web/TutorMatching.Web/public/assets/figma/gilroy-bold.otf>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/gilroy-medium.otf](<../../src/Web/TutorMatching.Web/public/assets/figma/gilroy-medium.otf>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/gilroy-regular.otf](<../../src/Web/TutorMatching.Web/public/assets/figma/gilroy-regular.otf>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/gilroy-semibold.otf](<../../src/Web/TutorMatching.Web/public/assets/figma/gilroy-semibold.otf>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/nav-bell.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/nav-bell.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/nav-clock.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/nav-clock.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/nav-dashboard.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/nav-dashboard.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/nav-logout.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/nav-logout.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/nav-profile.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/nav-profile.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/nav-search.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/nav-search.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/nav-settings.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/nav-settings.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/nav-teacher-alt.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/nav-teacher-alt.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/nav-teacher.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/nav-teacher.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/booking-conflict.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/booking-conflict.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/booking-hold.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/booking-hold.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/booking-success.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/booking-success.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/cancel-warning.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/cancel-warning.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/empty-bookings.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/empty-bookings.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/forbidden.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/forbidden.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/loading.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/loading.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/maintenance.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/maintenance.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/no-results.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/no-results.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/not-found.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/not-found.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/offline.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/offline.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/rate-limited.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/rate-limited.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/server-error.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/server-error.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/session-expired.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/session-expired.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/toast-error.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/toast-error.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/toast-info.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/toast-info.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/toast-success.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/toast-success.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/states/toast-warning.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/states/toast-warning.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-01.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-01.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-02.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-02.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-03.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-03.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-04.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-04.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-05.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-05.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-06.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-06.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-07.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-07.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-08.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-08.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-09.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-09.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-10.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-10.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-11.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-11.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-12.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-12.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-13.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-13.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-14.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-14.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-15.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-15.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-16.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-16.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-17.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-17.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-18.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-18.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-19.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-19.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-icon-20.svg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-icon-20.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-tutor-1.jpg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-tutor-1.jpg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-tutor-2.jpg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-tutor-2.jpg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/student-tutor-3.jpg](<../../src/Web/TutorMatching.Web/public/assets/figma/student-tutor-3.jpg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/tutor-minh-anh.jpg](<../../src/Web/TutorMatching.Web/public/assets/figma/tutor-minh-anh.jpg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/tutor-quang-huy.jpg](<../../src/Web/TutorMatching.Web/public/assets/figma/tutor-quang-huy.jpg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/figma/tutor-thu-ha.jpg](<../../src/Web/TutorMatching.Web/public/assets/figma/tutor-thu-ha.jpg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/assets/illustrations/teddy-reading.webp](<../../src/Web/TutorMatching.Web/public/assets/illustrations/teddy-reading.webp>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/public/favicon.svg](<../../src/Web/TutorMatching.Web/public/favicon.svg>) | Asset giao diện hoặc ảnh minh họa, không phải quy tắc backend. |
+| [src/Web/TutorMatching.Web/src/api/GatewayClient.test.ts](<../../src/Web/TutorMatching.Web/src/api/GatewayClient.test.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/src/api/GatewayClient.ts](<../../src/Web/TutorMatching.Web/src/api/GatewayClient.ts>) | Client HTTP, kiểu dữ liệu, session hoặc state loading. |
+| [src/Web/TutorMatching.Web/src/api/browserSession.test.ts](<../../src/Web/TutorMatching.Web/src/api/browserSession.test.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/src/api/browserSession.ts](<../../src/Web/TutorMatching.Web/src/api/browserSession.ts>) | Client HTTP, kiểu dữ liệu, session hoặc state loading. |
+| [src/Web/TutorMatching.Web/src/api/index.ts](<../../src/Web/TutorMatching.Web/src/api/index.ts>) | Client HTTP, kiểu dữ liệu, session hoặc state loading. |
+| [src/Web/TutorMatching.Web/src/api/resilientFetch.test.ts](<../../src/Web/TutorMatching.Web/src/api/resilientFetch.test.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/src/api/resilientFetch.ts](<../../src/Web/TutorMatching.Web/src/api/resilientFetch.ts>) | Client HTTP, kiểu dữ liệu, session hoặc state loading. |
+| [src/Web/TutorMatching.Web/src/api/useGatewayResource.test.tsx](<../../src/Web/TutorMatching.Web/src/api/useGatewayResource.test.tsx>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/src/api/useGatewayResource.ts](<../../src/Web/TutorMatching.Web/src/api/useGatewayResource.ts>) | Client HTTP, kiểu dữ liệu, session hoặc state loading. |
+| [src/Web/TutorMatching.Web/src/app/App.test.tsx](<../../src/Web/TutorMatching.Web/src/app/App.test.tsx>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/src/app/App.tsx](<../../src/Web/TutorMatching.Web/src/app/App.tsx>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Web/TutorMatching.Web/src/app/routes.tsx](<../../src/Web/TutorMatching.Web/src/app/routes.tsx>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Web/TutorMatching.Web/src/design-system/BrandMark.tsx](<../../src/Web/TutorMatching.Web/src/design-system/BrandMark.tsx>) | Component, token hoặc style giao diện dùng chung. |
+| [src/Web/TutorMatching.Web/src/design-system/Button.tsx](<../../src/Web/TutorMatching.Web/src/design-system/Button.tsx>) | Component, token hoặc style giao diện dùng chung. |
+| [src/Web/TutorMatching.Web/src/design-system/CourseIcon.tsx](<../../src/Web/TutorMatching.Web/src/design-system/CourseIcon.tsx>) | Component, token hoặc style giao diện dùng chung. |
+| [src/Web/TutorMatching.Web/src/design-system/Select.tsx](<../../src/Web/TutorMatching.Web/src/design-system/Select.tsx>) | Component, token hoặc style giao diện dùng chung. |
+| [src/Web/TutorMatching.Web/src/design-system/StatusBadge.tsx](<../../src/Web/TutorMatching.Web/src/design-system/StatusBadge.tsx>) | Component, token hoặc style giao diện dùng chung. |
+| [src/Web/TutorMatching.Web/src/design-system/Surface.tsx](<../../src/Web/TutorMatching.Web/src/design-system/Surface.tsx>) | Component, token hoặc style giao diện dùng chung. |
+| [src/Web/TutorMatching.Web/src/design-system/TextField.tsx](<../../src/Web/TutorMatching.Web/src/design-system/TextField.tsx>) | Component, token hoặc style giao diện dùng chung. |
+| [src/Web/TutorMatching.Web/src/design-system/base.css](<../../src/Web/TutorMatching.Web/src/design-system/base.css>) | Component, token hoặc style giao diện dùng chung. |
+| [src/Web/TutorMatching.Web/src/design-system/motion.css](<../../src/Web/TutorMatching.Web/src/design-system/motion.css>) | Component, token hoặc style giao diện dùng chung. |
+| [src/Web/TutorMatching.Web/src/design-system/primitives.css](<../../src/Web/TutorMatching.Web/src/design-system/primitives.css>) | Component, token hoặc style giao diện dùng chung. |
+| [src/Web/TutorMatching.Web/src/design-system/primitives.test.tsx](<../../src/Web/TutorMatching.Web/src/design-system/primitives.test.tsx>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/src/design-system/select.css](<../../src/Web/TutorMatching.Web/src/design-system/select.css>) | Component, token hoặc style giao diện dùng chung. |
+| [src/Web/TutorMatching.Web/src/design-system/tokens.css](<../../src/Web/TutorMatching.Web/src/design-system/tokens.css>) | Component, token hoặc style giao diện dùng chung. |
+| [src/Web/TutorMatching.Web/src/features/auth/AuthLayout.tsx](<../../src/Web/TutorMatching.Web/src/features/auth/AuthLayout.tsx>) | Màn hình và cách hiển thị theo nhóm chức năng. |
+| [src/Web/TutorMatching.Web/src/features/auth/AuthRoutes.test.tsx](<../../src/Web/TutorMatching.Web/src/features/auth/AuthRoutes.test.tsx>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/src/features/auth/AuthRoutes.tsx](<../../src/Web/TutorMatching.Web/src/features/auth/AuthRoutes.tsx>) | Màn hình và cách hiển thị theo nhóm chức năng. |
+| [src/Web/TutorMatching.Web/src/features/auth/auth.css](<../../src/Web/TutorMatching.Web/src/features/auth/auth.css>) | Màn hình và cách hiển thị theo nhóm chức năng. |
+| [src/Web/TutorMatching.Web/src/features/states/StateGallery.test.tsx](<../../src/Web/TutorMatching.Web/src/features/states/StateGallery.test.tsx>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/src/features/states/StateGallery.tsx](<../../src/Web/TutorMatching.Web/src/features/states/StateGallery.tsx>) | Màn hình và cách hiển thị theo nhóm chức năng. |
+| [src/Web/TutorMatching.Web/src/features/states/states.css](<../../src/Web/TutorMatching.Web/src/features/states/states.css>) | Màn hình và cách hiển thị theo nhóm chức năng. |
+| [src/Web/TutorMatching.Web/src/features/student/BookingFlow.tsx](<../../src/Web/TutorMatching.Web/src/features/student/BookingFlow.tsx>) | Màn hình và cách hiển thị theo nhóm chức năng. |
+| [src/Web/TutorMatching.Web/src/features/student/CourseCalendar.tsx](<../../src/Web/TutorMatching.Web/src/features/student/CourseCalendar.tsx>) | Màn hình và cách hiển thị theo nhóm chức năng. |
+| [src/Web/TutorMatching.Web/src/features/student/StudentRoutes.test.tsx](<../../src/Web/TutorMatching.Web/src/features/student/StudentRoutes.test.tsx>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/src/features/student/StudentRoutes.tsx](<../../src/Web/TutorMatching.Web/src/features/student/StudentRoutes.tsx>) | Màn hình và cách hiển thị theo nhóm chức năng. |
+| [src/Web/TutorMatching.Web/src/features/student/StudentSchedule.tsx](<../../src/Web/TutorMatching.Web/src/features/student/StudentSchedule.tsx>) | Màn hình và cách hiển thị theo nhóm chức năng. |
+| [src/Web/TutorMatching.Web/src/features/student/student.css](<../../src/Web/TutorMatching.Web/src/features/student/student.css>) | Màn hình và cách hiển thị theo nhóm chức năng. |
+| [src/Web/TutorMatching.Web/src/features/student/tutor-profile.css](<../../src/Web/TutorMatching.Web/src/features/student/tutor-profile.css>) | Màn hình và cách hiển thị theo nhóm chức năng. |
+| [src/Web/TutorMatching.Web/src/features/tutor/TutorLive.tsx](<../../src/Web/TutorMatching.Web/src/features/tutor/TutorLive.tsx>) | Màn hình và cách hiển thị theo nhóm chức năng. |
+| [src/Web/TutorMatching.Web/src/features/tutor/TutorRoutes.test.tsx](<../../src/Web/TutorMatching.Web/src/features/tutor/TutorRoutes.test.tsx>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/src/features/tutor/TutorRoutes.tsx](<../../src/Web/TutorMatching.Web/src/features/tutor/TutorRoutes.tsx>) | Màn hình và cách hiển thị theo nhóm chức năng. |
+| [src/Web/TutorMatching.Web/src/features/tutor/tutor-live.css](<../../src/Web/TutorMatching.Web/src/features/tutor/tutor-live.css>) | Màn hình và cách hiển thị theo nhóm chức năng. |
+| [src/Web/TutorMatching.Web/src/features/tutor/tutor.css](<../../src/Web/TutorMatching.Web/src/features/tutor/tutor.css>) | Màn hình và cách hiển thị theo nhóm chức năng. |
+| [src/Web/TutorMatching.Web/src/main.tsx](<../../src/Web/TutorMatching.Web/src/main.tsx>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Web/TutorMatching.Web/src/shared/AccountSettingsPanel.tsx](<../../src/Web/TutorMatching.Web/src/shared/AccountSettingsPanel.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/ActionNotifications.test.tsx](<../../src/Web/TutorMatching.Web/src/shared/ActionNotifications.test.tsx>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/src/shared/ActionNotifications.tsx](<../../src/Web/TutorMatching.Web/src/shared/ActionNotifications.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/AppShell.tsx](<../../src/Web/TutorMatching.Web/src/shared/AppShell.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/BookingCelebration.tsx](<../../src/Web/TutorMatching.Web/src/shared/BookingCelebration.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/BookingDetailsPanel.tsx](<../../src/Web/TutorMatching.Web/src/shared/BookingDetailsPanel.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/CourseLifecycleActions.tsx](<../../src/Web/TutorMatching.Web/src/shared/CourseLifecycleActions.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/CourseTicker.tsx](<../../src/Web/TutorMatching.Web/src/shared/CourseTicker.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/FriendlyEmptyState.tsx](<../../src/Web/TutorMatching.Web/src/shared/FriendlyEmptyState.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/GlobalSearch.tsx](<../../src/Web/TutorMatching.Web/src/shared/GlobalSearch.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/MemberAvatars.tsx](<../../src/Web/TutorMatching.Web/src/shared/MemberAvatars.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/MessageShortcut.tsx](<../../src/Web/TutorMatching.Web/src/shared/MessageShortcut.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/MessagesScreen.test.tsx](<../../src/Web/TutorMatching.Web/src/shared/MessagesScreen.test.tsx>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/src/shared/MessagesScreen.tsx](<../../src/Web/TutorMatching.Web/src/shared/MessagesScreen.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/MotionLink.tsx](<../../src/Web/TutorMatching.Web/src/shared/MotionLink.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/MyCourses.tsx](<../../src/Web/TutorMatching.Web/src/shared/MyCourses.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/NotificationDropdown.tsx](<../../src/Web/TutorMatching.Web/src/shared/NotificationDropdown.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/ProfileCompletionGate.test.tsx](<../../src/Web/TutorMatching.Web/src/shared/ProfileCompletionGate.test.tsx>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/src/shared/ProfileCompletionGate.tsx](<../../src/Web/TutorMatching.Web/src/shared/ProfileCompletionGate.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/SettingsCompanion.tsx](<../../src/Web/TutorMatching.Web/src/shared/SettingsCompanion.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/SettingsViewport.tsx](<../../src/Web/TutorMatching.Web/src/shared/SettingsViewport.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/TeddyCompanion.tsx](<../../src/Web/TutorMatching.Web/src/shared/TeddyCompanion.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/Toast.test.tsx](<../../src/Web/TutorMatching.Web/src/shared/Toast.test.tsx>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/src/shared/Toast.tsx](<../../src/Web/TutorMatching.Web/src/shared/Toast.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/account-settings.css](<../../src/Web/TutorMatching.Web/src/shared/account-settings.css>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/booking-details-panel.css](<../../src/Web/TutorMatching.Web/src/shared/booking-details-panel.css>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/course-lifecycle.css](<../../src/Web/TutorMatching.Web/src/shared/course-lifecycle.css>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/course-ticker.css](<../../src/Web/TutorMatching.Web/src/shared/course-ticker.css>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/courses.ts](<../../src/Web/TutorMatching.Web/src/shared/courses.ts>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/friendly-empty-state.css](<../../src/Web/TutorMatching.Web/src/shared/friendly-empty-state.css>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/global-search.css](<../../src/Web/TutorMatching.Web/src/shared/global-search.css>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/messages.css](<../../src/Web/TutorMatching.Web/src/shared/messages.css>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/my-courses.css](<../../src/Web/TutorMatching.Web/src/shared/my-courses.css>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/notification-dropdown.css](<../../src/Web/TutorMatching.Web/src/shared/notification-dropdown.css>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/notificationEvents.ts](<../../src/Web/TutorMatching.Web/src/shared/notificationEvents.ts>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/notificationPresentation.test.tsx](<../../src/Web/TutorMatching.Web/src/shared/notificationPresentation.test.tsx>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/src/shared/notificationPresentation.tsx](<../../src/Web/TutorMatching.Web/src/shared/notificationPresentation.tsx>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/prepareAvatar.ts](<../../src/Web/TutorMatching.Web/src/shared/prepareAvatar.ts>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/settings-companion.css](<../../src/Web/TutorMatching.Web/src/shared/settings-companion.css>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/status-colors.css](<../../src/Web/TutorMatching.Web/src/shared/status-colors.css>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/teddy-companion.css](<../../src/Web/TutorMatching.Web/src/shared/teddy-companion.css>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/shared/toast.css](<../../src/Web/TutorMatching.Web/src/shared/toast.css>) | Thành phần giao diện hoặc logic dùng ở nhiều màn. |
+| [src/Web/TutorMatching.Web/src/test/setup.ts](<../../src/Web/TutorMatching.Web/src/test/setup.ts>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Web/TutorMatching.Web/src/vite-env.d.ts](<../../src/Web/TutorMatching.Web/src/vite-env.d.ts>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Web/TutorMatching.Web/tests/audit/ui-audit.mjs](<../../src/Web/TutorMatching.Web/tests/audit/ui-audit.mjs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/account-features.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/account-features.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/auth-flow.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/auth-flow.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/availability-layout.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/availability-layout.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/avatar-upload.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/avatar-upload.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/booking-confirmation-layout.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/booking-confirmation-layout.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/calendar-auto-scroll.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/calendar-auto-scroll.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/calendar-timezone.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/calendar-timezone.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/course-library-layout.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/course-library-layout.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/course-lifecycle.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/course-lifecycle.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/course-ticker.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/course-ticker.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/dashboard-controls-motion.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/dashboard-controls-motion.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/enrollment-notifications.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/enrollment-notifications.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/friendly-empty-states.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/friendly-empty-states.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/global-search.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/global-search.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/messaging.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/messaging.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/my-courses.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/my-courses.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/notification-presentation.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/notification-presentation.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/persisted-platform.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/persisted-platform.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/persistent-navigation.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/persistent-navigation.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/personal-calendar.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/personal-calendar.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/registration-verification.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/registration-verification.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/retry-recovery.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/retry-recovery.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/role-ui-parity.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/role-ui-parity.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/settings-companion.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/settings-companion.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/student-profile-link.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/student-profile-link.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/styled-select.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/styled-select.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/tutor-course-details.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/tutor-course-details.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/tutor-grid.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/tutor-grid.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/tutor-profile-layout.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/tutor-profile-layout.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/tutor-scheduling.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/tutor-scheduling.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/ui-polish.spec.ts](<../../src/Web/TutorMatching.Web/tests/live/ui-polish.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/live/verifyEmail.ts](<../../src/Web/TutorMatching.Web/tests/live/verifyEmail.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/visual/calendar-collision.spec.ts](<../../src/Web/TutorMatching.Web/tests/visual/calendar-collision.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/visual/calendar-navigation.spec.ts](<../../src/Web/TutorMatching.Web/tests/visual/calendar-navigation.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/visual/calendar-responsive.spec.ts](<../../src/Web/TutorMatching.Web/tests/visual/calendar-responsive.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/visual/calendar-scroll.spec.ts](<../../src/Web/TutorMatching.Web/tests/visual/calendar-scroll.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/visual/calendar-slide.spec.ts](<../../src/Web/TutorMatching.Web/tests/visual/calendar-slide.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/visual/notification-dropdown.spec.ts](<../../src/Web/TutorMatching.Web/tests/visual/notification-dropdown.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/visual/routes.spec.ts](<../../src/Web/TutorMatching.Web/tests/visual/routes.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tests/visual/tab-motion.spec.ts](<../../src/Web/TutorMatching.Web/tests/visual/tab-motion.spec.ts>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [src/Web/TutorMatching.Web/tsconfig.app.json](<../../src/Web/TutorMatching.Web/tsconfig.app.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Web/TutorMatching.Web/tsconfig.json](<../../src/Web/TutorMatching.Web/tsconfig.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Web/TutorMatching.Web/tsconfig.node.json](<../../src/Web/TutorMatching.Web/tsconfig.node.json>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+| [src/Web/TutorMatching.Web/vite.config.ts](<../../src/Web/TutorMatching.Web/vite.config.ts>) | Cấu hình, điểm vào hoặc thành phần hỗ trợ theo tên và phạm vi thư mục. |
+
+## Kiểm thử backend
+
+| File nguồn | Trách nhiệm |
+|---|---|
+| [tests/Architecture/TutorMatching.Architecture.Tests/TutorMatching.Architecture.Tests.csproj](<../../tests/Architecture/TutorMatching.Architecture.Tests/TutorMatching.Architecture.Tests.csproj>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Architecture/TutorMatching.Architecture.Tests/WorkspaceStructureTests.cs](<../../tests/Architecture/TutorMatching.Architecture.Tests/WorkspaceStructureTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/BuildingBlocks/TutorMatching.BuildingBlocks.Tests/JwtOptionsTests.cs](<../../tests/BuildingBlocks/TutorMatching.BuildingBlocks.Tests/JwtOptionsTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/BuildingBlocks/TutorMatching.BuildingBlocks.Tests/SmtpSettingsTests.cs](<../../tests/BuildingBlocks/TutorMatching.BuildingBlocks.Tests/SmtpSettingsTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/BuildingBlocks/TutorMatching.BuildingBlocks.Tests/TutorMatching.BuildingBlocks.Tests.csproj](<../../tests/BuildingBlocks/TutorMatching.BuildingBlocks.Tests/TutorMatching.BuildingBlocks.Tests.csproj>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Gateway/TutorMatching.Gateway.Tests/GatewayRoutingTests.cs](<../../tests/Gateway/TutorMatching.Gateway.Tests/GatewayRoutingTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Gateway/TutorMatching.Gateway.Tests/SlotComposerTests.cs](<../../tests/Gateway/TutorMatching.Gateway.Tests/SlotComposerTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Gateway/TutorMatching.Gateway.Tests/TutorMatching.Gateway.Tests.csproj](<../../tests/Gateway/TutorMatching.Gateway.Tests/TutorMatching.Gateway.Tests.csproj>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Identity/TutorMatching.Identity.Tests/AccountRecoveryTests.cs](<../../tests/Identity/TutorMatching.Identity.Tests/AccountRecoveryTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Identity/TutorMatching.Identity.Tests/EmailVerificationTests.cs](<../../tests/Identity/TutorMatching.Identity.Tests/EmailVerificationTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Identity/TutorMatching.Identity.Tests/IdentityApiTests.cs](<../../tests/Identity/TutorMatching.Identity.Tests/IdentityApiTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Identity/TutorMatching.Identity.Tests/RefreshSessionTests.cs](<../../tests/Identity/TutorMatching.Identity.Tests/RefreshSessionTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Identity/TutorMatching.Identity.Tests/TokenServiceTests.cs](<../../tests/Identity/TutorMatching.Identity.Tests/TokenServiceTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Identity/TutorMatching.Identity.Tests/TutorMatching.Identity.Tests.csproj](<../../tests/Identity/TutorMatching.Identity.Tests/TutorMatching.Identity.Tests.csproj>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Identity/TutorMatching.Identity.Tests/UserAccountTests.cs](<../../tests/Identity/TutorMatching.Identity.Tests/UserAccountTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Notification/TutorMatching.Notification.Tests/BookingEventProjectorTests.cs](<../../tests/Notification/TutorMatching.Notification.Tests/BookingEventProjectorTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Notification/TutorMatching.Notification.Tests/MultiInstanceRecoveryTests.cs](<../../tests/Notification/TutorMatching.Notification.Tests/MultiInstanceRecoveryTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Notification/TutorMatching.Notification.Tests/NotificationTests.cs](<../../tests/Notification/TutorMatching.Notification.Tests/NotificationTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Notification/TutorMatching.Notification.Tests/ReminderRecipientTests.cs](<../../tests/Notification/TutorMatching.Notification.Tests/ReminderRecipientTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Notification/TutorMatching.Notification.Tests/ReminderScheduleTests.cs](<../../tests/Notification/TutorMatching.Notification.Tests/ReminderScheduleTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Notification/TutorMatching.Notification.Tests/TutorMatching.Notification.Tests.csproj](<../../tests/Notification/TutorMatching.Notification.Tests/TutorMatching.Notification.Tests.csproj>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Scheduling/TutorMatching.Scheduling.Tests/BookingTests.cs](<../../tests/Scheduling/TutorMatching.Scheduling.Tests/BookingTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Scheduling/TutorMatching.Scheduling.Tests/OutboxMessageTests.cs](<../../tests/Scheduling/TutorMatching.Scheduling.Tests/OutboxMessageTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Scheduling/TutorMatching.Scheduling.Tests/OutboxRecoveryTests.cs](<../../tests/Scheduling/TutorMatching.Scheduling.Tests/OutboxRecoveryTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Scheduling/TutorMatching.Scheduling.Tests/RedisBookingHoldStoreIntegrationTests.cs](<../../tests/Scheduling/TutorMatching.Scheduling.Tests/RedisBookingHoldStoreIntegrationTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Scheduling/TutorMatching.Scheduling.Tests/TimeSlotTests.cs](<../../tests/Scheduling/TutorMatching.Scheduling.Tests/TimeSlotTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Scheduling/TutorMatching.Scheduling.Tests/TutorMatching.Scheduling.Tests.csproj](<../../tests/Scheduling/TutorMatching.Scheduling.Tests/TutorMatching.Scheduling.Tests.csproj>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Student/TutorMatching.Student.Tests/StudentProfileTests.cs](<../../tests/Student/TutorMatching.Student.Tests/StudentProfileTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Student/TutorMatching.Student.Tests/TutorMatching.Student.Tests.csproj](<../../tests/Student/TutorMatching.Student.Tests/TutorMatching.Student.Tests.csproj>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Tutor/TutorMatching.Tutor.Tests/TutorMatching.Tutor.Tests.csproj](<../../tests/Tutor/TutorMatching.Tutor.Tests/TutorMatching.Tutor.Tests.csproj>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |
+| [tests/Tutor/TutorMatching.Tutor.Tests/TutorProfileTests.cs](<../../tests/Tutor/TutorMatching.Tutor.Tests/TutorProfileTests.cs>) | Kiểm thử, fixture hoặc cấu hình test; chưa phải bằng chứng đã chạy đạt. |

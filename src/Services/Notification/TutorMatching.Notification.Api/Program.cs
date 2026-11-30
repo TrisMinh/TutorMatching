@@ -22,6 +22,7 @@ builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddHostedService<BookingEventConsumer>();
 builder.Services.AddHostedService<ReminderWorker>();
 builder.Services.AddHostedService<CourseReminderSync>();
+builder.Services.AddHttpClient("student-profiles", client => { client.BaseAddress = new Uri(builder.Configuration["Services:Student"] ?? "http://student-service:8080"); client.Timeout = TimeSpan.FromSeconds(5); });
 builder.Services.AddHttpClient("tutor-reminders", client => { client.BaseAddress = new Uri(builder.Configuration["Services:Tutor"] ?? "http://tutor-service:8080"); client.Timeout = TimeSpan.FromSeconds(5); });
 builder.Services.AddHttpClient("scheduling-reminders", client => { client.BaseAddress = new Uri(builder.Configuration["Services:Scheduling"] ?? "http://scheduling-service:8080"); client.Timeout = TimeSpan.FromSeconds(5); });
 builder.Services.AddDependencyReadiness("database",(sp,ct)=>sp.GetRequiredService<NotificationDbContext>().Database.CanConnectAsync(ct));

@@ -10,7 +10,7 @@ export function Select({children,value,defaultValue,onChange,id,className='',dis
  const button=useRef<HTMLButtonElement>(null);const menu=useRef<HTMLDivElement>(null);const search=useRef('');const lastType=useRef(0);
  useLayoutEffect(()=>{
   if(!open)return;
-  const place=()=>{const rect=button.current!.getBoundingClientRect();const below=innerHeight-rect.bottom-16;const above=rect.top-16;const height=Math.min(280,Math.max(below,above));setPosition({left:Math.max(8,Math.min(rect.left,innerWidth-rect.width-8)),top:below>=Math.min(180,above)?rect.bottom+6:Math.max(8,rect.top-height-6),width:Math.min(Math.max(rect.width,210),innerWidth-16),maxHeight:height});};
+  const place=()=>{const rect=button.current!.getBoundingClientRect();const below=innerHeight-rect.bottom-16;const above=rect.top-16;const height=Math.min(280,Math.max(below,above));const width=Math.min(Math.max(rect.width,210),innerWidth-16);setPosition({left:Math.max(8,Math.min(rect.left,innerWidth-width-8)),top:below>=Math.min(180,above)?rect.bottom+6:Math.max(8,rect.top-height-6),width,maxHeight:height});};
   place();window.addEventListener('resize',place);window.addEventListener('scroll',place,true);
   const close=(e:PointerEvent)=>{if(!button.current?.contains(e.target as Node)&&!menu.current?.contains(e.target as Node))setOpen(false);};document.addEventListener('pointerdown',close);
   return()=>{window.removeEventListener('resize',place);window.removeEventListener('scroll',place,true);document.removeEventListener('pointerdown',close);};

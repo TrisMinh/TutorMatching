@@ -1,3 +1,4 @@
+import type {CourseInput} from './courseEditing';
 import {resilientFetch} from './resilientFetch';
 export type AccountPreferences = {emailReminders:boolean;inAppNotifications:boolean;enrollmentAlerts:boolean;profileVisible:boolean;cancellationNoticeHours:number;version:number};
 export type AccountRole = 'Student' | 'Tutor';
@@ -54,6 +55,8 @@ export type ConversationPage = {items:Conversation[];page:number;pageSize:number
 export type ChatMessage = {id:number;conversationId:string;clientMessageId:string;body:string;createdAtUtc:string;isMine:boolean};
 export type MessagePage = {items:ChatMessage[];hasMore:boolean;nextBefore:number|null};
 
+export type BusyTimeInput = {label:string;startAtUtc:string;endAtUtc:string;repeatWeeks:number};
+export type BusyTime = BusyTimeInput & {id:string};
 export type Subject = { id: string; code: string; name: string };
 export type Course = {status?:'Open'|'Closed'|'Cancelled';version?:number;cancellationReason?:string|null;cancelledAtUtc?:string|null;id:string;title:string;tutorId:string;instructor:string;image:string;category:string;description:string;capacity:number;enrolled:number;sessions:Array<{id:string;startAtUtc:string;endAtUtc:string}>};
 export type TutorSubject = { subjectId: string; proficiencyLevel: string | number };
@@ -153,6 +156,10 @@ export class GatewayClient {
     this.session = session;
   }
 
+  saveCourse(id:string,input:CourseInput) {return this.request<{id:string}>(`/api/v1/courses/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify(input)});}
+  listBusyTimes() {return this.request<BusyTime[]>('/api/v1/students/me/busy-times');}
+  saveBusyTime(input:BusyTimeInput,id?:string) {return this.request<BusyTime>(`/api/v1/students/me/busy-times${id?'/'+encodeURIComponent(id):''}`,{method:id?'PUT':'POST',body:JSON.stringify(input)});}
+  deleteBusyTime(id:string) {return this.request<void>(`/api/v1/students/me/busy-times/${encodeURIComponent(id)}`,{method:'DELETE'});}
   withdrawCourse(id:string) {return this.request<void>(`/api/v1/courses/${encodeURIComponent(id)}/enrollments/me`,{method:'DELETE'});}
   changeCourseStatus(id:string,status:'Open'|'Closed'|'Cancelled',version:number,reason?:string) {return this.request<{status:string;version:number}>(`/api/v1/courses/${encodeURIComponent(id)}/status`,{method:'PUT',body:JSON.stringify({status,version,reason})});}
   getSettings() { return this.request<AccountPreferences>('/api/v1/users/me/settings'); }
@@ -226,24 +233,29 @@ export class GatewayClient {
   unreadMessages() {return this.request<{count:number}>('/api/v1/conversations/unread');}
 
   listCourses() { return this.request<Course[]>('/api/v1/courses', {}, false); }
+  listPersonalSchedule() { return this.request<Course[]>('/api/v1/schedule/me'); }
   listMyCourses() { return this.request<Course[]>('/api/v1/courses/mine'); }
   getCourse(id:string) { return this.request<Course>(`/api/v1/courses/${encodeURIComponent(id)}`,{},false); }
   enrollCourse(id:string) { return this.request<{enrolled:boolean}>(`/api/v1/courses/${encodeURIComponent(id)}/enrollments`,{method:'POST'}); }
 
-  searchTutors(subjectId?: string, page = 1, pageSize = 20) {
+  searchTutors(subjectId?: string, page = 1, pageSize = 20, keyword?: string) {
     const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     if (subjectId) query.set('subjectId', subjectId);
+    if (keyword?.trim()) query.set('query', keyword.trim());
     return this.request<TutorSearchResponse>(`/api/v1/tutors?${query}`, {}, false);
   }
 
-  searchAvailableTutors(input: { subjectId: string; date: string; timezone: string; page?: number; pageSize?: number }) {
+  searchAvailableTutors(input: { subjectId?: string; tutorId?: string; query?: string; sort?: string; date: string; timezone: string; page?: number; pageSize?: number }) {
     const query = new URLSearchParams({
-      subjectId: input.subjectId,
+      ...(input.subjectId ? {subjectId: input.subjectId} : {}),
       date: input.date,
       timezone: input.timezone,
       page: String(input.page ?? 1),
       pageSize: String(input.pageSize ?? 20),
     });
+    if (input.tutorId) query.set('tutorId', input.tutorId);
+    if (input.query?.trim()) query.set('query', input.query.trim());
+    if (input.sort) query.set('sort', input.sort);
     return this.request<AvailableTutorSearchResponse>(`/api/v1/search/available-tutors?${query}`);
   }
 

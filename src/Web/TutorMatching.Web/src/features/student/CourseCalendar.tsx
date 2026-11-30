@@ -6,9 +6,9 @@ export function calendarDay(key:string,zone='Asia/Ho_Chi_Minh'){
   const minutes=calendarZones.find(item=>item[0]===zone)?.[2]??420;
   return new Date(+new Date(key+'T00:00:00Z')-minutes*60000);
 }
-export function calendarWeek(courses:Course[],offset:number,zone='Asia/Ho_Chi_Minh'){
-  const first=courses.flatMap(c=>c.sessions).sort((a,b)=>a.startAtUtc.localeCompare(b.startAtUtc))[0];
-  const date=new Date(first?.startAtUtc ?? Date.now());
+export function calendarWeek(_courses:Course[],offset:number,zone='Asia/Ho_Chi_Minh'){
+  // Personal calendars stay anchored to this week as schedule data loads.
+  const date=new Date(Date.now());
   const key=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
   const monday=calendarDay(key,zone);
   const weekday=new Date(key+'T12:00:00Z').getUTCDay();
@@ -62,7 +62,7 @@ export function CourseCalendar({courses,offset,onOpen,selectedDate,zone='Asia/Ho
  const start=(+new Date(event.session.startAtUtc)-+day)/3600000;
  const duration=(+new Date(event.session.endAtUtc)-+new Date(event.session.startAtUtc))/3600000;
  const tone=event.course.category==='Booking'?'booking':event.course.category==='Webinar'?'cyan':event.course.id.includes('figma')?'coral':event.course.id.includes('app')?'blue':'white';
- return <button key={event.session.id} className={`course-calendar-event tone-${tone}`} style={{top:start*80+4,left:`calc(${index/group.length*100}% + 5px)`,width:`calc(${100/group.length}% - 10px)`,height:Math.max(44,duration*80-8)}} onClick={()=>onOpen(event.course.id)} aria-label={`${event.course.title}, ${new Date(event.session.startAtUtc).toLocaleString('en-GB',{timeZone:zone})}`}><img alt="" src={event.course.image}/><span className="course-calendar-event-copy"><strong>{event.course.title}</strong><small>{new Date(event.session.startAtUtc).toLocaleTimeString('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit'})}</small><MemberAvatars count={event.course.enrolled}/></span></button>;
+ return <button key={event.session.id} className={`course-calendar-event tone-${tone}`} style={{top:start*80+4,left:`calc(${index/group.length*100}% + 5px)`,width:`calc(${100/group.length}% - 10px)`,height:Math.max(44,duration*80-8)}} onClick={()=>onOpen(event.course.id)} title={`${event.course.title} · ${event.course.instructor}`} aria-label={`${event.course.title}, ${event.course.instructor}, ${new Date(event.session.startAtUtc).toLocaleString('en-GB',{timeZone:zone})}`}><img alt="" src={event.course.image}/><span className="course-calendar-event-copy"><strong>{event.course.title}</strong><small>{event.course.category==='Booking'?event.course.instructor+' · ':''}{new Date(event.session.startAtUtc).toLocaleTimeString('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit'})}</small><MemberAvatars count={event.course.enrolled}/></span></button>;
  }))}</div>;
  })}</div></div>;
 }

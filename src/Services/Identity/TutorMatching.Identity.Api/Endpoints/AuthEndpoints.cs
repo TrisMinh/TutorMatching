@@ -114,6 +114,9 @@ public static class AuthEndpoints
         TimeProvider timeProvider,
         CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(request.Email) || request.Email.Length > 320 ||
+            string.IsNullOrEmpty(request.Password) || request.Password.Length > 128)
+            return Results.BadRequest(new { error = "Email and password are required." });
         var normalizedEmail = request.Email.Trim().ToUpperInvariant();
         await using var transaction = dbContext.Database.IsRelational()
             ? await dbContext.Database.BeginTransactionAsync(cancellationToken) : null;

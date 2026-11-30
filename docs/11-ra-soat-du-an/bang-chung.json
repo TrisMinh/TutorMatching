@@ -1,0 +1,364 @@
+[
+  {
+    "name": "register student-a",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "verify student-a",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "login student-a",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "register student-b",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "verify student-b",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "login student-b",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "register tutor-a",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "verify tutor-a",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "login tutor-a",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "register tutor-b",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "verify tutor-b",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "login tutor-b",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "student bootstrap",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "student B bootstrap",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "tutor profile A",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "tutor subjects A",
+    "status": 204,
+    "expected": 204,
+    "matches": true
+  },
+  {
+    "name": "availability A",
+    "status": 204,
+    "expected": 204,
+    "matches": true
+  },
+  {
+    "name": "tutor profile B",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "tutor subjects B",
+    "status": 204,
+    "expected": 204,
+    "matches": true
+  },
+  {
+    "name": "availability B",
+    "status": 204,
+    "expected": 204,
+    "matches": true
+  },
+  {
+    "name": "BIO_2500",
+    "status": 500,
+    "expected": 400,
+    "matches": false
+  },
+  {
+    "name": "AVATAR_600",
+    "status": 500,
+    "expected": 400,
+    "matches": false
+  },
+  {
+    "name": "hold first",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "ADJACENT_HOLD",
+    "status": 409,
+    "expected": 201,
+    "matches": false
+  },
+  {
+    "name": "SEARCH_WHILE_HELD",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "release hold",
+    "status": 204,
+    "expected": 204,
+    "matches": true
+  },
+  {
+    "name": "INVALID_GRID",
+    "status": 500,
+    "expected": 400,
+    "matches": false
+  },
+  {
+    "name": "hold for booking",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "confirm",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "confirm replay",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "outsider booking",
+    "status": 404,
+    "expected": 404,
+    "matches": true
+  },
+  {
+    "name": "real SQL matching",
+    "status": 200,
+    "expected": 200,
+    "matches": true,
+    "startHours": [
+      "13:00",
+      "13:30",
+      "14:00",
+      "14:30",
+      "15:00",
+      "15:30",
+      "16:00",
+      "16:30",
+      "17:00",
+      "17:30",
+      "18:00"
+    ]
+  },
+  {
+    "name": "real SQL text search",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "create course",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "enroll course",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "student enrolled conflict",
+    "status": 200,
+    "expected": 200,
+    "matches": true,
+    "startHours": [
+      "13:00",
+      "13:30",
+      "14:00",
+      "16:00",
+      "16:30",
+      "17:00",
+      "17:30",
+      "18:00"
+    ]
+  },
+  {
+    "name": "student course blocks hold",
+    "status": 422,
+    "expected": 422,
+    "matches": true
+  },
+  {
+    "name": "withdraw course",
+    "status": 204,
+    "expected": 204,
+    "matches": true
+  },
+  {
+    "name": "UNKNOWN_INTEREST",
+    "status": 204,
+    "expected": 400,
+    "matches": false
+  },
+  {
+    "name": "INVALID_TIMEZONE",
+    "status": 200,
+    "expected": 400,
+    "matches": false
+  },
+  {
+    "name": "student rename",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "start chat",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "send chat",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "retry chat",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "outsider chat",
+    "status": 404,
+    "expected": 404,
+    "matches": true
+  },
+  {
+    "name": "CHAT_PROFILE_NAME",
+    "status": 200,
+    "expected": 200,
+    "matches": true,
+    "peerName": "Audit student-a"
+  },
+  {
+    "name": "NOTIFICATION_STATUS",
+    "status": 200,
+    "total": 1,
+    "statuses": [
+      0
+    ]
+  },
+  {
+    "name": "notification mark read",
+    "status": 204,
+    "expected": 204,
+    "matches": true
+  },
+  {
+    "name": "PAST_COURSE",
+    "status": 200,
+    "expected": 400,
+    "matches": false
+  },
+  {
+    "name": "COURSE_TITLE_200",
+    "status": 500,
+    "expected": 400,
+    "matches": false
+  },
+  {
+    "name": "INTERNAL_OTHER_STUDENT",
+    "status": 200,
+    "expected": 403,
+    "matches": false
+  },
+  {
+    "name": "public internal blocked",
+    "status": 404,
+    "expected": 404,
+    "matches": true
+  },
+  {
+    "name": "EMPTY_LOGIN",
+    "status": 500,
+    "expected": 400,
+    "matches": false
+  },
+  {
+    "name": "cancel booking",
+    "status": 204,
+    "expected": 204,
+    "matches": true
+  },
+  {
+    "name": "revoke session",
+    "status": 204,
+    "expected": 204,
+    "matches": true
+  },
+  {
+    "name": "ACCESS_AFTER_LOGOUT",
+    "status": 200,
+    "expected": 401,
+    "matches": false
+  }
+]

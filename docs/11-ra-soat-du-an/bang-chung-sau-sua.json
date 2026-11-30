@@ -1,0 +1,222 @@
+[
+  {
+    "name": "register fixed-student",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "verify fixed-student",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "login fixed-student",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "register fixed-other",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "verify fixed-other",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "login fixed-other",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "register fixed-tutor",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "verify fixed-tutor",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "login fixed-tutor",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "student profile",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "tutor profile",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "subjects",
+    "status": 204,
+    "expected": 204,
+    "matches": true
+  },
+  {
+    "name": "availability",
+    "status": 204,
+    "expected": 204,
+    "matches": true
+  },
+  {
+    "name": "bio400",
+    "status": 400,
+    "expected": 400,
+    "matches": true
+  },
+  {
+    "name": "null login400",
+    "status": 400,
+    "expected": 400,
+    "matches": true
+  },
+  {
+    "name": "grid400",
+    "status": 400,
+    "expected": 400,
+    "matches": true
+  },
+  {
+    "name": "busy create",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "search busy",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "busy blocks hold",
+    "status": 409,
+    "expected": 409,
+    "matches": true
+  },
+  {
+    "name": "adjacent first",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "adjacent second",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "release second",
+    "status": 204,
+    "expected": 204,
+    "matches": true
+  },
+  {
+    "name": "change busy before confirm",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "confirm rechecks busy",
+    "status": 409,
+    "expected": 409,
+    "matches": true
+  },
+  {
+    "name": "delete busy",
+    "status": 204,
+    "expected": 204,
+    "matches": true
+  },
+  {
+    "name": "confirm",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "course title400",
+    "status": 400,
+    "expected": 400,
+    "matches": true
+  },
+  {
+    "name": "course create",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "course stale409",
+    "status": 409,
+    "expected": 409,
+    "matches": true
+  },
+  {
+    "name": "course edit",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "busy course",
+    "status": 201,
+    "expected": 201,
+    "matches": true
+  },
+  {
+    "name": "busy blocks enrollment",
+    "status": 409,
+    "expected": 409,
+    "matches": true
+  },
+  {
+    "name": "internal protected",
+    "status": 403,
+    "expected": 403,
+    "matches": true
+  },
+  {
+    "name": "rename profile",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "start chat",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "chat current name",
+    "status": 200,
+    "expected": 200,
+    "matches": true
+  },
+  {
+    "name": "notification string contract",
+    "matches": true
+  }
+]

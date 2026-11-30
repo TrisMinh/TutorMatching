@@ -1,0 +1,30 @@
+/* Keep filter groups on their own rows: help text must never compete with controls. */
+.find-tutors .tutor-search-toolbar { display:grid; grid-template-columns:minmax(0,2fr) minmax(300px,1fr); gap:20px; align-items:end; padding:20px; }
+.find-tutors .tutor-search-toolbar .tutor-search { grid-column:1/-1; display:flex; width:100%; min-width:0; height:52px; padding:4px 5px 4px 16px; gap:12px; box-sizing:border-box; }
+.find-tutors .tutor-search-toolbar .tutor-search::before { content:none; }
+.find-tutors .tutor-search-toolbar .tutor-search input { width:0; flex:1; font-size:14px; }
+.find-tutors .tutor-search-toolbar .tutor-search .tm-button { display:inline-flex; flex:none; height:42px; min-width:96px; }
+.find-tutors .tutor-search-toolbar .tutor-filter-bar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; align-items:end; gap:12px; min-width:0; }
+.find-tutors .tutor-search-toolbar .tutor-filter-bar label { display:grid; gap:7px; min-width:0; font-size:12px; line-height:18px; }
+.find-tutors .tutor-search-toolbar .tutor-filter-bar .tm-select { width:100%; min-width:0; min-height:44px; box-sizing:border-box; }
+.find-tutors .tutor-search-toolbar .tutor-filter-bar .tm-select>span { white-space:normal; overflow-wrap:anywhere; text-overflow:clip; }
+.find-tutors .tutor-search-toolbar .tutor-schedule-filter { grid-template-columns:auto minmax(165px,1fr); }
+.find-tutors .tutor-search-toolbar .tutor-filter-bar input[type=date] { width:100%; min-width:0; height:44px; padding:9px 12px; box-sizing:border-box; border:1px solid var(--color-border); border-radius:10px; color:var(--color-ink); background:white; font:13px var(--font-medium); }
+.find-tutors .tutor-search-toolbar input:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }
+.find-tutors .tutor-search-toolbar .tutor-filter-help { grid-column:1/-1; margin:0; padding-top:14px; border-top:1px solid var(--color-border); color:var(--color-muted); font-size:13px; line-height:1.65; overflow-wrap:anywhere; }
+.find-tutors .tutor-pagination { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:16px; margin-top:16px; }
+.find-tutors .tutor-pagination .tm-button { width:auto; min-width:96px; }
+.find-tutors .tutor-pagination>span { color:var(--color-muted); font-size:13px; }
+@media(max-width:1350px){
+ .find-tutors .tutor-search-toolbar { grid-template-columns:minmax(0,1fr); }
+ .find-tutors .tutor-search-toolbar .tutor-schedule-filter { grid-template-columns:auto minmax(165px,230px); justify-content:start; }
+}
+@media(max-width:600px){
+ .find-tutors .tutor-search-toolbar { gap:16px; padding:16px; }
+ .find-tutors .tutor-search-toolbar .tutor-filter-bar { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .find-tutors .tutor-search-toolbar .tutor-schedule-filter { grid-template-columns:minmax(0,1fr); }
+ .find-tutors .tutor-search-toolbar .tutor-schedule-filter label { grid-row:1; }
+ .find-tutors .tutor-search-toolbar .tutor-schedule-filter .tm-button { width:100%; }
+ .find-tutors .tutor-pagination { gap:10px; justify-content:space-between; }
+ .find-tutors .tutor-pagination .tm-button { min-width:72px; padding-inline:12px; }
+}

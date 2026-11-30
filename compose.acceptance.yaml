@@ -1,0 +1,14 @@
+# Only use through scripts/test-acceptance.ps1 with a unique test project.
+services:
+  gateway:
+    ports: !override ["127.0.0.1::8080"]
+  mailpit:
+    ports: !override ["127.0.0.1::8025"]
+  rabbitmq:
+    ports: !reset []
+  pgadmin:
+    profiles: [tools]
+    ports: !reset []
+  web:
+    profiles: [web]
+    ports: !override ["127.0.0.1::80"]

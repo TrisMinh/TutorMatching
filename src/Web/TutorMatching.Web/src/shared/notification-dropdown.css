@@ -34,3 +34,12 @@
 .notification-list .notification-details p { margin-top:5px; }
 .notification-list .notification-with-details .notification-actor { margin-top:8px; }
 @media(max-width:600px) { .notification-list .notification-with-details { grid-template-columns:minmax(0,1fr); } }
+
+/* Event colors are independent of read/unread state. Text and symbols also identify the event. */
+.notification-event { display:inline-flex; align-items:center; gap:7px; max-width:100%; padding:5px 9px; border:1px solid; border-radius:8px; font-size:inherit; line-height:1.45; }
+.notification-event svg { flex:none; }
+.notification-event--confirmed { color:#166534; background:#ecfdf3; border-color:#a7dfb8; }
+.notification-event--cancelled { color:#a32222; background:#fff1f2; border-color:#f3b6bd; }
+.notification-item-link:hover .notification-event--confirmed { color:#14532d; border-color:#65b982; }
+.notification-item-link:hover .notification-event--cancelled { color:#7f1d1d; border-color:#dc7884; }
+@media (forced-colors:active) { .notification-event { border-color:CanvasText; } }

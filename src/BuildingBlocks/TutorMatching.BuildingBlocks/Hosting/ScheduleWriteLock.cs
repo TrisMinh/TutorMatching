@@ -9,7 +9,7 @@ public static class ScheduleWriteLock
 {
     private static readonly Action<ILogger,Exception?> LogReleaseFailure=LoggerMessage.Define(LogLevel.Warning,new EventId(1301,"ScheduleLockCleanup"),"Schedule lock cleanup failed; conservative TTL will release the lock.");
     public static void UseScheduleWriteLock(this WebApplication app) => app.Use(async (context,next)=>{
-        if(HttpMethods.IsGet(context.Request.Method)||(!context.Request.Path.StartsWithSegments("/api/v1/courses")&&!context.Request.Path.StartsWithSegments("/api/v1/bookings"))){await next(context);return;}
+        if(HttpMethods.IsGet(context.Request.Method)||(!context.Request.Path.StartsWithSegments("/api/v1/courses")&&!context.Request.Path.StartsWithSegments("/api/v1/bookings")&&!context.Request.Path.StartsWithSegments("/api/v1/students/me/busy-times"))){await next(context);return;}
         var redis=context.RequestServices.GetService(typeof(IConnectionMultiplexer)) as IConnectionMultiplexer;
         if(redis is null){context.Response.StatusCode=503;return;}
         var db=redis.GetDatabase();var token=Guid.NewGuid().ToString();const string key="tutormatching:schedule-write:v1";

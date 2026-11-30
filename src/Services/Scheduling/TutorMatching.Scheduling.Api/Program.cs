@@ -1,3 +1,4 @@
+using TutorMatching.BuildingBlocks.Scheduling;
 using TutorMatching.BuildingBlocks.Security;
 using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
@@ -21,6 +22,7 @@ builder.Services.AddHttpClient<ITutorClient, TutorClient>(client =>
     client.BaseAddress = new Uri(builder.Configuration["Services:Tutor"] ?? "http://localhost:8082"));
 builder.Services.AddHttpClient<IStudentClient, StudentClient>(client =>
     client.BaseAddress = new Uri(builder.Configuration["Services:Student"] ?? "http://localhost:8083"));
+builder.Services.AddHttpClient<StudentBusyClient>(client => {client.BaseAddress = new Uri(builder.Configuration["Services:Student"] ?? "http://student-service:8080"); client.Timeout = TimeSpan.FromSeconds(5);});
 builder.Services.AddHostedService<OutboxPublisher>();
 builder.Services.AddDependencyReadiness("database",(sp,ct)=>sp.GetRequiredService<SchedulingDbContext>().Database.CanConnectAsync(ct));
 builder.Services.AddDependencyReadiness("redis",async(sp,ct)=>{await sp.GetRequiredService<StackExchange.Redis.IConnectionMultiplexer>().GetDatabase().PingAsync().WaitAsync(ct);return true;});

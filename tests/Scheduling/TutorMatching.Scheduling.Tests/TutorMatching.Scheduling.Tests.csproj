@@ -9,6 +9,8 @@
 
   <ItemGroup>
     <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
@@ -22,4 +24,5 @@
     <ProjectReference Include="..\..\..\src\Services\Scheduling\TutorMatching.Scheduling.Api\TutorMatching.Scheduling.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup><Compile Include="../../IntegrationDependencies.cs" Link="IntegrationDependencies.cs" /></ItemGroup>
 </Project>

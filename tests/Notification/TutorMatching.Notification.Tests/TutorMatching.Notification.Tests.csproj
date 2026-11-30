@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
@@ -23,4 +24,5 @@
     <ProjectReference Include="..\..\..\src\Services\Notification\TutorMatching.Notification.Api\TutorMatching.Notification.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup><Compile Include="../../IntegrationDependencies.cs" Link="IntegrationDependencies.cs" /></ItemGroup>
 </Project>

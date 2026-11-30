@@ -12,7 +12,7 @@ import './tutor.css';
 import { MyCourses } from '../../shared/MyCourses';
 import { SettingsCompanion } from '../../shared/SettingsCompanion';
 import { SettingsViewport } from '../../shared/SettingsViewport';
-import {NotificationDetails,notificationTitle} from '../../shared/notificationPresentation';
+import {NotificationDetails,NotificationHeading} from '../../shared/notificationPresentation';
 import { Navigate } from 'react-router-dom';
 import { LiveTutorDashboard,LiveTutorBookings,LiveTutorLesson,LiveTutorAvailability,LiveTutorSubjects,TutorStudentProfile } from './TutorLive';
 
@@ -43,6 +43,7 @@ export function TutorOnboarding() {
   async function saveProfile() {
     if(initializing||profileLoadFailed)return;
     if(!headline.trim()||!Number.isInteger(Number(experienceYears))||Number(experienceYears)<0||Number(experienceYears)>80){setError('Enter your name and experience between 0 and 80 years.');return;}
+    if(bio.length>2000){setError('Bio cannot exceed 2000 characters.');return;}
     setSaving(true);
     setError('');
     try {
@@ -64,7 +65,7 @@ export function TutorOnboarding() {
   }
 
   return tutorShell('profile','Set up your tutor profile','tutor-onboarding',<>
-    <p className="tutor-step">Profile basics</p><section className="student-card tutor-form-card"><h2>Build a profile students can trust</h2><TextField label="Display name" onChange={(event) => setHeadline(event.target.value)} value={headline}/><div className="tm-field"><label className="tm-field__label" htmlFor="tutor-profile-bio">Bio</label><textarea className="tm-field__input" id="tutor-profile-bio" rows={4} maxLength={4000} onChange={event=>setBio(event.target.value)} value={bio}/></div><TextField label="Years of experience" min="0" onChange={(event) => setExperienceYears(event.target.value)} type="number" value={experienceYears}/></section>{error ? <p className="tm-field__message tm-field__message--error" role="alert">{error}</p> : null}<>{profileLoadFailed&&<Button variant="secondary" onClick={()=>{setInitializing(true);setLoadAttempt(v=>v+1);}}>Retry loading profile</Button>}</><Button className="tutor-form-save" disabled={saving||initializing||profileLoadFailed||!headline.trim()} onClick={saveProfile} size="large">{initializing?'Loading…':saving ? 'Saving…' : 'Save & continue'}</Button>
+    <p className="tutor-step">Profile basics</p><section className="student-card tutor-form-card"><h2>Build a profile students can trust</h2><TextField label="Display name" onChange={(event) => setHeadline(event.target.value)} value={headline}/><div className="tm-field"><label className="tm-field__label" htmlFor="tutor-profile-bio">Bio</label><textarea className="tm-field__input" id="tutor-profile-bio" rows={4} maxLength={2000} aria-describedby="tutor-bio-count" onChange={event=>setBio(event.target.value)} value={bio}/><small id="tutor-bio-count">{bio.length}/2000 characters</small></div><TextField label="Years of experience" min="0" onChange={(event) => setExperienceYears(event.target.value)} type="number" value={experienceYears}/></section>{error ? <p className="tm-field__message tm-field__message--error" role="alert">{error}</p> : null}<>{profileLoadFailed&&<Button variant="secondary" onClick={()=>{setInitializing(true);setLoadAttempt(v=>v+1);}}>Retry loading profile</Button>}</><Button className="tutor-form-save" disabled={saving||initializing||profileLoadFailed||!headline.trim()} onClick={saveProfile} size="large">{initializing?'Loading…':saving ? 'Saving…' : 'Save & continue'}</Button>
   </>);
 }
 
@@ -94,7 +95,7 @@ export function TutorNotifications() {
     catch{setReadError('Unable to mark this notification as read.');}
   }
   return tutorShell('notifications','Notifications','tutor-notifications',<>
-    {loading?<p role="status">Loading notifications…</p>:error?<div role="alert"><p>Unable to load notifications.</p><Button onClick={()=>void reload()}>Try again</Button></div>:<div className="notification-list">{data?.items.map(item=><article className={`student-card notification-item notification-with-details ${item.status==='Unread'?'is-unread':''}`} key={item.id}><MotionLink className="notification-item-link" to={item.courseId?`/tutor/courses?course=${encodeURIComponent(item.courseId)}`:item.bookingId?`/tutor/lessons/${item.bookingId}`:'/tutor/notifications'} onClick={()=>void read(item)}><h2>{notificationTitle(item)}</h2><NotificationDetails item={item}/></MotionLink><time>{new Date(item.createdAtUtc).toLocaleString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time></article>)}{!data?.items.length&&<FriendlyEmptyState kind="bell" title="No notifications yet." description="A quiet moment for now. New bookings and course updates will show up here." action={{label:'View your schedule',to:'/tutor/dashboard'}}/>}</div>}{data?.partial&&<p role="status">Some notifications could not be loaded. Available notifications are shown above.</p>}{readError&&<p role="alert">{readError}</p>}
+    {loading?<p role="status">Loading notifications…</p>:error?<div role="alert"><p>Unable to load notifications.</p><Button onClick={()=>void reload()}>Try again</Button></div>:<div className="notification-list">{data?.items.map(item=><article className={`student-card notification-item notification-with-details ${item.status==='Unread'?'is-unread':''}`} key={item.id}><MotionLink className="notification-item-link" to={item.courseId?`/tutor/courses?course=${encodeURIComponent(item.courseId)}`:item.bookingId?`/tutor/lessons/${item.bookingId}`:'/tutor/notifications'} onClick={()=>void read(item)}><h2><NotificationHeading item={item}/></h2><NotificationDetails item={item}/></MotionLink><time>{new Date(item.createdAtUtc).toLocaleString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time></article>)}{!data?.items.length&&<FriendlyEmptyState kind="bell" title="No notifications yet." description="A quiet moment for now. New bookings and course updates will show up here." action={{label:'View your schedule',to:'/tutor/dashboard'}}/>}</div>}{data?.partial&&<p role="status">Some notifications could not be loaded. Available notifications are shown above.</p>}{readError&&<p role="alert">{readError}</p>}
   </>);
 }
 

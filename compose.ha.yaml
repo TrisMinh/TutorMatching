@@ -27,6 +27,7 @@ services:
     ports: !reset []
     environment:
       <<: *replica-environment
+      Services__Student: http://service-lb:8083
       Services__Tutor: http://service-lb:8082
       Services__Scheduling: http://service-lb:8084
       ReverseProxy__Clusters__identity__Destinations__primary__Address: http://service-lb:8081

@@ -1,7 +1,7 @@
 import {chromium} from '@playwright/test';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-const base=process.env.UI_AUDIT_BASE_URL??'http://localhost:3000',api='http://localhost:8080/api/v1';
+const base=process.env.UI_AUDIT_BASE_URL??'http://localhost:3000',api='http://localhost:3000/api/v1';
 const output=resolve(process.cwd(),'../../../.logs/ui-audit');mkdirSync(output,{recursive:true});
 async function json(path,token,body){const response=await fetch(api+path,{method:body?'POST':'GET',headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});if(!response.ok)throw new Error(path+': '+response.status);return response.json();}
 const browser=await chromium.launch({channel:'chrome',headless:true}),report=[];

@@ -1,0 +1,9 @@
+purpose: Exercise real Gateway routing, authentication and HTTP dependency failure handling locally.
+contract: docs/03-platform/personal-schedule-api.md
+fixtures:
+  - Empty owned course and booking lists are valid responses.
+  - A designated test subject injects scheduling HTTP 503.
+  - A designated test subject injects invalid scheduling JSON.
+limits:
+  - No real identity, database, SMTP or user data in this simulation.
+  - Real data composition and ownership are separately checked by test-acceptance.ps1.

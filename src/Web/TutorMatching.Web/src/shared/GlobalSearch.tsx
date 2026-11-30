@@ -13,7 +13,7 @@ export function GlobalSearch({mode}:{mode:'student'|'tutor'}){
   let cancelled=false;
   const timer=setTimeout(async()=>{
    setLoading(true);setFailed(false);
-   const results=await Promise.allSettled([mode==='student'?gatewayClient.listCourses():gatewayClient.listMyCourses(),gatewayClient.listSubjects(),gatewayClient.listBookings(),mode==='student'?gatewayClient.searchTutors(undefined,1,100):Promise.resolve({items:[]})]);
+   const results=await Promise.allSettled([mode==='student'?gatewayClient.listCourses():gatewayClient.listMyCourses(),gatewayClient.listSubjects(),gatewayClient.listBookings(),mode==='student'?gatewayClient.searchTutors(undefined,1,12,query.trim()):Promise.resolve({items:[]})]);
    if(cancelled)return;
    const [courses,subjects,bookings,tutors]=results;
    const names=subjects.status==='fulfilled'?subjects.value:[];
@@ -22,7 +22,8 @@ export function GlobalSearch({mode}:{mode:'student'|'tutor'}){
    if(tutors.status==='fulfilled')rows.push(...tutors.value.items.map(t=>({id:`tutor-${t.id}`,title:t.displayName,detail:t.subjects.map(s=>names.find(n=>n.id===s.subjectId)?.name).filter(Boolean).join(' · '),kind:'Tutor',to:`/student/tutors/${t.id}`})));
    if(bookings.status==='fulfilled')rows.push(...bookings.value.map(b=>({id:`booking-${b.id}`,title:`${names.find(s=>s.id===b.subjectId)?.name??'Private'} lesson`,detail:`${new Date(b.startAtUtc).toLocaleString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${b.status} · ${b.id}`,kind:'Booking',to:mode==='student'?`/student/bookings/${b.id}`:`/tutor/lessons/${b.id}`})));
    const needle=normalize(query.trim());
-   const filtered=needle?rows.filter(r=>normalize(`${r.title} ${r.detail} ${r.kind}`).includes(needle)):rows;
+   // Tutor matches are filtered by the server, including biography keywords.
+   const filtered=needle?rows.filter(r=>r.kind==='Tutor'||normalize(`${r.title} ${r.detail} ${r.kind}`).includes(needle)):rows;
    filtered.sort((a,b)=>Number(normalize(b.title).startsWith(needle))-Number(normalize(a.title).startsWith(needle)));
    setItems(filtered.slice(0,12));setFailed(results.some(r=>r.status==='rejected'));setLoading(false);setActive(-1);
   },250);

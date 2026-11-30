@@ -15,10 +15,11 @@ public static class ConversationEndpoints
     {
         var group=app.MapGroup("/api/v1/conversations").WithTags("Messaging").RequireAuthorization(p=>p.RequireRole("Student","Tutor"));
         group.MapPost("/",Start).RequireAuthorization(p=>p.RequireRole("Student")).RequireRateLimiting("messaging");
-        group.MapGet("/",async (int? page,int? pageSize,ClaimsPrincipal user,NotificationDbContext db,CancellationToken ct)=>{
+        group.MapGet("/",async (int? page,int? pageSize,ClaimsPrincipal user,NotificationDbContext db,IHttpClientFactory clients,IConfiguration configuration,CancellationToken ct)=>{
             var number=Math.Clamp(page??1,1,100000);var size=Math.Clamp(pageSize??50,1,100);var uid=Uid(user);
             var rows=Rows(db,uid);var total=await rows.CountAsync(ct);
             var items=await rows.OrderByDescending(c=>c.UpdatedAtUtc).ThenBy(c=>c.Id).Skip((number-1)*size).Take(size).ToArrayAsync(ct);
+            await ResolveNames(items,uid,db,clients,configuration,ct);
             return Results.Ok(new {items,page=number,pageSize=size,total});
         });
         group.MapGet("/unread",async(ClaimsPrincipal user,NotificationDbContext db,CancellationToken ct)=>{
@@ -27,9 +28,11 @@ public static class ConversationEndpoints
                 ((c.StudentUserId==uid&&m.Id>c.StudentReadThrough)||(c.TutorUserId==uid&&m.Id>c.TutorReadThrough))),ct);
             return Results.Ok(new {count});
         });
-        group.MapGet("/{id:guid}",async(Guid id,ClaimsPrincipal user,NotificationDbContext db,CancellationToken ct)=>{
+        group.MapGet("/{id:guid}",async(Guid id,ClaimsPrincipal user,NotificationDbContext db,IHttpClientFactory clients,IConfiguration configuration,CancellationToken ct)=>{
             var row=await Rows(db,Uid(user)).SingleOrDefaultAsync(c=>c.Id==id,ct);
-            return row is null?Results.NotFound():Results.Ok(row);
+            if(row is null)return Results.NotFound();
+            await ResolveNames([row],Uid(user),db,clients,configuration,ct);
+            return Results.Ok(row);
         });
         group.MapGet("/{id:guid}/messages",Messages);
         group.MapPost("/{id:guid}/messages",Send).RequireRateLimiting("messaging");
@@ -60,10 +63,14 @@ public static class ConversationEndpoints
         var tutor=await response.Content.ReadFromJsonAsync<TutorContact>(ct);
         if(tutor is null)return Results.NotFound();
         var existing=await db.Conversations.AsNoTracking().SingleOrDefaultAsync(c=>c.StudentUserId==uid&&c.TutorUserId==tutor.UserId,ct);
-        if(existing is not null)return Results.Ok(await Rows(db,uid).SingleAsync(c=>c.Id==existing.Id,ct));
+        if(existing is not null) {
+            var row=await Rows(db,uid).SingleAsync(c=>c.Id==existing.Id,ct);
+            await ResolveNames([row],uid,db,clients,configuration,ct);
+            return Results.Ok(row);
+        }
         var owner=await accounts.GetAsync(tutor.UserId,ct);
         if(owner is null||!owner.Active||owner.Role!="Tutor"||!owner.Settings.ProfileVisible)return Results.NotFound();
-        var name=string.IsNullOrWhiteSpace(student.DisplayName)?student.Email.Split('@')[0]:student.DisplayName;
+        var name=await ProfileName(uid,true,clients,configuration,ct);
         var conversation=new Conversation {Id=Guid.NewGuid(),StudentUserId=uid,TutorUserId=tutor.UserId,TutorId=tutor.Id,
             StudentName=name[..Math.Min(name.Length,100)],TutorName=tutor.DisplayName,CreatedAtUtc=clock.GetUtcNow(),UpdatedAtUtc=clock.GetUtcNow()};
         db.Conversations.Add(conversation);
@@ -74,6 +81,44 @@ public static class ConversationEndpoints
         }
         return Results.Ok(await Rows(db,uid).SingleAsync(c=>c.Id==conversation.Id,ct));
     }
+
+    // Resolve only profiles belonging to conversations already filtered to this member.
+    private static async Task ResolveNames(ConversationRow[] rows,Guid uid,NotificationDbContext db,
+        IHttpClientFactory clients,IConfiguration configuration,CancellationToken ct)
+    {
+        if(rows.Length==0)return;
+        var ids=rows.Select(r=>r.Id).ToArray();
+        var members=await Own(db,uid).AsNoTracking().Where(c=>ids.Contains(c.Id)).ToDictionaryAsync(c=>c.Id,ct);
+        var names=new Dictionary<(Guid,bool),string>();
+        foreach(var row in rows) {
+            var conversation=members[row.Id];
+            var student=conversation.TutorUserId==uid;
+            var key=(student?conversation.StudentUserId:conversation.TutorId,student);
+            if(!names.TryGetValue(key,out var name)) {
+                name=await ProfileName(key.Item1,student,clients,configuration,ct);
+                names[key]=name;
+            }
+            row.PeerName=name;
+        }
+    }
+
+    private static async Task<string> ProfileName(Guid id,bool student,IHttpClientFactory clients,
+        IConfiguration configuration,CancellationToken ct)
+    {
+        using var request=new HttpRequestMessage(HttpMethod.Get,student?
+            $"/internal/v1/students/by-user/{id}":$"/internal/v1/tutors/{id}/contact");
+        request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",
+            AccountDirectoryClient.CreateToken(configuration,student?"student.profile":"identity.directory"));
+        using var response=await clients.CreateClient(student?"student-profiles":"tutor-reminders").SendAsync(request,ct);
+        response.EnsureSuccessStatusCode();
+        try {
+            var profile=await response.Content.ReadFromJsonAsync<ProfileDisplayName>(ct);
+            if(string.IsNullOrWhiteSpace(profile?.DisplayName))throw new HttpRequestException("Profile name is unavailable.");
+            return profile.DisplayName;
+        }
+        catch(System.Text.Json.JsonException ex) {throw new HttpRequestException("Profile response is invalid.",ex);}
+    }
+    private sealed record ProfileDisplayName(string DisplayName);
 
     private static async Task<IResult> Messages(Guid id,long? before,long? after,ClaimsPrincipal user,NotificationDbContext db,CancellationToken ct)
     {
@@ -126,7 +171,7 @@ public sealed record ReadMessages(long MessageId);
 public sealed record TutorContact(Guid Id,Guid UserId,string DisplayName);
 public sealed class ConversationRow {
     public Guid Id {get;init;}
-    public string PeerName {get;init;}="";
+    public string PeerName {get;set;}="";
     public string PeerRole {get;init;}="";
     public Guid TutorId {get;init;}
     public DateTimeOffset UpdatedAtUtc {get;init;}

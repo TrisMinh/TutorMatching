@@ -1,0 +1,554 @@
+[
+  {
+    "role": "Student",
+    "width": 1920,
+    "path": "/student/complete-profile",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 1920,
+    "path": "/student/profile",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 1920,
+    "path": "/student/dashboard",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 1920,
+    "path": "/student/find-tutors",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 1920,
+    "path": "/student/tutors/c4f9aacf-4dad-4114-b996-3e44ba355cf9",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 1920,
+    "path": "/student/book/select-schedule?tutorId=c4f9aacf-4dad-4114-b996-3e44ba355cf9&subjectId=e1deebbd-11e3-499e-9c5f-f6a31f047338&startAtUtc=2026-12-03T02%3A00%3A00%2B00%3A00",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 1920,
+    "path": "/student/bookings",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 1920,
+    "path": "/student/bookings/78fb0d87-bee4-45e5-8439-2a2394a3a4fe",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 1920,
+    "path": "/student/courses",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 1920,
+    "path": "/student/courses/app-development",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 1920,
+    "path": "/student/notifications",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 1920,
+    "path": "/student/settings",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 768,
+    "path": "/student/complete-profile",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 768,
+    "path": "/student/profile",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 768,
+    "path": "/student/dashboard",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 768,
+    "path": "/student/find-tutors",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 768,
+    "path": "/student/tutors/c4f9aacf-4dad-4114-b996-3e44ba355cf9",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 768,
+    "path": "/student/book/select-schedule?tutorId=c4f9aacf-4dad-4114-b996-3e44ba355cf9&subjectId=e1deebbd-11e3-499e-9c5f-f6a31f047338&startAtUtc=2026-12-03T02%3A00%3A00%2B00%3A00",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 768,
+    "path": "/student/bookings",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 768,
+    "path": "/student/bookings/78fb0d87-bee4-45e5-8439-2a2394a3a4fe",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 768,
+    "path": "/student/courses",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 768,
+    "path": "/student/courses/app-development",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 768,
+    "path": "/student/notifications",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 768,
+    "path": "/student/settings",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 390,
+    "path": "/student/complete-profile",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 390,
+    "path": "/student/profile",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 390,
+    "path": "/student/dashboard",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 390,
+    "path": "/student/find-tutors",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 390,
+    "path": "/student/tutors/c4f9aacf-4dad-4114-b996-3e44ba355cf9",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 390,
+    "path": "/student/book/select-schedule?tutorId=c4f9aacf-4dad-4114-b996-3e44ba355cf9&subjectId=e1deebbd-11e3-499e-9c5f-f6a31f047338&startAtUtc=2026-12-03T02%3A00%3A00%2B00%3A00",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 390,
+    "path": "/student/bookings",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 390,
+    "path": "/student/bookings/78fb0d87-bee4-45e5-8439-2a2394a3a4fe",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 390,
+    "path": "/student/courses",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 390,
+    "path": "/student/courses/app-development",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 390,
+    "path": "/student/notifications",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Student",
+    "width": 390,
+    "path": "/student/settings",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 1920,
+    "path": "/tutor/onboarding",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 1920,
+    "path": "/tutor/public-profile",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 1920,
+    "path": "/tutor/dashboard",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 1920,
+    "path": "/tutor/subjects-pricing",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 1920,
+    "path": "/tutor/availability",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 1920,
+    "path": "/tutor/requests",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 1920,
+    "path": "/tutor/lessons/6a67365f-66d6-46e3-9cf3-7146246bcc27",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 1920,
+    "path": "/tutor/lessons/6a67365f-66d6-46e3-9cf3-7146246bcc27/student",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 1920,
+    "path": "/tutor/courses",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 1920,
+    "path": "/tutor/notifications",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 1920,
+    "path": "/tutor/settings",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 768,
+    "path": "/tutor/onboarding",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 768,
+    "path": "/tutor/public-profile",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 768,
+    "path": "/tutor/dashboard",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 768,
+    "path": "/tutor/subjects-pricing",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 768,
+    "path": "/tutor/availability",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 768,
+    "path": "/tutor/requests",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 768,
+    "path": "/tutor/lessons/6a67365f-66d6-46e3-9cf3-7146246bcc27",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 768,
+    "path": "/tutor/lessons/6a67365f-66d6-46e3-9cf3-7146246bcc27/student",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 768,
+    "path": "/tutor/courses",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 768,
+    "path": "/tutor/notifications",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 768,
+    "path": "/tutor/settings",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 390,
+    "path": "/tutor/onboarding",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 390,
+    "path": "/tutor/public-profile",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 390,
+    "path": "/tutor/dashboard",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 390,
+    "path": "/tutor/subjects-pricing",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 390,
+    "path": "/tutor/availability",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 390,
+    "path": "/tutor/requests",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 390,
+    "path": "/tutor/lessons/6a67365f-66d6-46e3-9cf3-7146246bcc27",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 390,
+    "path": "/tutor/lessons/6a67365f-66d6-46e3-9cf3-7146246bcc27/student",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 390,
+    "path": "/tutor/courses",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 390,
+    "path": "/tutor/notifications",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  },
+  {
+    "role": "Tutor",
+    "width": 390,
+    "path": "/tutor/settings",
+    "overflow": false,
+    "errors": [],
+    "serverErrors": []
+  }
+]

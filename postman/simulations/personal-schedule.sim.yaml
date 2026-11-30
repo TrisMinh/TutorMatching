@@ -1,0 +1,8 @@
+simulation: personal-schedule
+mocks:
+  - name: personal-schedule-dependencies
+    routeKey: schedule
+    origin:
+      - tutor-service
+      - scheduling-service
+    path: postman/mocks/personal-schedule/default.js
