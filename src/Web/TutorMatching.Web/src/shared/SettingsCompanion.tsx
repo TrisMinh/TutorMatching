@@ -1,3 +1,5 @@
+// Nhân vật minh họa và tương tác trong trang cài đặt.
+
 import {useId,useState} from 'react';
 import './settings-companion.css';
 const tips=[

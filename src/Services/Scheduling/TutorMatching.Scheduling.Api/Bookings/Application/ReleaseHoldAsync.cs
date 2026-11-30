@@ -8,6 +8,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Scheduling.Api.Bookings.Application;
 public static partial class BookingHandlers
 {
+    // Chỉ giải phóng hold khi người gọi và token khớp với thông tin giữ chỗ.
     public static async Task<ApplicationResult> ReleaseHoldAsync(Guid holdId, string holdToken, ClaimsPrincipal principal, IBookingHoldStore holdStore, CancellationToken cancellationToken)
     {
         var hold = await ValidOwnedHoldAsync(holdId, holdToken, GetUserId(principal), holdStore, cancellationToken);

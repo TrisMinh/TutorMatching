@@ -1,3 +1,5 @@
+// Tin nhắn trong hội thoại; ClientMessageId giúp chống ghi lặp cùng lần gửi.
+
 namespace TutorMatching.Notification.Api.Messaging.Domain;
 
 public sealed class ChatMessage

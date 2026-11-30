@@ -1,3 +1,5 @@
+// Môn học trong danh mục dùng chung cho tìm gia sư và đặt lịch.
+
 namespace TutorMatching.Tutor.Api.Subjects.Domain;
 
 public sealed class Subject

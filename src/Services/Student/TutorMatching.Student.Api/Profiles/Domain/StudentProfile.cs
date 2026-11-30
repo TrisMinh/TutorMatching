@@ -1,3 +1,5 @@
+// Hồ sơ nghiệp vụ học sinh, liên kết tài khoản qua UserId và quản lý môn quan tâm.
+
 namespace TutorMatching.Student.Api.Profiles.Domain;
 
 public sealed class StudentProfile
@@ -22,6 +24,7 @@ public sealed class StudentProfile
     public int Version { get; private set; }
     public IReadOnlyCollection<SubjectInterest> Interests => interests;
 
+    // Tạo hồ sơ học sinh sau khi kiểm tra tên, mục tiêu học và múi giờ.
     public static StudentProfile Create(
         Guid userId,
         string displayName,
@@ -46,6 +49,7 @@ public sealed class StudentProfile
         };
     }
 
+    // Cập nhật thông tin học sinh và tăng version sau khi kiểm tra dữ liệu.
     public void Update(
         string displayName,
         EducationLevel educationLevel,
@@ -62,6 +66,7 @@ public sealed class StudentProfile
         Version++;
     }
 
+    // Thay danh sách môn quan tâm, kiểm tra quyền sở hữu và trùng môn.
     public void ReplaceInterests(IEnumerable<SubjectInterest> replacements)
     {
         var values = replacements.ToList();
@@ -79,6 +84,7 @@ public sealed class StudentProfile
         interests.AddRange(values);
     }
 
+    // Kiểm tra dữ liệu hồ sơ và múi giờ trước khi lưu vào đối tượng.
     private static void Validate(string displayName, string learningGoal, string timezone)
     {
         if (string.IsNullOrWhiteSpace(displayName) || displayName.Trim().Length > 100)

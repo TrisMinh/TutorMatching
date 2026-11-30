@@ -1,3 +1,5 @@
+// Thông báo thao tác ngắn hạn, hỗ trợ đóng và tự hết thời gian hiển thị.
+
 import {useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
 import './toast.css';

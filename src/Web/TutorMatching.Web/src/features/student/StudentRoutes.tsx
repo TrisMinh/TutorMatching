@@ -23,25 +23,30 @@ import { BookingDetailsPanel } from '../../shared/BookingDetailsPanel';
 import { Select } from '../../design-system/Select';
 import { MyCourses } from '../../shared/MyCourses';
 
+// Hiển thị các cặp nhãn–giá trị trong phần chi tiết.
 function DetailRows({rows}: {rows: Array<[string, string]>}) {return <div className="detail-rows">{rows.map(([label,value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>;}
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const educationLabels = ['Primary', 'Grade 6–9', 'Grade 10', 'University', 'Adult'];
 type TutorCard = {id:string;name:string;shortName:string;subjects:string;mobileSubjects:string;image:string;bio:string;experience:number};
 type BookingCard = {id:string;day:string;month:string;title:string;time:string;format:string;status:string;action:string};
+// Chuyển dữ liệu gia sư từ API thành dữ liệu thẻ hiển thị trên trang tìm kiếm.
 function mapTutor(profile:TutorProfile, _index:number, subjects:Subject[]):TutorCard {
   const names=profile.subjects.map(item=>subjects.find(subject=>subject.id===item.subjectId)?.name).filter(Boolean).join(' • ');
   return {id:profile.id,name:profile.displayName,shortName:profile.displayName,subjects:names||'No subjects listed',mobileSubjects:names||'No subjects listed',image:profile.avatarUrl||'/assets/figma/default-avatar.svg',bio:profile.bio,experience:profile.experienceYears};
 }
+// Chuẩn bị nội dung hiển thị booking từ dữ liệu lịch và thông tin liên quan.
 function formatBooking(booking:Booking):BookingCard {
  const start=new Date(booking.startAtUtc),end=new Date(booking.endAtUtc);
  return {id:booking.id,day:new Intl.DateTimeFormat('en',{day:'2-digit',timeZone:'Asia/Ho_Chi_Minh'}).format(start),month:new Intl.DateTimeFormat('en',{month:'short',timeZone:'Asia/Ho_Chi_Minh'}).format(start).toUpperCase(),title:`${booking.subjectName??'Tutoring'}${booking.tutorName?' with '+booking.tutorName:''}`,time:`${start.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'})} – ${end.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'})}`,format:'60-minute lesson',status:booking.status==='Confirmed'&&+end<Date.now()?'Completed':booking.status,action:'View details'};
 }
 
+// Điểm vào dashboard học sinh, sử dụng bố cục lịch cá nhân chung.
 export function StudentDashboard() {
   return <TemplateDashboardReference />;
 }
 
+// Dashboard dùng chung cho Student/Tutor: tải lịch cá nhân, điều hướng ngày/tuần và mở chi tiết buổi học.
 export function TemplateDashboardReference({mode='student',active='dashboard'}:{mode?:'student'|'tutor';active?:string}={}) {
   const isTutor=mode==='tutor';
   const prefix=isTutor?'/tutor':'/student';
@@ -183,6 +188,7 @@ export function TemplateDashboardReference({mode='student',active='dashboard'}:{
   );
 }
 
+// Tải hồ sơ hiện có và cho học sinh hoàn thiện thông tin trước khi sử dụng các chức năng cần hồ sơ.
 export function CompleteProfileScreen() {
   const navigate = useMotionNavigate();
   const [displayName, setDisplayName] = useState(browserSession.load()?.displayName ?? '');
@@ -247,6 +253,7 @@ export function CompleteProfileScreen() {
   </AppShell>;
 }
 
+// Tìm/lọc gia sư theo dữ liệu API, quản lý lựa chọn môn/ngày và trạng thái tải kết quả.
 export function FindTutorsScreen() {
   const [gridSize,setGridSize]=useState<'small'|'medium'|'large'>(()=>{const saved=localStorage.getItem('tutormatching.tutorGrid');return saved==='small'||saved==='large'?saved:'medium';});
   const [query, setQuery] = useState('');
@@ -329,6 +336,7 @@ export function FindTutorsScreen() {
   );
 }
 
+// Hiển thị booking của học sinh và lối vào chi tiết từng booking.
 export function BookingsScreen() {
   const loadBookings = useCallback(() => gatewayClient.listBookings(), []);
   const { data: remoteBookings,loading,error,reload } = useGatewayResource<Booking[] | null>(loadBookings, null);
@@ -343,6 +351,7 @@ export function BookingsScreen() {
   );
 }
 
+// Hiển thị thông báo học sinh và thao tác đánh dấu đã đọc.
 export function NotificationsScreen() {
  const load=useCallback(()=>gatewayClient.listNotifications(),[]);
  const {data,loading,error,reload,setData}=useGatewayResource(load,null);
@@ -351,6 +360,7 @@ export function NotificationsScreen() {
  return <AppShell active="notifications" contentClassName="notifications" title="Notifications">{loading?<p role="status">Loading notifications…</p>:error?<section role="alert"><p>Unable to load notifications.</p><Button onClick={()=>void reload()}>Try again</Button></section>:<div className="notification-list">{data?.items.map(item=><article className={`student-card notification-item notification-with-details ${item.status==='Unread'?'is-unread':''}`} key={item.id}><Link onClick={()=>void read(item)} to={item.courseId?`/student/courses/${encodeURIComponent(item.courseId)}`:item.bookingId?`/student/bookings/${item.bookingId}`:'/student/notifications'} className="notification-item-link"><h2><NotificationHeading item={item}/></h2><NotificationDetails item={item}/></Link><time>{new Date(item.createdAtUtc).toLocaleString('en-GB',{timeZone:'Asia/Ho_Chi_Minh'})}</time></article>)}{!data?.items.length&&<FriendlyEmptyState kind="bell" title="No notifications yet." description="You’re all caught up. Updates about your bookings and courses will appear here." action={{label:'Explore courses',to:'/student/courses?view=discover'}}/>}</div>}{failure&&<p role="alert">{failure}</p>}</AppShell>;
 }
 
+// Trang xem hồ sơ học sinh hiện tại.
 export function StudentProfileScreen() {
  const load=useCallback(()=>gatewayClient.getStudentProfile(),[]);
  const {data:profile,loading,error,reload}=useGatewayResource(load,null);
@@ -372,10 +382,12 @@ export function StudentProfileScreen() {
     </div><div className="profile-editor-footer">{feedback?<p role="status">{feedback}</p>:<p>Your email is linked to your verified account.</p>}<Button type="submit" disabled={busy||preparingPhoto}>{busy?'Saving…':'Save changes'}</Button></div></form>}</AppShell>;
 }
 
+// Trang cài đặt tài khoản học sinh dùng các thành phần cài đặt chung.
 export function StudentSettingsScreen() {
  return <AppShell active="settings" contentClassName="student-settings" title="Settings"><AccountSettingsPanel mode="student"/></AppShell>;
 }
 
+// Tải chi tiết khóa học, các buổi và trạng thái để học sinh xem hoặc đăng ký.
 export function CourseDetailsScreen() {
   const loadMine=useCallback(()=>gatewayClient.listMyCourses(),[]);
   const {data:mine,reload:reloadMine}=useGatewayResource(loadMine,[]);

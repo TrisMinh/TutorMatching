@@ -1,3 +1,5 @@
+// Ô tìm kiếm toàn cục có gợi ý, điều hướng theo kết quả và vai trò người dùng.
+
 import {useEffect,useRef,useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {gatewayClient} from '../api';

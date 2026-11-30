@@ -1,3 +1,5 @@
+// Cấp access JWT có chữ ký và refresh token ngẫu nhiên; tạo hash refresh token để lưu DB.
+
 using TutorMatching.Identity.Api.Accounts.Domain;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -10,6 +12,7 @@ namespace TutorMatching.Identity.Api.Authentication.Infrastructure.Security;
 
 public sealed class TokenService(JwtOptions options, TimeProvider timeProvider)
 {
+    // Tạo access JWT mang sub/role/session và refresh token ngẫu nhiên; hash refresh dùng để lưu phiên an toàn.
     public TokenPair Issue(UserAccount account, Guid? sessionId = null)
     {
         ArgumentNullException.ThrowIfNull(account);
@@ -46,6 +49,7 @@ public sealed class TokenService(JwtOptions options, TimeProvider timeProvider)
             now.AddDays(options.RefreshTokenDays), family);
     }
 
+    // Băm refresh token để tra cứu/đối chiếu với database, không lưu refresh token thô.
     public static string HashRefreshToken(string rawToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(rawToken);

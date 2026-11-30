@@ -1,3 +1,5 @@
+// Dải thẻ khóa học với tương tác điều hướng/mở chi tiết.
+
 import {useEffect,useRef,useState} from 'react';
 import {gatewayClient,type Course} from '../api';
 import {MotionLink} from './MotionLink';

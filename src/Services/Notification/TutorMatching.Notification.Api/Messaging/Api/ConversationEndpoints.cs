@@ -9,6 +9,8 @@ using TutorMatching.BuildingBlocks.Hosting;
 namespace TutorMatching.Notification.Api.Messaging.Api;
 public static class ConversationEndpoints
 {
+    // Đăng ký nhóm endpoint Conversation: đường dẫn HTTP, dữ liệu đầu vào và yêu cầu quyền truy cập.
+    // Endpoint chuyển việc xử lý cho Application và đổi kết quả thành HTTP response.
     public static void MapConversationEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/v1/conversations").WithTags("Messaging").RequireAuthorization(p => p.RequireRole("Student", "Tutor"));

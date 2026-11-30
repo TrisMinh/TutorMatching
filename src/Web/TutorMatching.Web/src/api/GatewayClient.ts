@@ -1,8 +1,12 @@
+// Đầu mối gọi API cho Web: các kiểu dữ liệu, hàm nghiệp vụ và cơ chế HTTP/xác thực dùng chung.
+// Các hàm gọi endpoint đơn giản được chú thích theo nhóm; xử lý token/retry nằm ở cuối lớp.
+
 import type {CourseInput} from './courseEditing';
 import {resilientFetch} from './resilientFetch';
 export type AccountPreferences = {emailReminders:boolean;inAppNotifications:boolean;enrollmentAlerts:boolean;profileVisible:boolean;cancellationNoticeHours:number;version:number};
 export type AccountRole = 'Student' | 'Tutor';
 
+// Dữ liệu phiên lưu ở trình duyệt; access token gọi API, refresh token xin phiên mới.
 export type AuthSession = {
   displayName?: string;
   accessToken: string;
@@ -29,6 +33,7 @@ export type ProblemDetails = {
   error?: string;
 };
 
+// Lỗi có HTTP status và ProblemDetails để các trang chọn thông báo/xử lý phù hợp.
 export class GatewayError extends Error {
   readonly status: number;
   readonly code?: string;
@@ -156,6 +161,7 @@ export class GatewayClient {
     this.session = session;
   }
 
+  // Nhóm cập nhật nghiệp vụ: chuyển dữ liệu form thành request khóa học/lịch bận/cài đặt và tài khoản.
   saveCourse(id:string,input:CourseInput) {return this.request<{id:string}>(`/api/v1/courses/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify(input)});}
   listBusyTimes() {return this.request<BusyTime[]>('/api/v1/students/me/busy-times');}
   saveBusyTime(input:BusyTimeInput,id?:string) {return this.request<BusyTime>(`/api/v1/students/me/busy-times${id?'/'+encodeURIComponent(id):''}`,{method:id?'PUT':'POST',body:JSON.stringify(input)});}
@@ -180,6 +186,7 @@ export class GatewayClient {
     );
   }
 
+  // Đăng nhập lấy token, đọc thông tin người dùng rồi lưu phiên; nếu bước đọc user lỗi thì xóa phiên.
   async login(input: { email: string; password: string }, persistent = false) {
     const tokens = await this.request<AuthSession>(
       '/api/v1/auth/login',
@@ -198,6 +205,7 @@ export class GatewayClient {
     }
   }
 
+  // Yêu cầu thu hồi refresh session và luôn xóa phiên local, kể cả khi backend không phản hồi.
   async logout() {
     const current = this.session.load();
     try {
@@ -221,6 +229,7 @@ export class GatewayClient {
     return this.request<Subject[]>('/api/v1/subjects', {}, false);
   }
 
+  // Nhóm API chat: danh sách hội thoại, đọc/gửi tin và mốc đã đọc. Các hàm cùng dùng request() ở dưới.
   listConversations(page=1) {return this.request<ConversationPage>(`/api/v1/conversations?page=${page}&pageSize=50`);}
   getConversation(id:string) {return this.request<Conversation>(`/api/v1/conversations/${encodeURIComponent(id)}`);}
   startConversation(tutorId:string) {return this.request<Conversation>('/api/v1/conversations',{method:'POST',body:JSON.stringify({tutorId})});}
@@ -232,12 +241,14 @@ export class GatewayClient {
   markMessagesRead(id:string,messageId:number) {return this.request<void>(`/api/v1/conversations/${encodeURIComponent(id)}/read`,{method:'POST',body:JSON.stringify({messageId})});}
   unreadMessages() {return this.request<{count:number}>('/api/v1/conversations/unread');}
 
+  // Nhóm truy vấn khóa học/lịch cá nhân và thao tác đăng ký khóa học.
   listCourses() { return this.request<Course[]>('/api/v1/courses', {}, false); }
   listPersonalSchedule() { return this.request<Course[]>('/api/v1/schedule/me'); }
   listMyCourses() { return this.request<Course[]>('/api/v1/courses/mine'); }
   getCourse(id:string) { return this.request<Course>(`/api/v1/courses/${encodeURIComponent(id)}`,{},false); }
   enrollCourse(id:string) { return this.request<{enrolled:boolean}>(`/api/v1/courses/${encodeURIComponent(id)}/enrollments`,{method:'POST'}); }
 
+  // Tìm hồ sơ gia sư theo môn/từ khóa; chưa phải phép tìm suất học khả dụng.
   searchTutors(subjectId?: string, page = 1, pageSize = 20, keyword?: string) {
     const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     if (subjectId) query.set('subjectId', subjectId);
@@ -245,6 +256,7 @@ export class GatewayClient {
     return this.request<TutorSearchResponse>(`/api/v1/tutors?${query}`, {}, false);
   }
 
+  // Gọi API tổng hợp của Gateway với ngày/múi giờ để lấy các suất học khả dụng.
   searchAvailableTutors(input: { subjectId?: string; tutorId?: string; query?: string; sort?: string; date: string; timezone: string; page?: number; pageSize?: number }) {
     const query = new URLSearchParams({
       ...(input.subjectId ? {subjectId: input.subjectId} : {}),
@@ -264,6 +276,7 @@ export class GatewayClient {
   }
   getMyTutorProfile() { return this.request<TutorProfile>('/api/v1/tutors/me'); }
 
+  // Nhóm API hồ sơ: gia sư đã lưu, hồ sơ Student/Tutor, môn quan tâm/môn dạy và lịch rảnh.
   getSavedTutors() {return this.request<string[]>('/api/v1/students/me/saved-tutors');}
   saveTutor(id:string,saved:boolean) {return this.request<void>('/api/v1/students/me/saved-tutors/'+encodeURIComponent(id),{method:saved?'PUT':'DELETE'});}
   getStudentProfile() {
@@ -316,6 +329,7 @@ export class GatewayClient {
     });
   }
 
+  // Lấy booking thật rồi bổ sung tên môn/gia sư; thiếu dữ liệu phụ vẫn giữ được danh sách booking.
   async listBookings() {
     const bookings = await this.request<Booking[]>('/api/v1/bookings');
     if (!bookings.length) return bookings;
@@ -327,6 +341,7 @@ export class GatewayClient {
   getBookingDetails(id:string) { return this.request<{booking:Booking;studentName:string|null;studentAvatarUrl?:string|null}>(`/api/v1/bookings/${encodeURIComponent(id)}`); }
   getBookingStudentProfile(id:string) {return this.request<{id:string;displayName:string;avatarUrl?:string|null;educationLevel?:string;learningGoal?:string;timezone:string}>(`/api/v1/bookings/${encodeURIComponent(id)}/student-profile`);}
 
+  // Luồng đặt lịch: tạo hold trước, dùng holdId + holdToken để xác nhận, hoặc hủy booking đã tạo.
   createBookingHold(input: { tutorId: string; subjectId: string; startAtUtc: string }) {
     return this.request<BookingHold>('/api/v1/bookings/holds', {
       method: 'POST',
@@ -346,6 +361,7 @@ export class GatewayClient {
     return this.request<void>(`/api/v1/bookings/${bookingId}?${query}`, { method: 'DELETE' });
   }
 
+  // Gộp thông báo booking/khóa học; giữ phần dữ liệu lấy được và đánh dấu partial khi một nguồn lỗi.
   async listNotifications(status?: 'Unread' | 'Read') {
     const query = new URLSearchParams({ page: '1', pageSize: '100' });
     if (status) query.set('status', status);
@@ -362,6 +378,7 @@ export class GatewayClient {
     return this.presentNotifications({...page,partial:sources.some(s=>s.status==='rejected'),total:page.total+notices.length,items:[...page.items,...notices].sort((a,b)=>b.createdAtUtc.localeCompare(a.createdAtUtc)).slice(0,100)});
   }
 
+  // Bổ sung tên, ảnh và giờ học cho thông báo; thiếu metadata không làm mất toàn bộ danh sách.
   private async presentNotifications(page:NotificationPage):Promise<NotificationPage>{
     if(!page.items.some(n=>n.bookingId))return page;
     const metadata=await Promise.allSettled([this.listBookings(),this.listSubjects()]);
@@ -383,12 +400,14 @@ export class GatewayClient {
     })};
   }
 
+  // Chọn đúng endpoint đánh dấu đã đọc dựa vào tiền tố ID của từng nguồn thông báo.
   markNotificationRead(id: string) {
     if(id.startsWith('course-lifecycle:'))return this.request<void>(`/api/v1/courses/lifecycle-notifications/${encodeURIComponent(id.slice(17))}/read`,{method:'PUT'});
     if(id.startsWith('enrollment:'))return this.request<void>(`/api/v1/courses/enrollment-notifications/${encodeURIComponent(id.slice(11))}/read`,{method:'PUT'});
     return this.request<void>(`/api/v1/notifications/${id}/read`, { method: 'PUT' });
   }
 
+  // Gửi request, thử refresh một lần khi gặp 401, rồi đọc JSON hoặc chuyển lỗi thành GatewayError.
   private async request<T>(path: string, init: RequestInit = {}, authenticated = true, retry = true): Promise<T> {
     const response = await this.send(path, init, authenticated);
     if (response.status === 401 && authenticated && retry && this.session.load()?.refreshToken) {
@@ -400,6 +419,7 @@ export class GatewayClient {
     return await response.json() as T;
   }
 
+  // Gắn token vào header và chọn chính sách retry theo loại thao tác; không tự lặp mọi POST.
   private send(path: string, init: RequestInit, authenticated: boolean) {
     const token = authenticated ? this.session.load()?.accessToken : undefined;
     const headers: Record<string, string> = {
@@ -419,11 +439,13 @@ export class GatewayClient {
       waitsForEmail ? {repeatable: false, maxAttempts: 1, attemptTimeoutMs: 25000, budgetMs: 25000} : {repeatable});
   }
 
+  // Gộp các yêu cầu refresh đồng thời trong cùng instance client để tránh dùng lại một refresh token.
   private refreshSession() {
     this.refreshInFlight ??= this.performRefresh().finally(() => { this.refreshInFlight = undefined; });
     return this.refreshInFlight;
   }
 
+  // Đổi refresh token lấy cặp token mới và cập nhật phiên; phản hồi thất bại thì xóa phiên local.
   private async performRefresh() {
     const current = this.session.load();
     if (!current?.refreshToken) return undefined;
@@ -441,6 +463,7 @@ export class GatewayClient {
     return session;
   }
 
+  // Đọc ProblemDetails từ response lỗi; nếu không có JSON thì dùng statusText.
   private async toError(response: Response) {
     let problem: ProblemDetails = {};
     try {

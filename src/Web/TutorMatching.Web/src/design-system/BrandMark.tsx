@@ -1,3 +1,5 @@
+// Thành phần nhận diện thương hiệu dùng lại trên giao diện.
+
 import './primitives.css';
 
 export function BrandMark() {

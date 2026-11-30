@@ -9,6 +9,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Notification.Api.Messaging.Application;
 public static partial class ConversationHandlers
 {
+    // Lấy một hội thoại thuộc người gọi cùng thông tin hiển thị của người đối thoại.
     public static async Task<ApplicationResult> GetById(Guid id, ClaimsPrincipal user, NotificationDbContext db, IHttpClientFactory clients, IConfiguration configuration, CancellationToken ct)
     {
         var row = await Rows(db, Uid(user)).SingleOrDefaultAsync(c => c.Id == id, ct);

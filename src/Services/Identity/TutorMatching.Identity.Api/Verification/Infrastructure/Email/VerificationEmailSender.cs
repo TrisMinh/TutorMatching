@@ -1,3 +1,5 @@
+// Gửi email chứa mã xác minh bằng SMTP đã cấu hình.
+
 using TutorMatching.Identity.Api.Verification.Application;
 using System.Net.Mail;
 using TutorMatching.BuildingBlocks.Email;

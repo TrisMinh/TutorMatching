@@ -1,3 +1,5 @@
+// Ánh xạ dữ liệu của Student vào PostgreSQL qua EF Core; service khác không đọc/ghi DB này trực tiếp.
+
 using TutorMatching.Student.Api.BusyTimes.Domain;
 using TutorMatching.Student.Api.Profiles.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +13,7 @@ public sealed class StudentDbContext(DbContextOptions<StudentDbContext> options)
     public DbSet<SavedTutor> SavedTutors => Set<SavedTutor>();
     public DbSet<SubjectInterest> SubjectInterests => Set<SubjectInterest>();
 
+    // Khai báo bảng/cột, khóa, quan hệ và các ràng buộc/chỉ mục cho mô hình EF Core.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var busy = modelBuilder.Entity<StudentBusyTime>();

@@ -1,3 +1,5 @@
+// Thông báo liên quan đến thay đổi vòng đời khóa học và trạng thái đã đọc.
+
 namespace TutorMatching.Tutor.Api.Courses.Domain;
 
 public sealed class CourseLifecycleNotice

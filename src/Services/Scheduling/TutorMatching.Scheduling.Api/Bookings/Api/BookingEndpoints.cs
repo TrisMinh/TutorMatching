@@ -10,6 +10,8 @@ using TutorMatching.BuildingBlocks.Hosting;
 namespace TutorMatching.Scheduling.Api.Bookings.Api;
 public static class BookingEndpoints
 {
+    // Đăng ký nhóm endpoint Booking: đường dẫn HTTP, dữ liệu đầu vào và yêu cầu quyền truy cập.
+    // Endpoint chuyển việc xử lý cho Application và đổi kết quả thành HTTP response.
     public static IEndpointRouteBuilder MapBookingEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/v1/bookings").WithTags("Bookings").RequireAuthorization();

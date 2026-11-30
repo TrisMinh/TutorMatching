@@ -1,3 +1,5 @@
+// Dữ liệu đầu vào cho giữ chỗ, xác nhận và truy vấn các khoảng booking.
+
 using TutorMatching.BuildingBlocks.Scheduling;
 using Npgsql;
 

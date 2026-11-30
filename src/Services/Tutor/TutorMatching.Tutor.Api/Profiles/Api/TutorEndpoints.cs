@@ -8,6 +8,8 @@ using TutorMatching.BuildingBlocks.Hosting;
 namespace TutorMatching.Tutor.Api.Profiles.Api;
 public static class TutorEndpoints
 {
+    // Đăng ký nhóm endpoint Tutor: đường dẫn HTTP, dữ liệu đầu vào và yêu cầu quyền truy cập.
+    // Endpoint chuyển việc xử lý cho Application và đổi kết quả thành HTTP response.
     public static IEndpointRouteBuilder MapTutorEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var publicGroup = endpoints.MapGroup("/api/v1/tutors").WithTags("Tutors");

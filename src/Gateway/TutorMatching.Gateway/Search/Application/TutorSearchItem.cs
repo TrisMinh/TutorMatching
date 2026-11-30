@@ -1,3 +1,5 @@
+// Dữ liệu hồ sơ, môn dạy và lịch rảnh của một gia sư phục vụ tổng hợp tìm kiếm.
+
 using TutorMatching.Gateway.Search.Domain;
 
 namespace TutorMatching.Gateway.Search.Application;

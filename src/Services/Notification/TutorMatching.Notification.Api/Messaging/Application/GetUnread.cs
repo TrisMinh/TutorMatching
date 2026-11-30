@@ -9,6 +9,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Notification.Api.Messaging.Application;
 public static partial class ConversationHandlers
 {
+    // Đếm tin chưa đọc trong các hội thoại mà người gọi là thành viên.
     public static async Task<ApplicationResult> GetUnread(ClaimsPrincipal user, NotificationDbContext db, CancellationToken ct)
     {
         var uid = Uid(user);

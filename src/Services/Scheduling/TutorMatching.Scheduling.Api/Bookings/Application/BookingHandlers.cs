@@ -1,3 +1,5 @@
+// Hàm hỗ trợ kiểm lịch bận, xác minh hold thuộc chủ sở hữu, đọc định danh và chuẩn hóa response.
+
 using TutorMatching.Scheduling.Api.Bookings.Application.Ports;
 using TutorMatching.Scheduling.Api.Bookings.Domain;
 using TutorMatching.BuildingBlocks.Scheduling;
@@ -11,6 +13,7 @@ namespace TutorMatching.Scheduling.Api.Bookings.Application;
 public static partial class BookingHandlers
 {
     private static readonly Action<ILogger, Exception?> LogCleanupFailure = LoggerMessage.Define(LogLevel.Warning, new EventId(1201, "HoldCleanup"), "Booking committed; temporary hold cleanup will expire by TTL.");
+    // Đối chiếu buổi học với lịch bận Student; lỗi lấy lịch trả 503 thay vì coi như không bận.
     private static async Task<ApplicationResult?> CheckBusyAsync(StudentBusyClient client, DateTimeOffset from, DateTimeOffset to, string authorization, CancellationToken ct)
     {
         try
@@ -28,6 +31,7 @@ public static partial class BookingHandlers
         }
     }
 
+    // Đọc hold, kiểm tra chủ sở hữu và so sánh hash token trước khi cho phép xác nhận/giải phóng.
     private static async Task<BookingHold?> ValidOwnedHoldAsync(Guid holdId, string rawToken, Guid ownerUserId, IBookingHoldStore holdStore, CancellationToken cancellationToken)
     {
         var hold = await holdStore.GetAsync(holdId, cancellationToken);
@@ -42,7 +46,9 @@ public static partial class BookingHandlers
     }
 
     private static Guid GetUserId(ClaimsPrincipal principal) => Guid.TryParse(principal.FindFirstValue("sub"), out var userId) ? userId : throw new InvalidOperationException("Authenticated token does not contain a valid subject.");
+    // Dùng mã tracking GUID của request nếu hợp lệ, nếu không thì tạo mã mới.
     private static Guid GetCorrelationId(CallerContext context) => Guid.TryParse(context.CorrelationId, out var value) ? value : Guid.NewGuid();
+    // Chọn dữ liệu booking và chính sách hủy để trả cho giao diện.
     private static object ToResponse(Booking booking) => new
     {
         booking.Id,

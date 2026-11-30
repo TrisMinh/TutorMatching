@@ -1,3 +1,5 @@
+// Booking đã xác nhận: người tham gia, khoảng giờ, hold nguồn và chính sách hủy được lưu tại thời điểm đặt.
+
 namespace TutorMatching.Scheduling.Api.Bookings.Domain;
 
 public sealed class Booking
@@ -27,6 +29,7 @@ public sealed class Booking
     public int CancellationNoticeHours { get; private set; } = 12;
     public DateTimeOffset CancellationDeadlineUtc => StartAtUtc.AddHours(-CancellationNoticeHours);
 
+    // Lưu mức báo trước khi hủy vào booking để chính sách sau này đổi không làm đổi booking cũ.
     public void SetCancellationPolicy(int hours)
     {
         if (!new[] {0,6,12,24,48}.Contains(hours)) throw new ArgumentOutOfRangeException(nameof(hours));
@@ -34,6 +37,7 @@ public sealed class Booking
     }
     public TimeSlot Slot => TimeSlot.Create(StartAtUtc, EndAtUtc);
 
+    // Tạo booking Confirmed từ dữ liệu hold; chưa tự ghi database ở bước này.
     public static Booking ConfirmFromHold(
         Guid sourceHoldId,
         Guid studentId,
@@ -61,6 +65,7 @@ public sealed class Booking
             Version = 1,
         };
 
+    // Chỉ người tham gia được đổi booking sang Cancelled; trả false nếu đã hủy trước đó.
     public bool Cancel(Guid actorUserId, string reason, DateTimeOffset now)
     {
         if (actorUserId != StudentUserId && actorUserId != TutorUserId)

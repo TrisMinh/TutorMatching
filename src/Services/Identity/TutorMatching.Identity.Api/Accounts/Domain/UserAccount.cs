@@ -1,3 +1,5 @@
+// Tài khoản đăng nhập: email, hash mật khẩu, vai trò, trạng thái và các thao tác đổi trạng thái.
+
 using System.Net.Mail;
 
 namespace TutorMatching.Identity.Api.Accounts.Domain;
@@ -21,6 +23,7 @@ public sealed class UserAccount
     public int Version { get; private set; }
     public bool CanAuthenticate => Status == AccountStatus.Active;
 
+    // Tạo đối tượng tài khoản từ email và mật khẩu đã hash; luồng đăng ký public còn gọi RequireEmailVerification sau đó.
     public static UserAccount Register(
         string email,
         string passwordHash,
@@ -49,12 +52,14 @@ public sealed class UserAccount
         };
     }
 
+    // Chuẩn hóa và giới hạn độ dài tên hiển thị.
     public void SetDisplayName(string? displayName)
     {
         if (displayName?.Trim().Length > 100) throw new ArgumentException("Name must be at most 100 characters.", nameof(displayName));
         DisplayName = displayName?.Trim() ?? string.Empty;
     }
 
+    // Chuyển tài khoản sang chờ xác minh và tăng version.
     public void RequireEmailVerification(DateTimeOffset now)
     {
         Status = AccountStatus.PendingVerification;
@@ -62,6 +67,7 @@ public sealed class UserAccount
         Version++;
     }
 
+    // Chỉ kích hoạt tài khoản đang chờ xác minh.
     public void VerifyEmail(DateTimeOffset now)
     {
         if (Status != AccountStatus.PendingVerification)
@@ -71,6 +77,7 @@ public sealed class UserAccount
         Version++;
     }
 
+    // Ghi lần đăng nhập thành công nếu tài khoản được phép xác thực.
     public void RecordLogin(DateTimeOffset now)
     {
         if (!CanAuthenticate)
@@ -83,12 +90,14 @@ public sealed class UserAccount
         Version++;
     }
 
+    // Thay hash mật khẩu; việc kiểm token reset và thu hồi phiên nằm ở Application.
     public void ChangePassword(string hash, DateTimeOffset now)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(hash);
         PasswordHash = hash; UpdatedAtUtc = now; Version++;
     }
 
+    // Vô hiệu hóa tài khoản và cập nhật thời gian/phiên bản.
     public void Disable(DateTimeOffset now)
     {
         Status = AccountStatus.Disabled;
@@ -96,6 +105,7 @@ public sealed class UserAccount
         Version++;
     }
 
+    // Kiểm tra định dạng email trước khi tạo tài khoản.
     private static bool IsValidEmail(string email)
     {
         try

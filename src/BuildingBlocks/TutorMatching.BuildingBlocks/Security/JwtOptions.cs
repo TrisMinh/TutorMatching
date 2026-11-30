@@ -2,6 +2,7 @@ using System.Text;
 
 namespace TutorMatching.BuildingBlocks.Security;
 
+// Cấu hình dùng chung cho việc cấp/kiểm tra JWT: issuer, audience, khóa ký và thời hạn token.
 public sealed record JwtOptions
 {
     public const string SectionName = "Jwt";
@@ -13,6 +14,7 @@ public sealed record JwtOptions
     public int RefreshTokenDays { get; init; } = 7;
     public int ClockSkewSeconds { get; init; } = 30;
 
+    // Chặn cấu hình JWT thiếu issuer/audience, khóa dưới 32 byte hoặc thời hạn không hợp lệ.
     public void Validate()
     {
         if (string.IsNullOrWhiteSpace(Issuer))

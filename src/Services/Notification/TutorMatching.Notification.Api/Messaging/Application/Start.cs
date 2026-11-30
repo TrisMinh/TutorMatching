@@ -11,6 +11,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Notification.Api.Messaging.Application;
 public static partial class ConversationHandlers
 {
+    // Tạo hoặc tìm hội thoại giữa học sinh và gia sư sau khi kiểm tra các tài khoản liên quan.
     public static async Task<ApplicationResult> Start(StartConversation input, ClaimsPrincipal user, NotificationDbContext db, AccountDirectoryClient accounts, IHttpClientFactory clients, IConfiguration configuration, TimeProvider clock, CancellationToken ct)
     {
         if (input.TutorId == Guid.Empty)

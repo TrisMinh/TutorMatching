@@ -10,6 +10,8 @@ using TutorMatching.BuildingBlocks.Hosting;
 namespace TutorMatching.Identity.Api.Accounts.Api;
 public static class AccountEndpoints
 {
+    // Đăng ký nhóm endpoint Account: đường dẫn HTTP, dữ liệu đầu vào và yêu cầu quyền truy cập.
+    // Endpoint chuyển việc xử lý cho Application và đổi kết quả thành HTTP response.
     public static void MapAccountEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/v1/users/me/settings", async (

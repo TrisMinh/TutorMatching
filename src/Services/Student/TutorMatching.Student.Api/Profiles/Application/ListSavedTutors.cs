@@ -6,6 +6,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Student.Api.Profiles.Application;
 public static partial class StudentHandlers
 {
+    // Lấy danh sách gia sư mà học sinh hiện tại đã lưu.
     public static async Task<ApplicationResult> ListSavedTutors(ClaimsPrincipal user, StudentDbContext db, CancellationToken ct)
     {
         var uid = GetUserId(user);

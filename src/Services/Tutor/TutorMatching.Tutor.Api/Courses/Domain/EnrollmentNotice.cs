@@ -1,3 +1,5 @@
+// Thông báo cho gia sư về đăng ký khóa học.
+
 namespace TutorMatching.Tutor.Api.Courses.Domain;
 
 public sealed class EnrollmentNotice

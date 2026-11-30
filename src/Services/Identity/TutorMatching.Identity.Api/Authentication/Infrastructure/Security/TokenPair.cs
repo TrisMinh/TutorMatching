@@ -1,3 +1,5 @@
+// Gói token trả từ bộ cấp token, gồm thời hạn và hash refresh phục vụ lưu phiên.
+
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.IdentityModel.Tokens;
 

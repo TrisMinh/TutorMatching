@@ -1,3 +1,5 @@
+// Khởi động Notification: PostgreSQL, RabbitMQ consumer, API chat/thông báo và worker nhắc lịch.
+
 using TutorMatching.Notification.Api.Infrastructure.Persistence;
 using TutorMatching.Notification.Api.Messaging.Api;
 using TutorMatching.Notification.Api.Notifications.Api;
@@ -12,6 +14,7 @@ using TutorMatching.BuildingBlocks.Security;
 using Microsoft.EntityFrameworkCore;
 using TutorMatching.BuildingBlocks.Hosting;
 
+// Tạo ứng dụng và đăng ký các dependency; các thành phần được lấy qua DI khi xử lý request.
 var builder = WebApplication.CreateBuilder(args)
     .AddTutorMatchingApi("notification");
 _ = SmtpSettings.FromConfiguration(builder.Configuration);
@@ -35,6 +38,7 @@ builder.Services.AddDependencyReadiness("database",(sp,ct)=>sp.GetRequiredServic
 builder.Services.AddRateLimiter(options => options.AddPolicy("messaging", context => RateLimitPartition.GetFixedWindowLimiter(
     context.User.FindFirst("sub")?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
     _ => new FixedWindowRateLimiterOptions {PermitLimit=60,Window=TimeSpan.FromMinutes(1),QueueLimit=0,AutoReplenishment=true})));
+// Hoàn tất đăng ký, tạo ứng dụng rồi bật middleware và ánh xạ các nhóm API.
 var app = builder.Build();
 
 app.MapTutorMatchingDefaults();
@@ -51,6 +55,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     }
 }
 
+// Bắt đầu nhận request và chạy các background service đã đăng ký.
 app.Run();
 
 public partial class Program;

@@ -20,12 +20,14 @@ type AppShellProps = {
 type ShellMetadata=Omit<AppShellProps,'children'|'mode'>;
 const ShellRegistration=createContext<Dispatch<SetStateAction<ShellMetadata>>|null>(null);
 
+// Giữ khung ứng dụng ở layout cha khi đổi trang con để tránh dựng lại sidebar/header.
 export function PersistentAppLayout({mode}:{mode:'student'|'tutor'}){
   const [metadata,setMetadata]=useState<ShellMetadata>({active:'dashboard',title:''});
   return <ShellRegistration.Provider value={setMetadata}><AppShellFrame {...metadata} mode={mode}><Outlet/></AppShellFrame></ShellRegistration.Provider>;
 }
 
 // Pages declare their title and active menu item; the router owns the persistent frame.
+// Cung cấp nội dung và thông tin trang cho khung ứng dụng hiện có, hoặc dựng khung khi cần.
 export function AppShell(props:AppShellProps){
   const register=useContext(ShellRegistration);
   const {active,title,contentClassName,mobileTitle}=props;
@@ -77,6 +79,7 @@ function AssetIcon({ asset }: { asset: string }) {
   return <img alt="" aria-hidden="true" src={`/assets/figma/${source}`} />;
 }
 
+// Vẽ sidebar, thanh đầu trang và vùng nội dung theo vai trò, kèm tìm kiếm/thông báo/tin nhắn.
 function AppShellFrame({ active, children, contentClassName = '', mode = 'student', mobileTitle, title }: AppShellProps) {
   const navigate = useMotionNavigate();
   const [loggingOut, setLoggingOut] = useState(false);

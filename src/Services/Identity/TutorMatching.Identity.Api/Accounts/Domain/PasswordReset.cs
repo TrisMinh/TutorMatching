@@ -1,3 +1,5 @@
+// Bản ghi token đặt lại mật khẩu: lưu hash, hạn dùng và thời điểm đã sử dụng.
+
 namespace TutorMatching.Identity.Api.Accounts.Domain;
 
 public sealed class PasswordReset

@@ -9,6 +9,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Notification.Api.Messaging.Application;
 public static partial class ConversationHandlers
 {
+    // Cập nhật mốc tin đã đọc của thành viên hiện tại trong hội thoại.
     public static async Task<ApplicationResult> Read(Guid id, ReadMessages input, ClaimsPrincipal user, NotificationDbContext db, CancellationToken ct)
     {
         var uid = Uid(user);

@@ -1,3 +1,5 @@
+// Sự kiện chờ gửi nằm trong cùng database với booking, kèm trạng thái gửi và lịch thử lại.
+
 using TutorMatching.Scheduling.Api.Bookings.Domain;
 using System.Text.Json;
 
@@ -26,6 +28,7 @@ public sealed class OutboxMessage
     public DateTimeOffset? LockedUntilUtc { get; private set; }
     public string? LastError { get; private set; }
 
+    // Hai factory BookingConfirmed/BookingCancelled tạo payload và routing key cho từng sự kiện; chưa gửi RabbitMQ.
     public static OutboxMessage BookingConfirmed(
         Booking booking,
         Guid correlationId,
@@ -70,6 +73,7 @@ public sealed class OutboxMessage
             traceparent,
             now);
 
+    // Đánh dấu thời điểm gửi thành công và xóa thông tin khóa/lỗi cũ.
     public void MarkPublished(DateTimeOffset now)
     {
         PublishedAtUtc = now;
@@ -77,6 +81,7 @@ public sealed class OutboxMessage
         LastError = null;
     }
 
+    // Tăng số lần thất bại, lưu lỗi và dời thời điểm thử lại với backoff kèm độ trễ ngẫu nhiên.
     public void MarkFailed(string error, DateTimeOffset now)
     {
         AttemptCount++;
@@ -85,6 +90,7 @@ public sealed class OutboxMessage
         LockedUntilUtc = null;
     }
 
+    // Đóng gói payload thành JSON cùng EventId/CorrelationId để lưu vào outbox.
     private static OutboxMessage Create(
         Booking booking,
         string eventType,

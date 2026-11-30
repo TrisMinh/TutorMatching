@@ -9,6 +9,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Courses.Application;
 public static partial class CourseHandlers
 {
+    // Kiểm tra quyền sở hữu, dữ liệu buổi học và xung đột lịch trước khi lưu khóa học.
     public static async Task<ApplicationResult> SaveCourse(string id, CourseInput input, ClaimsPrincipal user, TutorDbContext db, CallerContext context, IHttpClientFactory clients, CancellationToken ct)
     {
         var validationError = ValidateInput(id, input, DateTimeOffset.UtcNow);

@@ -10,6 +10,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Notification.Api.Messaging.Application;
 public static partial class ConversationHandlers
 {
+    // Gửi tin trong hội thoại của người gọi; ClientMessageId giúp nhận diện lần gửi lặp.
     public static async Task<ApplicationResult> Send(Guid id, SendMessage input, ClaimsPrincipal user, NotificationDbContext db, TimeProvider clock, CancellationToken ct)
     {
         var uid = Uid(user);

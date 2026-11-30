@@ -1,3 +1,5 @@
+// Gọi HTTP sang Tutor để kiểm tra giờ dạy; chuyển tiếp token thay vì đọc Tutor DB.
+
 using TutorMatching.Scheduling.Api.Bookings.Application.Ports;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;

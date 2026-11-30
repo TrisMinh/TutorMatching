@@ -1,3 +1,5 @@
+// Worker định kỳ gọi nghiệp vụ xử lý reminder đến hạn, tiếp tục chu kỳ sau lỗi tạm thời.
+
 using TutorMatching.Notification.Api.Reminders.Application;
 using System.Net;
 

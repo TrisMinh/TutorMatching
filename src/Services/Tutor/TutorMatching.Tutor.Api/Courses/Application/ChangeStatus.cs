@@ -8,6 +8,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Courses.Application;
 public static partial class CourseLifecycleHandlers
 {
+    // Đổi trạng thái khóa học, kiểm tra quyền/phiên bản và tạo thông báo vòng đời khi cần.
     public static async Task<ApplicationResult> ChangeStatus(string id, CourseStatusInput input, ClaimsPrincipal user, TutorDbContext db, TimeProvider clock, CancellationToken ct)
     {
         if (input.Status is not ("Open" or "Closed" or "Cancelled"))

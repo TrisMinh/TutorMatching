@@ -9,6 +9,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Courses.Application;
 public static partial class CourseHandlers
 {
+    // Kiểm tra khả năng đăng ký, sức chứa và xung đột lịch trước khi ghi nhận học sinh tham gia.
     public static async Task<ApplicationResult> EnrollInCourse(string id, ClaimsPrincipal user, TutorDbContext db, CallerContext context, IHttpClientFactory clients, StudentBusyClient busyClient, CancellationToken ct)
     {
         var uid = Guid.Parse(user.FindFirstValue("sub")!);

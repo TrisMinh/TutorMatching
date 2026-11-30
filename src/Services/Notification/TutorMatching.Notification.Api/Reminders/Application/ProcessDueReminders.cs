@@ -1,3 +1,5 @@
+// Nhận quyền xử lý reminder đến hạn bằng khóa hàng, gửi email và ghi nhận kết quả/thử lại.
+
 using TutorMatching.Notification.Api.Infrastructure.Persistence;
 using TutorMatching.Notification.Api.Reminders.Domain;
 using System.Net;
@@ -7,6 +9,7 @@ namespace TutorMatching.Notification.Api.Reminders.Application;
 
 public sealed partial class ProcessDueReminders(IServiceScopeFactory scopeFactory, TimeProvider timeProvider, ILogger<ProcessDueReminders> logger)
 {
+    // Lấy reminder đến hạn bằng SKIP LOCKED, nhận lease và giữ khóa hàng trong lần gửi có giới hạn thời gian.
     public async Task ProcessDueRemindersAsync(CancellationToken cancellationToken)
     {
         for (var index = 0; index < 20; index++)
@@ -36,6 +39,7 @@ public sealed partial class ProcessDueReminders(IServiceScopeFactory scopeFactor
         }
     }
 
+    // Gửi email, lưu lịch sử lần gửi; reminder không còn phù hợp thì hủy, lỗi khác thì cập nhật retry hữu hạn.
     private async Task DeliverAsync(NotificationDbContext dbContext, ReminderSchedule reminder, IEmailSender emailSender, CancellationToken cancellationToken)
     {
         var startedAt = timeProvider.GetUtcNow();

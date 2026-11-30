@@ -7,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Student.Api.Profiles.Application;
 public static partial class StudentHandlers
 {
+    // Đọc hồ sơ của học sinh đang đăng nhập; hỗ trợ tạo hồ sơ ban đầu từ tài khoản khi cần.
     public static async Task<ApplicationResult> GetMeAsync(ClaimsPrincipal principal, StudentDbContext dbContext, StudentProfileBootstrap bootstrap, CancellationToken cancellationToken)
     {
         var userId = GetUserId(principal);

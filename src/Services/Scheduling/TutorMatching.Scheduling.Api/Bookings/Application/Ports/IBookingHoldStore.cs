@@ -1,3 +1,5 @@
+// Hợp đồng tạo/đọc/giải phóng hold; nghiệp vụ dùng interface, Redis là lớp triển khai.
+
 namespace TutorMatching.Scheduling.Api.Bookings.Application.Ports;
 
 public interface IBookingHoldStore

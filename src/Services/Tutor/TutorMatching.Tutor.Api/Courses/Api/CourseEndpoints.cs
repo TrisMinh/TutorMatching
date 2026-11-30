@@ -9,6 +9,8 @@ using TutorMatching.BuildingBlocks.Hosting;
 namespace TutorMatching.Tutor.Api.Courses.Api;
 public static class CourseEndpoints
 {
+    // Đăng ký nhóm endpoint Course: đường dẫn HTTP, dữ liệu đầu vào và yêu cầu quyền truy cập.
+    // Endpoint chuyển việc xử lý cho Application và đổi kết quả thành HTTP response.
     public static void MapCourseEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapCourseLifecycle();

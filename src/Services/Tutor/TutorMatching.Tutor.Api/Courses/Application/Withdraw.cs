@@ -8,6 +8,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Courses.Application;
 public static partial class CourseLifecycleHandlers
 {
+    // Rút đăng ký theo điều kiện thời gian của khóa học, giữ lịch sử đăng ký đã rút.
     public static async Task<ApplicationResult> Withdraw(string id, ClaimsPrincipal user, TutorDbContext db, TimeProvider clock, CancellationToken ct)
     {
         var uid = Guid.Parse(user.FindFirstValue("sub")!);

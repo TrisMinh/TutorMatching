@@ -1,3 +1,5 @@
+// Các kiểu dữ liệu đầu vào cho cập nhật hồ sơ và môn quan tâm.
+
 using TutorMatching.Student.Api.Profiles.Domain;
 
 namespace TutorMatching.Student.Api.Profiles.Application;

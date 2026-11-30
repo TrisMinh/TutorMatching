@@ -1,3 +1,5 @@
+// Dạng dữ liệu chung cho một khóa học hoặc booking trong lịch cá nhân tổng hợp.
+
 using System.Net;
 
 namespace TutorMatching.Gateway.Schedule.Application;

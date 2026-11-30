@@ -5,6 +5,8 @@ namespace TutorMatching.Gateway.Schedule.Api;
 
 public static class ScheduleCompositionEndpoints
 {
+    // Đăng ký nhóm endpoint ScheduleComposition: đường dẫn HTTP, dữ liệu đầu vào và yêu cầu quyền truy cập.
+    // Endpoint chuyển việc xử lý cho Application và đổi kết quả thành HTTP response.
     public static void MapPersonalSchedule(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet("/api/v1/schedule/me", async (DateTimeOffset? fromUtc, DateTimeOffset? toUtc,

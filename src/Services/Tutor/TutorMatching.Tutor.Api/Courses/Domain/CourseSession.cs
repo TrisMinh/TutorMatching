@@ -1,3 +1,5 @@
+// Một buổi thuộc khóa học, lưu thời gian bắt đầu/kết thúc ở UTC.
+
 namespace TutorMatching.Tutor.Api.Courses.Domain;
 
 public sealed class CourseSession

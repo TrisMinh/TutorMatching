@@ -1,3 +1,5 @@
+// Cấu hình Playwright cho kiểm thử luồng thật với backend; dùng riêng với các ca visual.
+
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({

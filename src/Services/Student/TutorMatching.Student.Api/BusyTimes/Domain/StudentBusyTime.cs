@@ -1,3 +1,5 @@
+// Lịch bận cá nhân theo khoảng UTC, có thể lặp lại theo tuần.
+
 namespace TutorMatching.Student.Api.BusyTimes.Domain;
 
 public sealed class StudentBusyTime

@@ -8,6 +8,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Profiles.Application;
 public static partial class TutorHandlers
 {
+    // Kiểm tra gia sư có dạy môn này và có thể nhận buổi học tại thời điểm yêu cầu hay không.
     public static async Task<ApplicationResult> ValidateAvailabilityAsync(Guid id, Guid subjectId, DateTimeOffset startAtUtc, ClaimsPrincipal principal, TutorDbContext dbContext, CancellationToken cancellationToken)
     {
         var endAtUtc = startAtUtc.AddHours(1);

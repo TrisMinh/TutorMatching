@@ -1,3 +1,5 @@
+// Bộ chọn tùy biến: quản lý mở/đóng, vị trí dropdown và thao tác bàn phím.
+
 import {Children,isValidElement,useEffect,useId,useLayoutEffect,useRef,useState,type SelectHTMLAttributes,type ReactElement,type ChangeEvent} from 'react';
 import {createPortal} from 'react-dom';
 import './select.css';

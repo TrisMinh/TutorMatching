@@ -15,6 +15,7 @@ public sealed record AccountDelivery(Guid UserId, string Email, bool Active, Acc
 // Minimal workload token for the local HS256 architecture; not a user token.
 public sealed class AccountDirectoryClient(HttpClient client, IConfiguration configuration)
 {
+    // Tạo JWT ngắn hạn cho tác vụ backend, mang role Service và scope cụ thể; không phải token người dùng.
     public static string CreateToken(IConfiguration configuration, string scope)
     {
         var jwt = configuration.GetRequiredSection("Jwt").Get<JwtOptions>()!;
@@ -24,6 +25,7 @@ public sealed class AccountDirectoryClient(HttpClient client, IConfiguration con
                 new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)), SecurityAlgorithms.HmacSha256)));
     }
 
+    // Gọi API nội bộ Identity lấy email, trạng thái và tùy chọn nhận thông báo; 404 trả null.
     public async Task<AccountDelivery?> GetAsync(Guid id, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, $"/internal/v1/users/{id}/delivery");
@@ -34,6 +36,7 @@ public sealed class AccountDirectoryClient(HttpClient client, IConfiguration con
         return await response.Content.ReadFromJsonAsync<AccountDelivery>(ct);
     }
 
+    // Lấy ID các tài khoản gia sư đang ẩn hồ sơ để dịch vụ tìm kiếm loại khỏi kết quả công khai.
     public async Task<Guid[]> HiddenTutorsAsync(CancellationToken ct)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, "/internal/v1/users/hidden-tutors");

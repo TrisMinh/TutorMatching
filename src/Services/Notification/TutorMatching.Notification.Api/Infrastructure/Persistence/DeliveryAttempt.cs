@@ -1,3 +1,5 @@
+// Nhật ký từng lần gửi reminder, gồm trạng thái và lỗi để theo dõi retry.
+
 namespace TutorMatching.Notification.Api.Infrastructure.Persistence;
 
 public sealed class DeliveryAttempt

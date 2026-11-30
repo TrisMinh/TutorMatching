@@ -1,3 +1,5 @@
+// Lưu hold 5 phút trong Redis; Lua kiểm tra/tạo khóa cho cả gia sư và học sinh trong một thao tác.
+
 using TutorMatching.Scheduling.Api.Bookings.Application.Ports;
 using TutorMatching.Scheduling.Api.Bookings.Application;
 using System.Security.Cryptography;
@@ -19,6 +21,7 @@ public sealed class RedisBookingHoldStore(
         "for i=1,#KEYS-1 do if redis.call('get',KEYS[i])==ARGV[1] then redis.call('del',KEYS[i]) end end "
         + "redis.call('del',KEYS[#KEYS]); return 1";
 
+    // Tạo token giữ chỗ và chạy Lua để kiểm tra/đặt đồng thời các khóa, tất cả có TTL 5 phút.
     public async Task<HoldCreationResult> TryCreateAsync(
         Guid studentId,
         Guid studentUserId,
@@ -55,6 +58,7 @@ public sealed class RedisBookingHoldStore(
         return result == 1 ? new HoldCreationResult(true, hold, token) : new HoldCreationResult(false, null, null);
     }
 
+    // Đọc metadata hold; trả null nếu chưa có hoặc đã hết TTL.
     public async Task<BookingHold?> GetAsync(Guid holdId, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -62,6 +66,7 @@ public sealed class RedisBookingHoldStore(
         return value.IsNullOrEmpty ? null : JsonSerializer.Deserialize<BookingHold>((string)value!);
     }
 
+    // Dùng Lua giải phóng các khóa còn thuộc hold này và xóa metadata.
     public async Task ReleaseAsync(BookingHold hold, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -77,6 +82,7 @@ public sealed class RedisBookingHoldStore(
 
     private static string MetadataKey(Guid holdId) => $"booking:hold:{holdId:N}";
 
+    // Chia buổi một giờ thành hai mốc 30 phút, tạo khóa cho cả Tutor và Student để phát hiện chồng giờ.
     private static string[] BuildLockKeys(Guid tutorId, Guid studentId, DateTimeOffset start)
     {
         // A one-hour slot occupies two half-hour buckets: [start, end).

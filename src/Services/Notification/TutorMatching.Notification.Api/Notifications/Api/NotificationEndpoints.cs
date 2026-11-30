@@ -8,6 +8,8 @@ using TutorMatching.BuildingBlocks.Hosting;
 namespace TutorMatching.Notification.Api.Notifications.Api;
 public static class NotificationEndpoints
 {
+    // Đăng ký nhóm endpoint Notification: đường dẫn HTTP, dữ liệu đầu vào và yêu cầu quyền truy cập.
+    // Endpoint chuyển việc xử lý cho Application và đổi kết quả thành HTTP response.
     public static IEndpointRouteBuilder MapNotificationEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/v1/notifications").WithTags("Notifications").RequireAuthorization();

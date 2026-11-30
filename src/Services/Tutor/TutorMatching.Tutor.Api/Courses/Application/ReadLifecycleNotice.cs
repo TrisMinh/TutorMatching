@@ -7,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Courses.Application;
 public static partial class CourseLifecycleHandlers
 {
+    // Đánh dấu thông báo vòng đời khóa học thuộc người gọi là đã đọc.
     public static async Task<ApplicationResult> ReadLifecycleNotice(Guid id, ClaimsPrincipal user, TutorDbContext db, TimeProvider clock, CancellationToken ct)
     {
         var uid = Guid.Parse(user.FindFirstValue("sub")!);

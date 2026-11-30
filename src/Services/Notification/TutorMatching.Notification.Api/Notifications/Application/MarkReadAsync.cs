@@ -7,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Notification.Api.Notifications.Application;
 public static partial class NotificationHandlers
 {
+    // Đánh dấu thông báo đã đọc khi nó thuộc tài khoản hiện tại.
     public static async Task<ApplicationResult> MarkReadAsync(Guid id, ClaimsPrincipal principal, NotificationDbContext dbContext, TimeProvider timeProvider, CancellationToken cancellationToken)
     {
         var notification = await dbContext.Notifications.SingleOrDefaultAsync(item => item.Id == id, cancellationToken);

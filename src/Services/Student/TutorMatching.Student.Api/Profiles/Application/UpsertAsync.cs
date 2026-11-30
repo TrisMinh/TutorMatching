@@ -7,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Student.Api.Profiles.Application;
 public static partial class StudentHandlers
 {
+    // Kiểm tra dữ liệu rồi tạo mới hoặc cập nhật hồ sơ học sinh của người đang đăng nhập.
     public static async Task<ApplicationResult> UpsertAsync(StudentProfileRequest request, ClaimsPrincipal principal, StudentDbContext dbContext, TimeProvider timeProvider, CancellationToken cancellationToken)
     {
         if (request.AvatarUrl?.Length > 2000000)

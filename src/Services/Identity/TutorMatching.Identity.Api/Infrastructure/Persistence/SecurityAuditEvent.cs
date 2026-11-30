@@ -1,3 +1,5 @@
+// Cấu trúc lưu dấu sự kiện bảo mật; khai báo bảng không đồng nghĩa mọi thao tác đã ghi audit.
+
 namespace TutorMatching.Identity.Api.Infrastructure.Persistence;
 
 public sealed class SecurityAuditEvent

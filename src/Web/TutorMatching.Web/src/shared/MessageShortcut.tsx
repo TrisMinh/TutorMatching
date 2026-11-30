@@ -1,3 +1,5 @@
+// Nút mở tin nhắn kèm số tin chưa đọc, cập nhật khi có sự kiện hoặc chu kỳ tải mới.
+
 import {useEffect,useState} from 'react';
 import {gatewayClient} from '../api';
 import {MotionLink} from './MotionLink';

@@ -9,6 +9,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Notification.Api.Messaging.Application;
 public static partial class ConversationHandlers
 {
+    // Lấy tin nhắn của hội thoại được phép xem, hỗ trợ lấy tin cũ hoặc tin mới theo ID.
     public static async Task<ApplicationResult> Messages(Guid id, long? before, long? after, ClaimsPrincipal user, NotificationDbContext db, CancellationToken ct)
     {
         var uid = Uid(user);

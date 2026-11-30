@@ -1,3 +1,5 @@
+// Khởi động Identity: PostgreSQL, hash mật khẩu, cấp token, gửi mã email và các API tài khoản.
+
 using TutorMatching.Identity.Api.Accounts.Api;
 using TutorMatching.Identity.Api.Authentication.Api;
 using TutorMatching.Identity.Api.Authentication.Infrastructure.Security;
@@ -11,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using TutorMatching.BuildingBlocks.Hosting;
 using TutorMatching.BuildingBlocks.Security;
 
+// Tạo ứng dụng và đăng ký các dependency; các thành phần được lấy qua DI khi xử lý request.
 var builder = WebApplication.CreateBuilder(args)
     .AddTutorMatchingApi("identity");
 _ = SmtpSettings.FromConfiguration(builder.Configuration);
@@ -28,6 +31,7 @@ builder.Services.AddScoped(provider => new TokenService(
     provider.GetRequiredService<TimeProvider>()));
 
 builder.Services.AddDependencyReadiness("database",(sp,ct)=>sp.GetRequiredService<IdentityDbContext>().Database.CanConnectAsync(ct));
+// Hoàn tất đăng ký, tạo ứng dụng rồi bật middleware và ánh xạ các nhóm API.
 var app = builder.Build();
 
 app.MapTutorMatchingDefaults();
@@ -45,6 +49,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     }
 }
 
+// Bắt đầu nhận request và chạy các background service đã đăng ký.
 app.Run();
 
 public partial class Program;

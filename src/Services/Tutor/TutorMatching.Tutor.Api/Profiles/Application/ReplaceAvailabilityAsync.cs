@@ -8,6 +8,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Profiles.Application;
 public static partial class TutorHandlers
 {
+    // Thay lịch rảnh của gia sư sau khi kiểm tra các khoảng thời gian.
     public static async Task<ApplicationResult> ReplaceAvailabilityAsync(IReadOnlyCollection<AvailabilityRequest> request, ClaimsPrincipal principal, TutorDbContext dbContext, TimeProvider timeProvider, CancellationToken cancellationToken)
     {
         var ordered = request.OrderBy(window => window.StartAtUtc).ToArray();

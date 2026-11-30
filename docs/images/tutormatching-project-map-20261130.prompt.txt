@@ -1,0 +1,93 @@
+Use case: infographic-diagram.
+Create one very high-resolution Vietnamese educational architecture poster for the real TutorMatching project. Portrait large canvas, maximum practical resolution, crisp readable Vietnamese diacritics, professional flat technical infographic, white background, navy text, blue/teal/amber/purple section colors. Dense but impeccably organized, lots of space for text, no decorative illustrations, no tiny illegible labels. Goal: student presentation explaining all major repository areas from overview to nested details, and distinguishing code from infrastructure. Title "TUTORMATCHING" subtitle "Bản đồ dự án: từ tổng quan đến chi tiết". Use five vertically stacked zones with grids inside; carefully align connectors and do not cross text.
+
+ZONE 1: overview narrow band, labeled "LUỒNG TỔNG QUÁT". "Người dùng → Web → Gateway → Services → Dữ liệu". Caption "Kết quả trả về theo chiều ngược lại". Small note "Luồng logic • hạ tầng triển khai được tách riêng bên dưới".
+
+ZONE 2: largest area titled "MÃ NGUỒN ỨNG DỤNG • src/". Four numbered main panels. Services panel needs more space than other panels. Exact main headings:
+"01 BuildingBlocks — Thư viện dùng chung"
+Show nested folders with short explanations:
+Application — Kết quả xử lý chung
+Hosting — Khởi động API, health checks, xử lý lỗi, khóa ghi lịch
+Security — JWT, tra cứu tài khoản
+Messaging — Định nghĩa sự kiện chung
+Scheduling — Client lấy lịch bận học sinh
+Email — Cấu hình SMTP
+Emphasized footer "Được backend tái sử dụng • Không chạy độc lập". Dashed lines from this panel to Gateway and Services, labeled "dùng chung", not request arrows.
+
+"02 Gateway — Cổng API"
+Program.cs — Khởi động, đăng ký YARP và HTTP clients
+appsettings.json — Cấu hình routes / clusters
+YARP — Chuyển tiếp HTTP đến service
+Search/ — Tổng hợp tìm gia sư khả dụng
+  Api → Application → Domain
+Schedule/ — Tổng hợp lịch cá nhân
+  Api → Application
+Caption "Xác thực • Định tuyến • Tổng hợp dữ liệu"
+Explicit note "YARP là thư viện bên trong Gateway".
+
+"03 Services — 5 dịch vụ backend"
+Five distinct nested cards:
+Identity: Accounts — Tài khoản; Authentication — Đăng nhập, phiên; Verification — Xác minh.
+Student: Profiles — Hồ sơ học sinh; BusyTimes — Lịch bận.
+Tutor: Profiles — Hồ sơ, lịch rảnh; Subjects — Môn học; Courses — Khóa học, buổi học, đăng ký.
+Scheduling: Bookings — Giữ chỗ, xác nhận, hủy, chống trùng.
+Notification: Messaging — Nhắn tin người dùng; Notifications — Thông báo; Reminders — Nhắc lịch nền.
+Below five cards shared explanatory tree titled "Bên trong một nhóm chức năng":
+Api/ — Endpoint nhận request, trả response
+Application/ — Điều phối xử lý nghiệp vụ
+Domain/ — Mô hình, trạng thái, quy tắc
+Infrastructure/ — Kết nối kỹ thuật khi cần
+And "Mỗi service: Program.cs + cấu hình + Infrastructure/Persistence/"
+"Persistence: DbContext + Migrations → PostgreSQL"
+Note "Không phải nhóm nào cũng có đủ 4 thư mục".
+Small detail subcard "Ví dụ Bookings/Infrastructure/: Redis/RedisBookingHoldStore.cs • Messaging/OutboxPublisher.cs".
+Small detail "Notification: Notifications/Infrastructure/Messaging/BookingEventConsumer.cs".
+Clearly distinguish Notification/Messaging chat feature from RabbitMQ infrastructure.
+
+"04 Web — React + TypeScript"
+main.tsx — Điểm khởi chạy
+app/ — App, routes, điều hướng
+features/ — Chức năng theo vai trò
+   auth/ — Đăng nhập, tài khoản
+   student/ — Tìm gia sư, đặt lịch, lịch học
+   tutor/ — Giao diện gia sư
+   states/ — Trạng thái giao diện
+api/ — GatewayClient, phiên, tải dữ liệu
+shared/ — AppShell, thông báo, chat, cài đặt, khóa học
+design-system/ — Button, TextField, Select, màu, CSS
+test/ — Thiết lập kiểm thử
+public/ — Tài nguyên tĩnh (ngoài src của Web)
+Caption "Giao diện → gọi Gateway → hiển thị dữ liệu / lỗi".
+
+ZONE 3: full-width infrastructure separate boundary, title "HẠ TẦNG CHẠY RIÊNG • không nằm trong 4 thư mục mã nguồn"
+Subtitle "Khai báo tại compose.yaml ở thư mục gốc".
+PostgreSQL card with five precise pairs:
+Identity → identity-db
+Student → student-db
+Tutor → tutor-db
+Scheduling → scheduling-db
+Notification → notification-db
+Footer "Mỗi service sở hữu DB riêng • dữ liệu lưu trong Docker volumes".
+Redis card: "Container redis • Giữ chỗ tạm thời, TTL, khóa phối hợp". "Scheduling sử dụng cho booking; Student cũng kết nối Redis".
+RabbitMQ card: "Container rabbitmq • Truyền sự kiện". Draw simple arrow "Scheduling / OutboxPublisher → RabbitMQ → Notification / BookingEventConsumer". "Không phải thư mục Messaging dùng cho chat".
+Additional compact supporting cards "Mailpit — Nhận email demo", "pgAdmin — Quản trị PostgreSQL", "HAProxy — Điều phối các instance trong cấu hình HA", "Nginx — Phục vụ bản build Web".
+Do not place Redis or RabbitMQ containers inside BuildingBlocks or Services; only their client code is inside services.
+
+ZONE 4: titled "CẤU HÌNH & TÀI NGUYÊN Ở THƯ MỤC GỐC"
+compose.yaml — Khai báo ứng dụng, hạ tầng, mạng, volumes
+compose.ha.yaml — Bổ sung mô hình HA
+.env — Giá trị cấu hình môi trường
+deploy/ — Cấu hình triển khai
+scripts/ — Script chạy, hỗ trợ vận hành
+docs/ — Tài liệu
+tests/ — Kiểm thử
+postman/ — Tài nguyên API
+README.md — Giới thiệu và hướng dẫn
+Caption "Docker Compose là công cụ đọc cấu hình để tạo và kết nối container; không phải một service nghiệp vụ".
+
+ZONE 5: narrow bottom worked example "VÍ DỤ: MỘT LẦN ĐẶT LỊCH"
+"1 Web chọn môn / giờ → 2 Gateway Search tổng hợp Tutor + Scheduling → 3 Scheduling giữ chỗ qua Redis → 4 Xác nhận và lưu PostgreSQL → 5 Sự kiện qua RabbitMQ → 6 Notification thông báo / nhắc lịch"
+Footer legend "Khung lồng nhau = thuộc cấu trúc • Mũi tên liền = luồng xử lý • Nét đứt = dùng chung".
+Prioritize exact correct names and readable informative labels, clear hierarchy, polished presentation poster. No invented services, no claim that BuildingBlocks is an HTTP hop.
+
+Final revision: Correct PostgreSQL column to Container PostgreSQL; add postman/ root card; connect shared-code dashed lines from BuildingBlocks to Gateway and Services. Generated using built-in image_gen.

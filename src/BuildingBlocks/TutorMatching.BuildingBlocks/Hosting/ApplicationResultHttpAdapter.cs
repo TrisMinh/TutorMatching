@@ -6,9 +6,12 @@ namespace TutorMatching.BuildingBlocks.Hosting;
 
 public static class ApplicationResultHttpAdapter
 {
+    // Lấy Authorization và X-Correlation-ID từ request, đóng gói cho lớp xử lý nghiệp vụ.
     public static CallerContext ToCallerContext(this HttpContext context) =>
         new(context.Request.Headers.Authorization.ToString(), context.Request.Headers["X-Correlation-ID"].ToString());
 
+    // Đổi kết quả nghiệp vụ sang HTTP: Ok → 200, NotFound → 404, Conflict → 409...
+    // Nếu Value là ApplicationProblem thì đổi sang định dạng ProblemDetails của ASP.NET Core.
     public static IResult ToHttpResult(this ApplicationResult result)
     {
         object? value = result.Value is ApplicationProblem problem

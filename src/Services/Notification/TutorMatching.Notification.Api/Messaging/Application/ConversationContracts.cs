@@ -1,3 +1,5 @@
+// Các kiểu request/response cho chat; đây là nhắn tin người dùng, không phải sự kiện RabbitMQ.
+
 using System.Net;
 using Npgsql;
 

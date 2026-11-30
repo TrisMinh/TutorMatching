@@ -1,3 +1,5 @@
+# Cấu hình chạy dùng chung cho backend; YAML anchor giúp các service kế thừa cùng thiết lập.
+# Giá trị môi trường ở đây được truyền vào ứng dụng, không phải mã nguồn nghiệp vụ.
 x-api-common: &api-common
   restart: unless-stopped
   networks: [backend, data]
@@ -16,6 +18,7 @@ x-api-common: &api-common
     retries: 12
     start_period: 20s
 
+# Mẫu container PostgreSQL: từng service bên dưới có database và volume riêng.
 x-postgres-common: &postgres-common
   image: postgres:17-alpine
   restart: unless-stopped
@@ -26,7 +29,9 @@ x-postgres-common: &postgres-common
     timeout: 5s
     retries: 20
 
+# Các container ứng dụng và hạ tầng được Compose tạo/kết nối theo khai báo bên dưới.
 services:
+  # Build React và phục vụ bằng Nginx; trình duyệt truy cập qua cổng 3000.
   web:
     build:
       context: src/Web/TutorMatching.Web
@@ -37,6 +42,7 @@ services:
     depends_on:
       gateway: { condition: service_healthy }
 
+  # Cổng API dùng YARP; cấu hình routes nằm trong ứng dụng Gateway.
   gateway:
     <<: *api-common
     networks: [backend]
@@ -144,6 +150,7 @@ services:
       rabbitmq: { condition: service_healthy }
       mailpit: { condition: service_started }
 
+  # Nhóm database riêng theo service: tên container dùng làm hostname trên mạng Docker.
   identity-db:
     <<: *postgres-common
     environment:
@@ -184,6 +191,7 @@ services:
       POSTGRES_PASSWORD: ${LOCAL_ADMIN_PASSWORD:-change-me-local-password}
     volumes: [notification-data:/var/lib/postgresql/data]
 
+  # Redis chạy riêng; backend dùng client để lưu hold/khóa, không nhúng Redis vào code service.
   redis:
     image: redis:7.4-alpine
     restart: unless-stopped
@@ -196,6 +204,7 @@ services:
       timeout: 3s
       retries: 20
 
+  # Broker sự kiện giữa Scheduling và Notification; management image có giao diện quản trị.
   rabbitmq:
     image: rabbitmq:3.13-management-alpine
     restart: unless-stopped
@@ -211,6 +220,7 @@ services:
       timeout: 5s
       retries: 20
 
+  # Công cụ xem/quản trị database; không tham gia xử lý nghiệp vụ của ứng dụng.
   pgadmin:
     image: dpage/pgadmin4:9.19
     restart: unless-stopped
@@ -236,16 +246,19 @@ services:
       retries: 12
       start_period: 30s
 
+  # Hộp thư SMTP demo để kiểm tra email mà không gửi ra hộp thư thật.
   mailpit:
     image: axllent/mailpit:v1.27.8
     restart: unless-stopped
     networks: [backend]
     ports: ["127.0.0.1:8025:8025"]
 
+# Khai báo mạng chung; từng container chỉ tham gia các mạng đã chỉ định ở phần services.
 networks:
   backend: {}
   data: {}
 
+# Volume giữ dữ liệu độc lập với vòng đời container; tạo lại container không tự xóa volume.
 volumes:
   identity-data: {}
   tutor-data: {}

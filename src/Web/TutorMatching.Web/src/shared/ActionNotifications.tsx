@@ -1,3 +1,5 @@
+// Lắng nghe sự kiện thông báo thao tác trong trình duyệt và hiển thị toast dùng chung.
+
 import {useCallback, useEffect, useState} from 'react';
 import {Toast} from './Toast';
 import {ACTION_NOTIFICATION_EVENT, type ActionNotification} from './notificationEvents';

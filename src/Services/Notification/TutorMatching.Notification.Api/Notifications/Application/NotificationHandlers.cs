@@ -1,3 +1,5 @@
+// Lấy ID người dùng từ token để giới hạn thông báo theo đúng người nhận.
+
 using TutorMatching.BuildingBlocks.Security;
 using System.Security.Claims;
 

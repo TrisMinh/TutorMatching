@@ -5,14 +5,17 @@ import {TextField} from '../design-system/TextField';
 import {Toast} from './Toast';
 import './course-lifecycle.css';
 
+// Suy ra trạng thái hiển thị từ trạng thái lưu và thời gian các buổi học.
 export function courseState(course:Course){
  if(course.status==='Cancelled')return 'Cancelled';
  if(course.sessions.length&&course.sessions.every(s=>Date.parse(s.endAtUtc)<=Date.now()))return 'Completed';
  if(course.sessions.some(s=>Date.parse(s.startAtUtc)<=Date.now()))return 'InProgress';
  return course.status??'Open';
 }
+// Hiển thị nhãn trạng thái khóa học theo kết quả courseState.
 export function CourseStatus({course}:{course:Course}){const status=courseState(course);return <span className="course-state" data-state={status}>{status==='Closed'?'Registration closed':status==='Open'?'Registration open':status==='InProgress'?'In progress':status}</span>;}
 
+// Hiển thị hành động đóng/mở/hủy/rút đăng ký theo vai trò và xác nhận trước khi gọi API.
 export function CourseLifecycleActions({course,mode,enrolled=false,onChanged}:{course:Course;mode:'student'|'tutor';enrolled?:boolean;onChanged:()=>Promise<unknown>}){
  const [busy,setBusy]=useState(false);const [action,setAction]=useState<'withdraw'|'cancel'|'Open'|'Closed'>();
  const [reason,setReason]=useState('');const [error,setError]=useState('');const [message,setMessage]=useState('');

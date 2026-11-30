@@ -1,3 +1,5 @@
+// Hội thoại học sinh–gia sư, lưu người tham gia và mốc tin đã đọc của mỗi bên.
+
 namespace TutorMatching.Notification.Api.Messaging.Domain;
 
 public sealed class Conversation

@@ -6,6 +6,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Courses.Application;
 public static partial class CourseHandlers
 {
+    // Lấy buổi học sắp diễn ra và người nhận liên quan cho worker đồng bộ nhắc lịch.
     public static async Task<ApplicationResult> List(DateTimeOffset from, DateTimeOffset to, TutorDbContext db, CancellationToken ct)
     {
         if (to <= from || to - from > TimeSpan.FromHours(2))

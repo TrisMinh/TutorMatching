@@ -1,3 +1,5 @@
+// Kiểm tra hồ sơ Tutor trước khi vào trang cần hồ sơ; Student được đi tiếp, lỗi tải khác với thiếu hồ sơ.
+
 import {useEffect, useState, type ReactNode} from 'react';
 import {Link, Navigate, useLocation} from 'react-router-dom';
 import {browserSession, gatewayClient, GatewayError, type AccountRole} from '../api';

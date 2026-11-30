@@ -14,6 +14,7 @@ type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => void) => { finished: Promise<void> };
 };
 
+// Chỉ can thiệp click điều hướng thông thường; giữ hành vi mở tab/cửa sổ của trình duyệt.
 function shouldHandle(event: MouseEvent<HTMLAnchorElement>, target?: string) {
   return !event.defaultPrevented
     && event.button === 0
@@ -24,6 +25,7 @@ function shouldHandle(event: MouseEvent<HTMLAnchorElement>, target?: string) {
     && (!target || target === '_self');
 }
 
+// Điều hướng có chuyển cảnh khi được hỗ trợ và tôn trọng tùy chọn giảm chuyển động.
 export function useMotionNavigate() {
   const navigate = useNavigate();
 
@@ -41,6 +43,7 @@ export function useMotionNavigate() {
   }, [navigate]);
 }
 
+// Link dùng chung với chuyển cảnh, vẫn giữ các hành vi link thông thường.
 export function MotionLink({ onClick, reloadDocument, target, viewTransition: _viewTransition, ...props }: LinkProps) {
   const navigate = useMotionNavigate();
   return (
@@ -62,6 +65,7 @@ export function MotionLink({ onClick, reloadDocument, target, viewTransition: _v
   );
 }
 
+// NavLink có trạng thái đang chọn và dùng cùng cơ chế chuyển cảnh.
 export function MotionNavLink({ onClick, reloadDocument, target, viewTransition: _viewTransition, ...props }: NavLinkProps) {
   const navigate = useMotionNavigate();
   return (

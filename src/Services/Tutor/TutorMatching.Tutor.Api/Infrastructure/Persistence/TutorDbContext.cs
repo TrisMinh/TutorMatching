@@ -1,3 +1,5 @@
+// Ánh xạ dữ liệu của Tutor vào PostgreSQL qua EF Core; service khác không đọc/ghi DB này trực tiếp.
+
 using TutorMatching.Tutor.Api.Courses.Domain;
 using TutorMatching.Tutor.Api.Profiles.Domain;
 using TutorMatching.Tutor.Api.Subjects.Domain;
@@ -18,6 +20,7 @@ public sealed class TutorDbContext(DbContextOptions<TutorDbContext> options) : D
     public DbSet<TutorSubject> TutorSubjects => Set<TutorSubject>();
     public DbSet<AvailabilityWindow> AvailabilityWindows => Set<AvailabilityWindow>();
 
+    // Khai báo bảng/cột, khóa, quan hệ và các ràng buộc/chỉ mục cho mô hình EF Core.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasPostgresExtension("btree_gist");

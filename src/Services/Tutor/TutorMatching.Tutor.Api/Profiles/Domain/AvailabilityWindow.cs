@@ -1,3 +1,5 @@
+// Khoảng thời gian gia sư khai báo có thể dạy; chưa trừ booking hoặc khóa học.
+
 namespace TutorMatching.Tutor.Api.Profiles.Domain;
 
 public sealed class AvailabilityWindow

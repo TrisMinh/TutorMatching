@@ -7,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Identity.Api.Accounts.Application;
 public static partial class AccountHandlers
 {
+    // Cung cấp thông tin tài khoản và tùy chọn nhận thông báo cho lời gọi nội bộ đã được phân quyền.
     public static async Task<ApplicationResult> GetDeliveryPreferences(Guid id, IdentityDbContext db, CancellationToken ct)
     {
         var account = await db.UserAccounts.AsNoTracking().SingleOrDefaultAsync(u => u.Id == id, ct);

@@ -8,6 +8,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Courses.Application;
 public static partial class CourseHandlers
 {
+    // Lấy các khóa học liên quan đến người gọi theo vai trò học sinh hoặc gia sư.
     public static async Task<ApplicationResult> GetMine(ClaimsPrincipal user, TutorDbContext db, CancellationToken ct)
     {
         var uid = Guid.Parse(user.FindFirstValue("sub")!);

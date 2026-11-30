@@ -1,3 +1,5 @@
+// Chuyển sự kiện booking thành thông báo và lịch nhắc; lưu dấu EventId để chống xử lý lặp.
+
 using TutorMatching.Notification.Api.Infrastructure.Persistence;
 using TutorMatching.Notification.Api.Notifications.Domain;
 using TutorMatching.Notification.Api.Reminders.Domain;
@@ -8,6 +10,7 @@ namespace TutorMatching.Notification.Api.Notifications.Application;
 
 public sealed class BookingEventProjector(NotificationDbContext dbContext)
 {
+    // Khóa theo booking và kiểm EventId đã xử lý trước khi tạo thay đổi; caller chịu trách nhiệm commit transaction.
     public async Task<bool> ApplyAsync(
         Guid eventId,
         string eventType,
@@ -52,6 +55,7 @@ public sealed class BookingEventProjector(NotificationDbContext dbContext)
         return true;
     }
 
+    // Tạo thông báo cho hai bên và lịch nhắc trước buổi học, tránh tạo nhắc mới nếu đã nhận hủy.
     private async Task AddConfirmedAsync(Guid eventId, JsonElement payload, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var bookingId = payload.GetProperty("bookingId").GetGuid();
@@ -78,6 +82,7 @@ public sealed class BookingEventProjector(NotificationDbContext dbContext)
         }
     }
 
+    // Hủy reminder liên quan và tạo thông báo hủy booking cho hai bên.
     private async Task AddCancelledAsync(
         Guid eventId,
         JsonElement payload,

@@ -8,6 +8,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Profiles.Application;
 public static partial class TutorHandlers
 {
+    // Tạo mới hoặc cập nhật hồ sơ gia sư của tài khoản hiện tại.
     public static async Task<ApplicationResult> UpsertProfileAsync(TutorProfileRequest request, ClaimsPrincipal principal, TutorDbContext dbContext, TimeProvider timeProvider, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.DisplayName) || request.DisplayName.Trim().Length > 100)

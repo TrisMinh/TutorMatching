@@ -8,6 +8,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Courses.Application;
 public static partial class CourseHandlers
 {
+    // Đánh dấu thông báo đăng ký thuộc người gọi là đã đọc.
     public static async Task<ApplicationResult> ReadEnrollmentNotice(Guid noticeId, ClaimsPrincipal user, TutorDbContext db, CancellationToken ct)
     {
         var uid = Guid.Parse(user.FindFirstValue("sub")!);

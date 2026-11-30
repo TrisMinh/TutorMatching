@@ -1,3 +1,5 @@
+// Các cấp học được dùng trong hồ sơ học sinh.
+
 namespace TutorMatching.Student.Api.Profiles.Domain;
 
 public enum EducationLevel

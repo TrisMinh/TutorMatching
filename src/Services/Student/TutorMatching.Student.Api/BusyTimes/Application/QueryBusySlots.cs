@@ -6,6 +6,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Student.Api.BusyTimes.Application;
 public static partial class BusyScheduleHandlers
 {
+    // Mở rộng lịch bận lặp theo tuần thành các khoảng UTC trong phạm vi cần truy vấn.
     public static async Task<ApplicationResult> QueryBusySlots(DateTimeOffset fromUtc, DateTimeOffset toUtc, ClaimsPrincipal user, StudentDbContext db, CancellationToken ct)
     {
         if (toUtc <= fromUtc || toUtc - fromUtc > TimeSpan.FromDays(370))

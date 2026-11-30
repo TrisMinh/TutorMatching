@@ -17,9 +17,12 @@ const timeLabel = (value: string) => new Date(value).toLocaleTimeString('en-GB',
 const dateLabel = (value: string) => new Date(value).toLocaleDateString('en-GB', {timeZone: zone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
 const message = (error: unknown) => error instanceof Error ? error.message : 'Unable to complete this operation.';
 type HeldLesson = BookingHold & {tutorId: string; tutorName: string; subjectId: string; subjectName: string; startAtUtc: string; endAtUtc: string};
+// Khôi phục hold đang xem từ sessionStorage; dữ liệu hỏng thì trả null.
 function readHold(): HeldLesson | null {try {return JSON.parse(sessionStorage.getItem('tutormatching.booking.hold') ?? 'null');} catch {return null;}}
+// Hiển thị lỗi trong luồng đặt lịch với thao tác thử lại hoặc quay về tìm gia sư.
 function Failure({error, retry}: {error: unknown; retry: () => void}) {return <section className="student-card" role="alert"><p>{message(error)}</p><Button onClick={retry}>Try again</Button><Link to="/student/find-tutors">Find a tutor</Link></section>;}
 
+// Tải và hiển thị hồ sơ gia sư, cung cấp lối vào chọn lịch học.
 export function TutorProfileScreen() {
   const {tutorId = ''} = useParams();
   const load = useCallback(async () => ({tutor: await gatewayClient.getTutor(tutorId), subjects: await gatewayClient.listSubjects(), courses: await gatewayClient.listCourses()}), [tutorId]);
@@ -40,6 +43,7 @@ export function TutorProfileScreen() {
   </AppShell>;
 }
 
+// Tìm suất học khả dụng theo môn/ngày rồi yêu cầu giữ chỗ trước khi sang bước xem lại.
 export function SelectScheduleScreen() {
   const [params] = useSearchParams();
   const tutorId = params.get('tutorId') ?? '';
@@ -93,9 +97,11 @@ export function SelectScheduleScreen() {
   </AppShell>;
 }
 
+// Hiển thị tên gia sư, môn và thời gian của buổi học đang chọn.
 function Summary({details}: {details: {tutorName: string; subjectName: string; startAtUtc: string; endAtUtc: string}}) {
   return <div className="detail-rows">{[['Tutor', details.tutorName], ['Subject', details.subjectName], ['Date', dateLabel(details.startAtUtc)], ['Time (GMT+07)', timeLabel(details.startAtUtc) + ' – ' + timeLabel(details.endAtUtc)]].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>;
 }
+// Hiển thị hold và thời gian còn lại; xác nhận hold để tạo booking chính thức.
 export function ReviewBookingScreen() {
   const [hold] = useState(readHold);
   const [now, setNow] = useState(Date.now());
@@ -117,6 +123,7 @@ export function ReviewBookingScreen() {
   }
   return <AppShell active="bookings" contentClassName="review-booking" title="Review your booking">{valid ? <div className="review-layout"><section className="student-card lesson-summary"><h2>Lesson summary</h2><Summary details={hold} /></section><aside><section className="booking-policy"><h2>Booking policy</h2><p>Cancel at least {hold.cancellationNoticeHours ?? 12} hours before the lesson.</p><p>Hold expires in {Math.max(0, Math.ceil((Date.parse(hold.expiresAtUtc) - now) / 1000))} seconds.</p></section>{error && <p role="alert">{error}</p>}<Button disabled={busy} fullWidth onClick={() => void confirm()}>{busy ? 'Confirming…' : 'Confirm booking'}</Button></aside></div> : <FriendlyEmptyState kind="calendar" title="No active reservation" description="Your hold is missing or has expired. Choose a tutor and select a new time slot when you’re ready." action={{label:'Find a tutor',to:'/student/find-tutors'}}/>}</AppShell>;
 }
+// Tải booking và thông tin liên quan cho màn hình xác nhận/chi tiết.
 function useBooking(id: string) {
   const load = useCallback(async () => {
     const detail = await gatewayClient.getBookingDetails(id);
@@ -128,6 +135,7 @@ function useBooking(id: string) {
 function ConfirmationIcon({kind}:{kind:'tutor'|'subject'|'date'|'time'}) {
  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{kind==='tutor'?<><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></>:kind==='subject'?<><path d="M12 5C9 3 5 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1Zm0 0v15"/></>:kind==='date'?<><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m4 4h2m4 0h2"/></>:<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>}</svg>;
 }
+// Hiển thị booking đã được xác nhận thành công và các thao tác tiếp theo.
 export function BookingConfirmedScreen() {
   const [params] = useSearchParams();
   const id = params.get('bookingId') ?? '';
@@ -147,6 +155,7 @@ export function BookingConfirmedScreen() {
     <p className="booking-success-reference">Booking reference <span>{data.booking.id}</span></p>
   </section>}</AppShell>;
 }
+// Hiển thị chi tiết booking và xử lý yêu cầu hủy theo phản hồi của backend.
 export function BookingDetailsScreen() {
   const {bookingId = ''} = useParams();
   const {data, loading, error, reload} = useBooking(bookingId);

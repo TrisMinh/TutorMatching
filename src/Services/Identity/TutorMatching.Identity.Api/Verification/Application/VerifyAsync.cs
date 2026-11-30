@@ -9,6 +9,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Identity.Api.Verification.Application;
 public static partial class EmailVerificationHandlers
 {
+    // Kiểm tra mã xác minh và giới hạn thử sai; mã hợp lệ thì kích hoạt tài khoản và tiêu thụ mã.
     public static async Task<ApplicationResult> VerifyAsync(VerifyInput input, IdentityDbContext db, EmailVerificationService service, TimeProvider clock, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(input.Email) || input.Email.Length > 320 || input.Code is null || input.Code.Length != 6 || input.Code.Any(c => c is < '0' or > '9'))

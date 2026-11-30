@@ -7,6 +7,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Tutor.Api.Profiles.Application;
 public static partial class TutorHandlers
 {
+    // Lấy hồ sơ gia sư gắn với tài khoản đang đăng nhập.
     public static async Task<ApplicationResult> GetMe(ClaimsPrincipal user, TutorDbContext db, CancellationToken ct)
     {
         var id = await db.TutorProfiles.Where(t => t.UserId == GetUserId(user)).Select(t => (Guid? )t.Id).SingleOrDefaultAsync(ct);

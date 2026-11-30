@@ -1,3 +1,5 @@
+// Gom thao tác khóa tài khoản, phản hồi lỗi mã xác minh và các kiểu đầu vào liên quan.
+
 using TutorMatching.Identity.Api.Accounts.Domain;
 using TutorMatching.Identity.Api.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +9,7 @@ using TutorMatching.BuildingBlocks.Application;
 namespace TutorMatching.Identity.Api.Verification.Application;
 public static partial class EmailVerificationHandlers
 {
+    // Chuẩn hóa email rồi tìm/khóa tài khoản để hai request xác minh không cùng tiêu thụ mã.
     private static async Task<UserAccount?> LockAccount(IdentityDbContext db, string email, CancellationToken ct)
     {
         var normalized = email.Trim().ToUpperInvariant();

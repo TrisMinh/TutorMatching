@@ -1,3 +1,5 @@
+// Ô nhập dùng chung có nhãn và trạng thái hỗ trợ/kiểm tra dữ liệu.
+
 import { useId, useState, type InputHTMLAttributes } from 'react';
 import './primitives.css';
 import { Select } from './Select';
