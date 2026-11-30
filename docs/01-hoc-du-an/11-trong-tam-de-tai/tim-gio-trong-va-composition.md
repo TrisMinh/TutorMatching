@@ -65,7 +65,7 @@ Hai truy vấn booking và course của một trang nguồn được chờ bằn
 
 ## 4. SlotComposer tính kết quả từng bước
 
-`SlotComposer` nằm ngay trong file SearchComposition.cs, không phải một microservice riêng.
+`SlotComposer` nằm trong [Search/Domain/SlotComposer.cs](../../../src/Gateway/TutorMatching.Gateway/Search/Domain/SlotComposer.cs). `Search/Application/SearchCompositionService.cs` gọi thuật toán này sau khi thu thập lịch từ các service. Cả hai chạy trong Gateway, không phải microservice riêng.
 
 Bước đầu, nó loại các khoảng bận không có độ dài dương, sắp xếp theo giờ bắt đầu rồi gộp những khoảng bận giao hoặc liền nhau. Ví dụ 09:00–10:00 và 09:30–10:30 được gộp thành 09:00–10:30. Hai khoảng 09:00–10:00 và 10:00–10:30 cũng có thể gộp vì giữa chúng không có khoảng trống.
 

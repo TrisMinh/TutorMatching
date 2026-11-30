@@ -2,7 +2,7 @@
 
 ## Kiểu kiến trúc
 
-TutorMatching dùng microservices theo bounded context. React gọi duy nhất YARP Gateway. Gateway xác thực lớp biên, rate limit, route và thực hiện một composition endpoint mỏng. Mỗi service xác thực lại JWT và sở hữu nghiệp vụ, dữ liệu, migration, health check, Dockerfile.
+TutorMatching dùng microservices theo bounded context. React gọi duy nhất YARP Gateway. Gateway xác thực lớp biên, rate limit, route và thực hiện composition tìm gia sư và lịch cá nhân. Mỗi service xác thực lại JWT và sở hữu nghiệp vụ, dữ liệu, migration, health check, Dockerfile.
 
 ```text
 Browser -> React -> YARP Gateway -> Identity / Tutor / Student / Scheduling / Notification
@@ -15,7 +15,7 @@ Mỗi service còn lại -> PostgreSQL database riêng
 
 | Thành phần | Trách nhiệm | Không được làm |
 |---|---|---|
-| React Web | UI, giữ access token trong memory, gọi Gateway | Gọi trực tiếp service/database; chứa secret. |
+| React Web | UI, quản lý phiên trong sessionStorage/localStorage theo lựa chọn đăng nhập, gọi Gateway | Gọi trực tiếp service/database; chứa secret. |
 | Gateway | TLS boundary trong môi trường triển khai, route, JWT edge validation, CORS, rate limit, composition | Chứa domain rule hoặc ghi database nghiệp vụ. |
 | Identity | Account, credential, role, access/refresh token | Lưu Tutor/Student profile. |
 | Tutor | Tutor profile, subject, availability | Quyết định booking. |
@@ -31,9 +31,7 @@ Mỗi service còn lại -> PostgreSQL database riêng
 - Public: host ports của UI và Gateway. RabbitMQ Management, PostgreSQL, Redis chỉ mở loopback trong local profile.
 - Gateway đến service: private `backend` network; vẫn truyền JWT và W3C trace headers.
 - Service đến database/broker: private `data` network; credential riêng, least privilege.
-- Internal endpoint không được coi là an toàn chỉ vì ở private network. Trong
-  v1, mọi internal call đều phát sinh từ request người dùng và truyền nguyên JWT
-  đó; callee xác thực role/owner. Gateway không route `/internal` ra public.
+- Internal endpoint không được coi là an toàn chỉ vì ở private network. Các request theo người dùng có thể truyền JWT gốc; tác vụ nền hoặc client có quyền riêng dùng service JWT với scope như `student.profile`, `identity.directory`, `reminders.read`. Callee phải kiểm policy phù hợp. Gateway không route `/internal` ra public.
 
 ## Luồng đọc và ghi
 
@@ -55,3 +53,11 @@ Mỗi service còn lại -> PostgreSQL database riêng
 
 Service stateless có thể scale ngang. Redis script và DB constraints đảm bảo correctness khi nhiều Scheduling replica. Outbox/worker claim row bằng `FOR UPDATE SKIP LOCKED`. Event delivery là at-least-once; consumer bắt buộc idempotent. Không hứa distributed transaction.
 
+
+## Bên trong từng service
+
+Bản hiện tại dùng cấu trúc feature-first: Identity có Accounts/Authentication/Verification; Tutor có Profiles/Subjects/Courses; Student có Profiles/BusyTimes; Scheduling có Bookings; Notification có Notifications/Messaging/Reminders. Mỗi module tách trách nhiệm Api, Application, Domain và adapter Infrastructure khi cần. Persistence dùng chung nằm ở gốc service.
+
+Gateway có Search và Schedule. Search/Application thu thập dữ liệu, Search/Domain/SlotComposer xử lý các khoảng thời gian; Schedule/Application ghép khóa học và booking. Không thêm service/container chỉ vì tách các thư mục này.
+
+Application vẫn sử dụng EF Core và client kỹ thuật; đây là phân tầng thực dụng, không phải thiết kế mọi dependency đều hướng vào Domain. Xem [giải thích bằng luồng booking](../../01-hoc-du-an/01-kien-truc/cau-truc-theo-nghiep-vu.md).

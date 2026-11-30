@@ -1,5 +1,16 @@
 # Identity Service
 
+## Vị trí code sau chuyển cấu trúc
+
+Đối chiếu cấu trúc ngày 30/11/2026. Service vẫn là một ứng dụng chạy riêng; các module bên dưới là nhóm code bên trong ứng dụng.
+
+- [Accounts](../../../src/Services/Identity/TutorMatching.Identity.Api/Accounts): API nhận request, Application điều phối thao tác, Domain chứa mô hình/quy tắc; adapter riêng nằm ở Infrastructure khi cần.
+- [Authentication](../../../src/Services/Identity/TutorMatching.Identity.Api/Authentication): API nhận request, Application điều phối thao tác, Domain chứa mô hình/quy tắc; adapter riêng nằm ở Infrastructure khi cần.
+- [Verification](../../../src/Services/Identity/TutorMatching.Identity.Api/Verification): API nhận request, Application điều phối thao tác, Domain chứa mô hình/quy tắc; adapter riêng nằm ở Infrastructure khi cần.
+
+Database dùng chung trong service: [Infrastructure/Persistence](../../../src/Services/Identity/TutorMatching.Identity.Api/Infrastructure/Persistence). Đây là nơi giữ DbContext và migration; không phải database dùng chung giữa các service. Endpoint không trực tiếp làm query/transaction; các thao tác đó nằm ở Application.
+
+
 ## Trách nhiệm và ranh giới
 
 Identity quản lý account, credential, role, email verification ở mức chuẩn bị, access token và refresh-token rotation. Service không lưu Tutor/Student profile, subject, booking hoặc notification. `userId` trong JWT là định danh xuyên hệ thống.

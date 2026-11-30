@@ -4,7 +4,7 @@
 
 ## Nguồn sự thật của dự án
 
-Mã nguồn, migration và cấu hình của commit `90a0241` là căn cứ mô tả implementation. [Bản đồ nguồn](../00-nhap-mon/nguon-va-ban-do.md) giải thích vị trí worktree; [danh mục file](danh-muc-file.md) liên kết tới các file trên máy.
+Cấu trúc được đối chiếu với mã nguồn đã chuyển theo feature tại commit `f5f92e1` ngày 30/11/2026. Migration và cấu hình trong cùng checkout là căn cứ khi đọc implementation. [Bản đồ nguồn](../00-nhap-mon/nguon-va-ban-do.md) giải thích vị trí worktree; [danh mục file](danh-muc-file.md) liên kết tới các file trên máy.
 
 Báo cáo `docs/99-luu-tru/bao-cao-goc/TutorMatching_BaoCaoThietKe_HoanThien.docx` là nguồn thiết kế lịch sử. Các thư mục `docs/00-overview`, `01-architecture`, `02-services`, `03-platform`, `04-security`, `coursework`, `08-account-experience` và các contract bổ sung cung cấp bối cảnh quyết định. Khi khác code, giáo trình ghi rõ hiện trạng, không dùng tài liệu cũ để khẳng định code đã làm.
 

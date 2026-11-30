@@ -25,3 +25,5 @@ Nếu mới đọc dự án, bắt đầu tại **[Một lần đặt lịch t�
 Bài học giải thích cơ chế; tài liệu tra cứu mô tả chi tiết kỹ thuật; báo cáo ghi nhận kết quả có ngày tháng. Một lỗi xuất hiện trong báo cáo cũ không có nghĩa là hiện tại chưa được sửa. Kế hoạch trong kho lưu trữ cũng không phải cam kết rằng chức năng đã có.
 
 Liên kết code là đường dẫn tương đối tới `src/`, `tests/`, `scripts/` trong cùng checkout. Cấu trúc backend hiện tổ chức theo nghiệp vụ; xem bài cấu trúc mới trước khi đọc các trích đoạn lịch sử.
+
+Đợt đối chiếu nội dung 30/11/2026 đã cập nhật bài DI, điểm khởi động, worker, bản đồ file, API và các giới hạn theo cấu trúc feature; xem [biên bản rà docs](04-bao-cao-kiem-chung/2026-11-30-doi-chieu-docs.md).

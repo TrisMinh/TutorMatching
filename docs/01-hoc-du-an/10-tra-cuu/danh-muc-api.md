@@ -2,7 +2,7 @@
 
 [Mục lục](../../README.md)
 
-Danh mục đối chiếu các `MapGet/MapPost/MapPut/MapDelete` trong endpoint source tại commit `90a0241`. Các route ghi không có dấu `/` cuối được trình bày theo đường dẫn client đang dùng; một số MapGroup child khai báo `/` trong mã. Ký hiệu `{id}` là tham số, không phải chuỗi cần gửi nguyên.
+Danh mục đối chiếu các `MapGet/MapPost/MapPut/MapDelete` trong endpoint source theo cấu trúc feature tại commit `f5f92e1` ngày 30/11/2026. Các route ghi không có dấu `/` cuối được trình bày theo đường dẫn client đang dùng; một số MapGroup child khai báo `/` trong mã. Ký hiệu `{id}` là tham số, không phải chuỗi cần gửi nguyên.
 
 “Auth” nghĩa cần token hợp lệ; role và owner checks bổ sung được ghi riêng. Các response thành công phổ biến được mô tả, còn lỗi phụ thuộc/validation chi tiết nằm trong chương từng service. `Location` không được xem như một endpoint GET nếu source không map nó.
 
@@ -49,13 +49,27 @@ Register role chỉ Student/Tutor; password 12–128 ký tự. Refresh/revoke kh
 | PUT `/me/saved-tutors/{tutorId:guid}` | Student | Lưu gia sư sau kiểm tồn tại; 204 |
 | DELETE `/me/saved-tutors/{tutorId:guid}` | Student | Bỏ lưu; 204 |
 
+Các route giờ bận thuộc module **BusyTimes**, đều yêu cầu Student và chỉ thao tác dữ liệu của người gọi:
+
+| Route con | Input / kết quả |
+|---|---|
+| GET `/me/busy-times` | Danh sách lịch bận đã lưu |
+| POST `/me/busy-times` | label, startAtUtc, endAtUtc, repeatWeeks; trả 201 |
+| PUT `/me/busy-times/{id:guid}` | Cập nhật các trường trên; trả 200 hoặc 404 |
+| DELETE `/me/busy-times/{id:guid}` | Xóa lịch thuộc người gọi |
+| GET `/me/busy-slots` | fromUtc/toUtc; mở rộng lịch lặp thành các khoảng bận |
+
 EducationLevel hiện có Unspecified −1, Primary 0, LowerSecondary 1, UpperSecondary 2, University 3, Adult 4. Giá trị tên trong DB và giá trị serialize JSON là hai quyết định khác nhau.
 
 ## Search ở Gateway
 
-`GET /api/v1/search/available-tutors` yêu cầu **Student**. Query gồm subjectId, date dạng ngày, timezone, page, pageSize. Client luôn cung cấp các tham số này.
+`GET /api/v1/search/available-tutors` yêu cầu **Student**. Query gồm date dạng ngày, timezone, page/pageSize và các bộ lọc subjectId, tutorId, query, sort tùy chọn.
 
-Response có items, page, pageSize, total, generatedAtUtc, partial. Item gồm hồ sơ Tutor và availableSlots. `total` thuộc Tutor query trước lọc; `partial` hiện false trên đường thành công. Không xem search result là reservation.
+Response có items, page, pageSize, total, generatedAtUtc, partial. Item gồm hồ sơ Tutor và availableSlots. `total` là số Tutor còn slot sau lọc; `partial` hiện false trên đường thành công. Không xem search result là reservation.
+
+## Lịch tổng hợp ở Gateway
+
+`GET /api/v1/schedule/me` yêu cầu Student hoặc Tutor. Có thể bỏ cả fromUtc/toUtc để lấy lịch, hoặc truyền cả hai mốc UTC với khoảng dương tối đa 366 ngày. Gateway lấy khóa học/booking của người gọi, bổ sung tên Tutor và trả các mục có sessions. Xem [hợp đồng chi tiết](../../02-tra-cuu-ky-thuat/nen-tang/personal-schedule-api.md).
 
 ## Booking — tiền tố `/api/v1/bookings`
 
@@ -96,7 +110,7 @@ Course ID dạng string, cần URL encode khi đưa vào path. Session input có
 | GET `/` | Auth + recipient | Query status/type/page/pageSize; paged result, xét InAppNotifications |
 | PUT `/{id:guid}/read` | Auth + recipient | 204, sai owner 403 |
 
-PageSize được clamp 1–100. Query status parse Unread/Read; output Status hiện là enum được đưa trực tiếp vào DTO anonymous, khác các status được ToString thủ công ở Booking.
+PageSize được clamp 1–100. Query status parse Unread/Read; output Status được serialize thành Unread/Read qua JsonStringEnumConverter của ReadStatus.
 
 ## Messaging — tiền tố `/api/v1/conversations`
 
@@ -120,13 +134,13 @@ Message body là text 1–2000 ký tự sau trim, không NUL. MessageRow trả i
 | GET `/internal/v1/users/{id:guid}/delivery` | Identity | Service + scope identity.directory |
 | GET `/internal/v1/tutors/{id:guid}/contact` | Tutor | Service + scope identity.directory |
 | GET `/internal/v1/tutors/{id:guid}/availability` | Tutor | Auth; query subjectId/startAtUtc, dùng sub để kiểm course Student |
-| GET `/internal/v1/students/by-user/{userId:guid}` | Student | Auth, chưa kiểm quan hệ riêng tại endpoint |
+| GET `/internal/v1/students/by-user/{userId:guid}` | Student | Service + scope student.profile |
 | POST `/internal/v1/slots/query` | Scheduling | Auth; body tutorIds/fromUtc/toUtc, tối đa 100 tutor và khoảng tối đa 7 ngày theo nhánh kiểm |
 | GET `/internal/v1/reminders/{id:guid}` | Scheduling | Service + scope reminders.read |
 | GET `/internal/v1/course-reminders/` | Tutor | Service + scope reminders.read; query from/to, cửa sổ tối đa 2 giờ |
 | GET `/internal/v1/course-reminders/{id:guid}` | Tutor | Service + scope reminders.read; query recipient |
 
-“Internal” là tên đường dẫn và cách triển khai, không phải policy bảo mật tự động. Ba endpoint chỉ Auth cần được hiểu đúng giới hạn, dù Gateway không expose chúng.
+“Internal” là tên đường dẫn và cách triển khai, không phải policy bảo mật tự động. Phải đọc policy và kiểm tra chủ sở hữu của từng route; không suy từ tên /internal rằng route đã được bảo vệ đủ.
 
 ## Endpoint hạ tầng
 

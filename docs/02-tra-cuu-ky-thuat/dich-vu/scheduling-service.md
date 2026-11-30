@@ -1,5 +1,14 @@
 # Scheduling Service
 
+## Vị trí code sau chuyển cấu trúc
+
+Đối chiếu cấu trúc ngày 30/11/2026. Service vẫn là một ứng dụng chạy riêng; các module bên dưới là nhóm code bên trong ứng dụng.
+
+- [Bookings](../../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Bookings): API nhận request, Application điều phối thao tác, Domain chứa mô hình/quy tắc; adapter riêng nằm ở Infrastructure khi cần.
+
+Database dùng chung trong service: [Infrastructure/Persistence](../../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Infrastructure/Persistence). Đây là nơi giữ DbContext và migration; không phải database dùng chung giữa các service. Endpoint không trực tiếp làm query/transaction; các thao tác đó nằm ở Application.
+
+
 ## Trách nhiệm và ranh giới
 
 Scheduling là Core Domain: suy ra slot 60 phút, tạo hold độc quyền, xác nhận booking, chống chồng lấn cho Tutor và Student, hủy booking, cung cấp relationship query và phát integration event qua outbox. Service không sở hữu profile, credential hoặc việc gửi notification.

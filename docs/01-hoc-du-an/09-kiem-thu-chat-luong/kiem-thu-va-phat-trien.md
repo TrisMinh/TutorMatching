@@ -108,8 +108,8 @@ Không thấy thư mục `.github/workflows` trong worktree căn cứ. Tài li�
 
 ## Verification của chính bộ giáo trình
 
-Kiểm tra `postman status` lúc biên soạn cho thấy CLI 1.80.0 có sẵn nhưng worktree tích hợp chưa được CLI đánh dấu initialized. Các collection local vẫn tồn tại để đọc contract; không tự chạy init, publish, cập nhật skill hoặc collection live trong nhiệm vụ viết giáo trình.
+Đợt đối chiếu ngày 30/11/2026 kiểm tra cấu trúc source tại `f5f92e1`, đường dẫn nội bộ, vị trí lớp/use case và các mô tả bị ảnh hưởng bởi refactor. Không dùng trạng thái CLI hoặc số lượng file ghi nhận ở một worktree cũ làm thông tin hiện hành.
 
-Bộ tài liệu này được kiểm đường dẫn nội bộ, tồn tại file, code fence, thuật ngữ và đối chiếu các tham số quan trọng với source. Không sửa runtime code, không tự chạy mutation API hoặc seed, không tuyên bố bộ test ứng dụng đã xanh trong lần viết tài liệu.
+Lần rà docs này không thay runtime, không seed hay gọi mutation API. Kết quả 140 backend tests, 125 frontend tests và 12 acceptance checks thuộc [lần kiểm chứng refactor](../../04-bao-cao-kiem-chung/2026-11-30-cau-truc-moi.md), không phải một lượt chạy lại trong lúc sửa văn bản.
 
 Kiểm chất lượng tài liệu và kiểm chất lượng phần mềm là hai công việc liên quan nhưng khác nhau. Giáo trình trình bày cả cơ chế đã có và giới hạn để người đọc hiểu đúng bằng chứng.

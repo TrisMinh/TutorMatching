@@ -40,7 +40,7 @@ Sau commit mới giải phóng hold Redis. Nếu dọn hold lỗi thì booking v
 
 [BookingFlow.tsx — dòng 111](<../../../src/Web/TutorMatching.Web/src/features/student/BookingFlow.tsx>) xóa hold ở trình duyệt và chuyển tới trang xác nhận. sessionStorage giữ trạng thái điều hướng, PostgreSQL giữ booking chính thức. Sửa JSON trong trình duyệt không đổi giờ server đã gắn với hold.
 
-Khi hủy, endpoint kiểm tra người tham gia, lý do, thời điểm bắt đầu và hạn hủy của học viên. Chính sách được chụp vào booking khi đặt: gia sư đổi hạn hủy từ 12 sang 24 giờ không tự sửa chính sách của booking cũ. Đây là tác dụng cụ thể của policy snapshot.
+Khi hủy, use case `Bookings/Application/CancelAsync.cs` kiểm tra người tham gia, lý do, thời điểm bắt đầu và hạn hủy của học viên. Chính sách được chụp vào booking khi đặt: gia sư đổi hạn hủy từ 12 sang 24 giờ không tự sửa chính sách của booking cũ. Đây là tác dụng cụ thể của policy snapshot.
 <!-- project-walkthrough:end -->
 
 ## Ba nơi giữ trạng thái khác nhau
@@ -133,11 +133,11 @@ Danh sách lọc theo `StudentUserId == sub || TutorUserId == sub`. Chi tiết c
 
 ## Hủy booking
 
-Người hủy phải là Student hoặc Tutor của booking. Lý do phải có 1–300 ký tự ở endpoint. Booking đã bắt đầu không được hủy khi còn Confirmed. Student còn phải đáp ứng cancellation deadline đã chụp trong booking.
+Người hủy phải là Student hoặc Tutor của booking. Lý do phải có 1–300 ký tự trong use case CancelAsync. Booking đã bắt đầu không được hủy khi còn Confirmed. Student còn phải đáp ứng cancellation deadline đã chụp trong booking.
 
-`Booking.Cancel` trả false nếu đã Cancelled, nên lần hủy lặp không tạo thêm event. Khi thực sự đổi trạng thái, endpoint thêm BookingCancelled outbox và gọi SaveChanges; EF xử lý các thay đổi cùng lần lưu theo transaction mặc định của database provider.
+`Booking.Cancel` trả false nếu đã Cancelled, nên lần hủy lặp không tạo thêm event. Khi thực sự đổi trạng thái, use case CancelAsync thêm BookingCancelled outbox và gọi SaveChanges; EF xử lý các thay đổi cùng lần lưu theo transaction mặc định của database provider.
 
-Schema ban đầu giới hạn `cancellation_reason` 50 ký tự; migration `AddCancellationPolicySnapshot` đã nâng lên 300, phù hợp endpoint và DbContext hiện tại. Đây là ví dụ vì sao phải đọc chuỗi migration đến cuối, không lấy migration đầu tiên làm schema hiện hành.
+Schema ban đầu giới hạn `cancellation_reason` 50 ký tự; migration `AddCancellationPolicySnapshot` đã nâng lên 300, phù hợp validation Application và DbContext hiện tại. Đây là ví dụ vì sao phải đọc chuỗi migration đến cuối, không lấy migration đầu tiên làm schema hiện hành.
 
 ## Các kết quả lỗi có nghĩa gì?
 
@@ -151,4 +151,4 @@ Schema ban đầu giới hạn `cancellation_reason` 50 ký tự; migration `Add
 
 409 không nên retry tự động như lỗi mạng. 503 khóa bận có thể thử lại hữu hạn, nhưng tạo hold không nằm trong whitelist tự retry của frontend vì chưa có khóa idempotency riêng cho thao tác đó.
 
-Nguồn: `BookingEndpoints.cs`, `Booking.cs`, `RedisBookingHoldStore.cs`, `SchedulingDbContext.cs`, `OutboxMessage.cs`.
+Nguồn: `Bookings/Api/BookingEndpoints.cs`, `Bookings/Application/CreateHoldAsync.cs`, `ConfirmAsync.cs`, `CancelAsync.cs`, `Booking.cs`, `RedisBookingHoldStore.cs`, `SchedulingDbContext.cs`, `OutboxMessage.cs`.

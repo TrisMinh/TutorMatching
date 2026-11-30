@@ -1,5 +1,18 @@
 # Notification Service
 
+## Vị trí code sau chuyển cấu trúc
+
+Đối chiếu cấu trúc ngày 30/11/2026. Service vẫn là một ứng dụng chạy riêng; các module bên dưới là nhóm code bên trong ứng dụng.
+
+- [Notifications](../../../src/Services/Notification/TutorMatching.Notification.Api/Notifications): API nhận request, Application điều phối thao tác, Domain chứa mô hình/quy tắc; adapter riêng nằm ở Infrastructure khi cần.
+- [Messaging](../../../src/Services/Notification/TutorMatching.Notification.Api/Messaging): API nhận request, Application điều phối thao tác, Domain chứa mô hình/quy tắc; adapter riêng nằm ở Infrastructure khi cần.
+- [Reminders](../../../src/Services/Notification/TutorMatching.Notification.Api/Reminders): API nhận request, Application điều phối thao tác, Domain chứa mô hình/quy tắc; adapter riêng nằm ở Infrastructure khi cần.
+
+Database dùng chung trong service: [Infrastructure/Persistence](../../../src/Services/Notification/TutorMatching.Notification.Api/Infrastructure/Persistence). Đây là nơi giữ DbContext và migration; không phải database dùng chung giữa các service. Endpoint không trực tiếp làm query/transaction; các thao tác đó nằm ở Application.
+
+`ReminderWorker` gọi processor `ProcessDueReminders`; processor tạo scope, chọn/claim bản ghi, gọi `IEmailSender` và lưu kết quả. `SmtpEmailSender` là implementation nằm ở `Reminders/Infrastructure/Email`.
+
+
 ## Trách nhiệm và ranh giới
 
 Notification consume booking events, tạo thông báo in-app và reminder, gửi qua in-app/SMTP development, lưu trạng thái delivery và cung cấp API đọc/mark read. Service không quyết định booking và không làm request xác nhận booking chờ việc gửi.

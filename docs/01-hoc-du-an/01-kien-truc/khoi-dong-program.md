@@ -83,7 +83,7 @@ Ba tiền tố xuất hiện dày đặc nên dễ bị coi như cùng một lo�
 
 **Middleware** là đoạn code có thể chạy trước và sau phần xử lý tiếp theo. Nó có thể gọi `next` để đi tiếp hoặc trả response ngay. Ví dụ khóa ghi lịch có thể trả 503 trước khi handler tạo hold chạy.
 
-**Endpoint** là nơi xử lý một cặp method/path cụ thể. Trong Scheduling, `MapGroup("/api/v1/bookings")` cộng với `MapPost("/holds", CreateHoldAsync)` tạo endpoint `POST /api/v1/bookings/holds`. Gắn role `Student` ở endpoint buộc người gọi đáp ứng quyền ấy; có một class tên CreateHoldRequest không tự tạo route.
+**Endpoint** là nơi xử lý một cặp method/path cụ thể. Trong Scheduling, `MapGroup("/api/v1/bookings")` cộng với `MapPost("/holds", ...)` với lambda gọi `BookingHandlers.CreateHoldAsync(...)` tạo endpoint `POST /api/v1/bookings/holds`. Gắn role `Student` ở endpoint buộc người gọi đáp ứng quyền ấy; có một class tên CreateHoldRequest không tự tạo route.
 
 Đừng suy tác dụng chỉ từ tên hàm. `MapTutorMatchingDefaults()` là hàm của dự án, bên trong **vừa gọi Use vừa gọi Map**. Muốn biết chính xác cần mở phần định nghĩa, không coi mọi hàm bắt đầu bằng Map chỉ có routing.
 
@@ -133,10 +133,10 @@ Bảng này tóm tắt phần riêng trong từng `Program.cs`; cả sáu còn d
 | Ứng dụng | Thành phần riêng được chuẩn bị | Phần được đưa ra hoạt động |
 |---|---|---|
 | Identity | IdentityDbContext; đồng hồ; verification email sender và EmailVerificationService dạng scoped; password hasher singleton; TokenService scoped tạo qua factory | Auth, email verification, account endpoints; kiểm SMTP settings; migration; database readiness |
-| Tutor | TutorDbContext; đồng hồ; AccountDirectoryClient; StudentBusyClient; HTTP clients có tên student/scheduling; Redis singleton | Tutor/course endpoints; khóa ghi lịch; chuyển một số xung đột DB thành 409; migration và catalog; database/Redis readiness |
+| Tutor | TutorDbContext; đồng hồ; AccountDirectoryClient; StudentBusyClient; HTTP clients có tên student/scheduling; Redis singleton | Tutor/subject/course endpoints; khóa ghi lịch; chuyển một số xung đột DB thành 409; migration và catalog; database/Redis readiness |
 | Student | StudentDbContext; đồng hồ; Redis; HTTP factory; AccountDirectoryClient; StudentProfileBootstrap scoped | Hồ sơ và busy schedule endpoints; khóa ghi lịch tùy cấu hình; migration; database readiness |
 | Scheduling | SchedulingDbContext; đồng hồ; Redis; IBookingHoldStore; AccountDirectoryClient; ITutorClient/IStudentClient; StudentBusyClient; OutboxPublisher | Booking endpoints; khóa ghi lịch; migration; database/Redis readiness |
-| Notification | NotificationDbContext; đồng hồ; AccountDirectoryClient; IEmailSender scoped; các named HTTP clients; BookingEventConsumer, ReminderWorker, CourseReminderSync | Notification/chat endpoints; policy messaging 60 lượt/phút; kiểm SMTP settings; migration; database readiness |
+| Notification | NotificationDbContext; đồng hồ; AccountDirectoryClient; IEmailSender scoped; ProcessDueReminders singleton; các named HTTP clients; BookingEventConsumer, ReminderWorker, CourseReminderSync | Notification/chat endpoints; policy messaging 60 lượt/phút; kiểm SMTP settings; migration; database readiness |
 | Gateway | YARP reverse proxy; HTTP clients tutor/scheduling/student; đồng hồ; SearchCompositionService scoped | Endpoint tìm kiếm tổng hợp và các route reverse proxy; không đăng ký DbContext nghiệp vụ trong Program |
 
 Để mở đúng nguồn, xem [Identity](<../../../src/Services/Identity/TutorMatching.Identity.Api/Program.cs>), [Tutor](<../../../src/Services/Tutor/TutorMatching.Tutor.Api/Program.cs>), [Student](<../../../src/Services/Student/TutorMatching.Student.Api/Program.cs>), [Scheduling](<../../../src/Services/Scheduling/TutorMatching.Scheduling.Api/Program.cs>), [Notification](<../../../src/Services/Notification/TutorMatching.Notification.Api/Program.cs>) và [Gateway](<../../../src/Gateway/TutorMatching.Gateway/Program.cs>).

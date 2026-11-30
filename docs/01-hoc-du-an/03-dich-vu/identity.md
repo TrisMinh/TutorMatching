@@ -24,7 +24,7 @@ if (transaction is not null) await transaction.CommitAsync(cancellationToken);
 
 Ví dụ Lan đăng ký Student: Identity biết Lan là ai, mật khẩu hợp lệ không và vai trò gì. Student service giữ hồ sơ học viên, sở thích môn học. Hai nhóm dữ liệu không nằm chung một bảng chỉ vì cùng mô tả Lan.
 
-[EmailVerificationService.cs](<../../../src/Services/Identity/TutorMatching.Identity.Api/Verification/Application/EmailVerificationService.cs>) tạo mã sáu chữ số, hạn 10 phút, tối đa 5 lần sai và dùng HMAC gắn với tài khoản để lưu bằng chứng đối chiếu. [EmailVerificationEndpoints.cs](<../../../src/Services/Identity/TutorMatching.Identity.Api/Verification/Api/EmailVerificationEndpoints.cs>) kiểm tra mã rồi chuyển trạng thái tài khoản. Mã của Lan không kích hoạt được tài khoản bất kỳ.
+[EmailVerificationService.cs](<../../../src/Services/Identity/TutorMatching.Identity.Api/Verification/Application/EmailVerificationService.cs>) tạo mã sáu chữ số, hạn 10 phút, tối đa 5 lần sai và dùng HMAC gắn với tài khoản để lưu bằng chứng đối chiếu. [VerifyAsync.cs](../../../src/Services/Identity/TutorMatching.Identity.Api/Verification/Application/VerifyAsync.cs) kiểm tra mã rồi chuyển trạng thái tài khoản; endpoint chỉ tiếp nhận và gọi use case. Mã của Lan không kích hoạt được tài khoản bất kỳ.
 
 Sau login, [TokenService.cs](<../../../src/Services/Identity/TutorMatching.Identity.Api/Authentication/Infrastructure/Security/TokenService.cs>) cấp access token và refresh token. Access token đi cùng request nghiệp vụ; refresh token xin access token mới. Thu hồi refresh session không khiến mọi access JWT đã cấp biến mất tức thì: các service còn dựa vào chữ ký và thời hạn JWT. Các phần bên dưới giải thích từng bước này sâu hơn, gắn với các file vừa nêu.
 <!-- project-walkthrough:end -->
@@ -39,7 +39,7 @@ Mật khẩu được hash qua `PasswordHasher<string>` của ASP.NET Core Ident
 
 ## Đăng ký chưa phải được đăng nhập ngay
 
-`POST /api/v1/auth/register` nhận email, password, role và tên tùy chọn. Endpoint kiểm password 12–128 ký tự, role chỉ Student hoặc Tutor, rồi tạo tài khoản.
+`POST /api/v1/auth/register` nhận email, password, role và tên tùy chọn. Use case [RegisterAsync.cs](../../../src/Services/Identity/TutorMatching.Identity.Api/Authentication/Application/RegisterAsync.cs) kiểm password 12–128 ký tự, role chỉ Student hoặc Tutor, rồi tạo tài khoản.
 
 Factory domain `UserAccount.Register` ban đầu tạo Active, nhưng endpoint gọi ngay `RequireEmailVerification` trong transaction để chuyển thành `PendingVerification`. Vì vậy đọc riêng unit test factory mà kết luận tài khoản public đăng ký xong là Active sẽ sai.
 
