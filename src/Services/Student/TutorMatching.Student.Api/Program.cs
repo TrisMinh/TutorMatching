@@ -1,9 +1,11 @@
+using TutorMatching.Student.Api.BusyTimes.Api;
+using TutorMatching.Student.Api.Infrastructure.Persistence;
+using TutorMatching.Student.Api.Profiles.Api;
+using TutorMatching.Student.Api.Profiles.Application;
 using StackExchange.Redis;
 using TutorMatching.BuildingBlocks.Security;
 using Microsoft.EntityFrameworkCore;
 using TutorMatching.BuildingBlocks.Hosting;
-using TutorMatching.Student.Api.Endpoints;
-using TutorMatching.Student.Api.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args)
     .AddTutorMatchingApi("student");

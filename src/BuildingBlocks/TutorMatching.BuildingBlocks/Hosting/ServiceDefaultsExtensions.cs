@@ -104,5 +104,4 @@ public static class ServiceDefaultsExtensions
     }
 }
 
-
 internal sealed record ServiceInstance(string Name, string Id);

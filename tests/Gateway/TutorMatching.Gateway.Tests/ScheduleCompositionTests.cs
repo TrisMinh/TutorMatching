@@ -1,3 +1,5 @@
+using TutorMatching.Gateway.Schedule.Application;
+
 using System.Net;
 using System.Net.Http.Json;
 using TutorMatching.Gateway;

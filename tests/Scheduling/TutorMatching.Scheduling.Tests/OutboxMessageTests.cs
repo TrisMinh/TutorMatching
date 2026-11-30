@@ -1,6 +1,7 @@
+using TutorMatching.Scheduling.Api.Bookings.Domain;
+using TutorMatching.Scheduling.Api.Bookings.Infrastructure.Messaging;
+using TutorMatching.Scheduling.Api.Bookings.Infrastructure.Redis;
 using System.Text.Json;
-using TutorMatching.Scheduling.Api.Domain;
-using TutorMatching.Scheduling.Api.Infrastructure;
 
 namespace TutorMatching.Scheduling.Tests;
 

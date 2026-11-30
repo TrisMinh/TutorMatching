@@ -1,3 +1,4 @@
+using TutorMatching.Student.Api.Infrastructure.Persistence;
 using System.Net;
 using System.Net.Http.Json;
 using System.Net.Http.Headers;
@@ -13,7 +14,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
-using TutorMatching.Student.Api.Infrastructure;
 
 namespace TutorMatching.Student.Tests;
 public sealed class BusyScheduleTests

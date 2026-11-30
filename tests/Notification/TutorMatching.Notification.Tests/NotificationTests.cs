@@ -1,5 +1,5 @@
+using TutorMatching.Notification.Api.Notifications.Domain;
 using System.Text.Json;
-using TutorMatching.Notification.Api.Domain;
 
 namespace TutorMatching.Notification.Tests;
 

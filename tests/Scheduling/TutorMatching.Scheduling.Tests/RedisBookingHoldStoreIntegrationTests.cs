@@ -1,6 +1,7 @@
+using TutorMatching.Scheduling.Api.Bookings.Application.Ports;
+using TutorMatching.Scheduling.Api.Bookings.Infrastructure.Redis;
 using TutorMatching.Tests;
 using StackExchange.Redis;
-using TutorMatching.Scheduling.Api.Infrastructure;
 
 namespace TutorMatching.Scheduling.Tests;
 
@@ -58,7 +59,6 @@ public sealed class RedisBookingHoldStoreIntegrationTests
     public async Task ConcurrentHoldForSameTutorAndSlotAllowsExactlyOneOwner()
     {
         var connectionString = IntegrationDependencies.Require("TEST_REDIS_CONNECTION");
-
 
         await using var connection = await ConnectionMultiplexer.ConnectAsync(connectionString);
         var store = new RedisBookingHoldStore(connection, TimeProvider.System);

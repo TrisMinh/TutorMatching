@@ -1,3 +1,5 @@
+using TutorMatching.Tutor.Api.Courses.Domain;
+using TutorMatching.Tutor.Api.Infrastructure.Persistence;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
@@ -13,8 +15,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
-using TutorMatching.Tutor.Api.Domain;
-using TutorMatching.Tutor.Api.Infrastructure;
 
 namespace TutorMatching.Tutor.Tests;
 

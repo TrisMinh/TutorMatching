@@ -1,4 +1,4 @@
-using TutorMatching.Notification.Api.Domain;
+using TutorMatching.Notification.Api.Reminders.Domain;
 
 namespace TutorMatching.Notification.Tests;
 

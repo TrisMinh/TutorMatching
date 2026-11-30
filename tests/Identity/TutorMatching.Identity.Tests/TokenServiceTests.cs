@@ -1,7 +1,7 @@
+using TutorMatching.Identity.Api.Accounts.Domain;
+using TutorMatching.Identity.Api.Authentication.Infrastructure.Security;
 using System.IdentityModel.Tokens.Jwt;
 using TutorMatching.BuildingBlocks.Security;
-using TutorMatching.Identity.Api.Domain;
-using TutorMatching.Identity.Api.Security;
 
 namespace TutorMatching.Identity.Tests;
 

@@ -1,11 +1,16 @@
+using TutorMatching.Notification.Api.Infrastructure.Persistence;
+using TutorMatching.Notification.Api.Messaging.Api;
+using TutorMatching.Notification.Api.Notifications.Api;
+using TutorMatching.Notification.Api.Notifications.Infrastructure.Messaging;
+using TutorMatching.Notification.Api.Reminders.Application;
+using TutorMatching.Notification.Api.Reminders.Infrastructure.Email;
+using TutorMatching.Notification.Api.Reminders.Infrastructure.Workers;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using TutorMatching.BuildingBlocks.Email;
 using TutorMatching.BuildingBlocks.Security;
 using Microsoft.EntityFrameworkCore;
 using TutorMatching.BuildingBlocks.Hosting;
-using TutorMatching.Notification.Api.Endpoints;
-using TutorMatching.Notification.Api.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args)
     .AddTutorMatchingApi("notification");
@@ -20,6 +25,7 @@ builder.Services.AddSingleton(TimeProvider.System);
  });
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddHostedService<BookingEventConsumer>();
+builder.Services.AddSingleton<ProcessDueReminders>();
 builder.Services.AddHostedService<ReminderWorker>();
 builder.Services.AddHostedService<CourseReminderSync>();
 builder.Services.AddHttpClient("student-profiles", client => { client.BaseAddress = new Uri(builder.Configuration["Services:Student"] ?? "http://student-service:8080"); client.Timeout = TimeSpan.FromSeconds(5); });

@@ -20,11 +20,11 @@ function Find-Git {
 }
 function Install-PackageWithWinget([string]$Id) {
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-        throw 'WinGet is missing. Install/update App Installer from Microsoft Store, then rerun setup.cmd. See docs/setup-windows.md for manual downloads.'
+        throw 'WinGet is missing. Install/update App Installer from Microsoft Store, then rerun setup.cmd. See docs/03-chay-va-demo/setup-windows.md for manual downloads.'
     }
     Write-Host "Installing $Id... Windows may ask for administrator permission."
     & winget install --id $Id --exact --source winget --accept-source-agreements --accept-package-agreements --disable-interactivity
-    if ($LASTEXITCODE -notin @(0, 3010, 1641)) { throw "Installation failed for $Id (exit $LASTEXITCODE). See docs/setup-windows.md for manual installation." }
+    if ($LASTEXITCODE -notin @(0, 3010, 1641)) { throw "Installation failed for $Id (exit $LASTEXITCODE). See docs/03-chay-va-demo/setup-windows.md for manual installation." }
 }
 
 try {
@@ -55,7 +55,7 @@ try {
     }
 
     if (-not [Environment]::Is64BitOperatingSystem -or [Environment]::OSVersion.Version.Build -lt 19045) {
-        throw 'Use a supported 64-bit Windows 10/11 release. See Docker Desktop requirements linked in docs/setup-windows.md.'
+        throw 'Use a supported 64-bit Windows 10/11 release. See Docker Desktop requirements linked in docs/03-chay-va-demo/setup-windows.md.'
     }
     # Only WSL feature installation requires this script to be elevated.
     if (-not $wslReady) {
@@ -70,9 +70,9 @@ try {
             if ($process.ExitCode -ne 0) { throw 'Elevated setup did not finish successfully. Review its error and rerun setup.cmd.' }
             return
         }
-        if (-not $wsl) { throw 'wsl.exe is missing. Update Windows and see the manual WSL installation link in docs/setup-windows.md.' }
+        if (-not $wsl) { throw 'wsl.exe is missing. Update Windows and see the manual WSL installation link in docs/03-chay-va-demo/setup-windows.md.' }
         & $wsl.Source --install --no-distribution
-        if ($LASTEXITCODE -notin @(0, 3010, 1641)) { throw "WSL installation failed (exit $LASTEXITCODE). Enable virtualization in BIOS/UEFI and see docs/setup-windows.md." }
+        if ($LASTEXITCODE -notin @(0, 3010, 1641)) { throw "WSL installation failed (exit $LASTEXITCODE). Enable virtualization in BIOS/UEFI and see docs/03-chay-va-demo/setup-windows.md." }
         Write-Host 'WSL installation requested. Restart Windows after setup, then rerun setup.cmd.'
     } else {
         # Docker requires a recent WSL2 kernel; updating does not install a Linux distribution.

@@ -1,9 +1,12 @@
+using TutorMatching.Tutor.Api.Subjects.Api;
+using TutorMatching.Tutor.Api.Courses.Api;
+using TutorMatching.Tutor.Api.Infrastructure.Persistence;
+using TutorMatching.Tutor.Api.Profiles.Api;
+using TutorMatching.Tutor.Api.Subjects.Domain;
 using TutorMatching.BuildingBlocks.Scheduling;
 using TutorMatching.BuildingBlocks.Security;
 using Microsoft.EntityFrameworkCore;
 using TutorMatching.BuildingBlocks.Hosting;
-using TutorMatching.Tutor.Api.Endpoints;
-using TutorMatching.Tutor.Api.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args)
     .AddTutorMatchingApi("tutor");
@@ -36,6 +39,7 @@ app.Use(async(context,next)=>{
     }
 });
 app.MapTutorEndpoints();
+app.MapSubjectEndpoints();
 app.MapCourseEndpoints();
 app.MapGet("/", () => Results.Ok(new { service = "tutor", status = "ok" })).AllowAnonymous();
 
@@ -56,7 +60,7 @@ await using (var scope = app.Services.CreateAsyncScope())
         var existingCodes = await dbContext.Subjects.Select(subject => subject.Code).ToListAsync();
         foreach (var (code, name) in catalog)
             if (!existingCodes.Contains(code, StringComparer.OrdinalIgnoreCase))
-                dbContext.Subjects.Add(TutorMatching.Tutor.Api.Domain.Subject.Create(code, name, DateTimeOffset.UtcNow));
+                dbContext.Subjects.Add(TutorMatching.Tutor.Api.Subjects.Domain.Subject.Create(code, name, DateTimeOffset.UtcNow));
         await dbContext.SaveChangesAsync();
     }
 }

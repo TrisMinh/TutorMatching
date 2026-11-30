@@ -1,4 +1,4 @@
-using TutorMatching.Tutor.Api.Domain;
+using TutorMatching.Tutor.Api.Profiles.Domain;
 
 namespace TutorMatching.Tutor.Tests;
 

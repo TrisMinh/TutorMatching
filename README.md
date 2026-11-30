@@ -7,9 +7,10 @@ Nền tảng ghép cặp gia sư và học sinh theo khung giờ, kết hợp đ
 ## Tài liệu và kiểm chứng bản mới
 
 - [Giáo trình giải thích dự án](docs/README.md).
-- [Kế hoạch hoàn thiện và kết quả kiểm chứng](docs/12-doi-chieu-de-tai/ke-hoach-hoan-thien.md).
-- [Chạy demo và kiểm thử tách biệt](docs/12-doi-chieu-de-tai/huong-dan-chay-va-kiem-chung.md).
-- [Hợp đồng API lịch tổng tại Gateway](docs/03-platform/personal-schedule-api.md).
+- [Cấu trúc theo nghiệp vụ: tìm code và lần theo luồng xử lý](docs/01-hoc-du-an/01-kien-truc/cau-truc-theo-nghiep-vu.md).
+- [Kế hoạch hoàn thiện và kết quả kiểm chứng](docs/04-bao-cao-kiem-chung/2026-11-29-de-tai/ke-hoach-hoan-thien.md).
+- [Chạy demo và kiểm thử tách biệt](docs/03-chay-va-demo/huong-dan-chay-va-kiem-chung.md).
+- [Hợp đồng API lịch tổng tại Gateway](docs/02-tra-cuu-ky-thuat/nen-tang/personal-schedule-api.md).
 
 ## Chức năng chính
 
@@ -55,11 +56,11 @@ Nền tảng ghép cặp gia sư và học sinh theo khung giờ, kết hợp đ
 
 Frontend dùng **React 19, TypeScript, Vite**, font Gilroy và tài nguyên Figma lưu cục bộ. Backend dùng **.NET 10, ASP.NET Core, EF Core**. Mỗi service sở hữu PostgreSQL riêng; Redis lưu hold/khóa phối hợp, RabbitMQ truyền event, Mailpit nhận email demo. HAProxy điều phối request đến các Scheduling bằng `leastconn` và readiness checks.
 
-Gateway tổng hợp thông tin Tutor với booked slots từ Scheduling để trả danh sách gia sư khả dụng. Quyết định xác nhận và chống trùng vẫn nằm trong service nghiệp vụ. Xem [API Composition](docs/coursework/api-composition.md).
+Gateway tổng hợp thông tin Tutor với booked slots từ Scheduling để trả danh sách gia sư khả dụng. Quyết định xác nhận và chống trùng vẫn nằm trong service nghiệp vụ. Xem [API Composition](docs/99-luu-tru/coursework/api-composition.md).
 
 ## Khởi chạy bằng Docker Compose
 
-**Máy Windows mới:** nhấp đúp **`setup.cmd`** để kiểm tra/cài WSL2, Docker Desktop và Git, rồi mở Docker Desktop và chạy **`rebuild.cmd`**. Xem [hướng dẫn cài đặt máy mới và pgAdmin](docs/setup-windows.md).
+**Máy Windows mới:** nhấp đúp **`setup.cmd`** để kiểm tra/cài WSL2, Docker Desktop và Git, rồi mở Docker Desktop và chạy **`rebuild.cmd`**. Xem [hướng dẫn cài đặt máy mới và pgAdmin](docs/03-chay-va-demo/setup-windows.md).
 
 Yêu cầu **Docker Desktop chạy Linux containers**, Docker Compose v2 và PowerShell nếu dùng script.
 
@@ -105,7 +106,7 @@ docker compose -f compose.yaml -f compose.ha.yaml stop
 
 ## Xem database bằng pgAdmin
 
-Mở [localhost:5050](http://localhost:5050), đăng nhập bằng `PGADMIN_EMAIL` và `LOCAL_ADMIN_PASSWORD` trong `.env`. Nhóm **TutorMatching** có sẵn 5 server. Khi kết nối, nhập mật khẩu `LOCAL_ADMIN_PASSWORD` tương ứng trong `.env`. Xem [bảng thông tin kết nối và cách mở bảng dữ liệu](docs/setup-windows.md#xem-dữ-liệu-bằng-pgadmin). `rebuild.cmd` đồng bộ mật khẩu với các database và tài khoản pgAdmin đã tồn tại, giữ nguyên dữ liệu.
+Mở [localhost:5050](http://localhost:5050), đăng nhập bằng `PGADMIN_EMAIL` và `LOCAL_ADMIN_PASSWORD` trong `.env`. Nhóm **TutorMatching** có sẵn 5 server. Khi kết nối, nhập mật khẩu `LOCAL_ADMIN_PASSWORD` tương ứng trong `.env`. Xem [bảng thông tin kết nối và cách mở bảng dữ liệu](docs/03-chay-va-demo/setup-windows.md#xem-dữ-liệu-bằng-pgadmin). `rebuild.cmd` đồng bộ mật khẩu với các database và tài khoản pgAdmin đã tồn tại, giữ nguyên dữ liệu.
 
 ## Chọn Mailpit hoặc Gmail
 
@@ -133,11 +134,11 @@ Sau mỗi lần đổi provider, lưu `.env` rồi nhấp đúp `rebuild.cmd` đ
 docker compose -f compose.yaml -f compose.ha.yaml up -d --build --wait --wait-timeout 240
 ```
 
-Với Mailpit, xem thư tại `http://localhost:8025`. Với Gmail, đăng ký tài khoản bằng email nhận được rồi dùng quên mật khẩu để kiểm tra thư thật. Nhắc lịch phụ thuộc lịch học và tùy chọn trong Settings. Đăng ký mới yêu cầu xác minh mã email 6 số trước khi đăng nhập; chọn Student/Tutor ngay trong form đăng ký. Xem [luồng xác minh email](docs/08-account-experience/email-verification.md). Đặt `FRONTEND_ORIGIN` thành URL HTTPS công khai khi cho người khác dùng liên kết trong thư.
+Với Mailpit, xem thư tại `http://localhost:8025`. Với Gmail, đăng ký tài khoản bằng email nhận được rồi dùng quên mật khẩu để kiểm tra thư thật. Nhắc lịch phụ thuộc lịch học và tùy chọn trong Settings. Đăng ký mới yêu cầu xác minh mã email 6 số trước khi đăng nhập; chọn Student/Tutor ngay trong form đăng ký. Xem [luồng xác minh email](docs/02-tra-cuu-ky-thuat/tai-khoan/email-verification.md). Đặt `FRONTEND_ORIGIN` thành URL HTTPS công khai khi cho người khác dùng liên kết trong thư.
 
 ## Dữ liệu và tài khoản demo
 
-Chạy **`seed-data.cmd`** để nạp dữ liệu liên kết vào database qua API, tự chọn lịch không trùng và kiểm tra toàn vẹn. Xem [dữ liệu và kiểm chứng](docs/data-and-validation.md). Tài khoản mới phải hoàn thiện hồ sơ trước khi đặt lịch; các màn nghiệp vụ không dùng fixture thay dữ liệu thật.
+Chạy **`seed-data.cmd`** để nạp dữ liệu liên kết vào database qua API, tự chọn lịch không trùng và kiểm tra toàn vẹn. Xem [dữ liệu và kiểm chứng](docs/02-tra-cuu-ky-thuat/hop-dong/data-and-validation.md). Tài khoản mới phải hoàn thiện hồ sơ trước khi đặt lịch; các màn nghiệp vụ không dùng fixture thay dữ liệu thật.
 
 Đặt `EMAIL_PROVIDER=mailpit` và chạy lại `rebuild.cmd` trước khi seed tài khoản demo mới. Script seed tự lấy mã trong Mailpit để xác minh tài khoản, không bỏ qua kiểm tra email.
 
@@ -195,15 +196,15 @@ python scripts/verify-database-recovery.py
 
 | Chủ đề | Tài liệu |
 |---|---|
-| Đối chiếu yêu cầu đề bài | [Phạm vi đồ án](docs/coursework/requirements-and-scope.md) |
-| Tìm slot, giữ chỗ, chống trùng | [Thuật toán lập lịch](docs/coursework/scheduling-algorithms.md) |
-| Tổng hợp dữ liệu tại Gateway | [API Composition](docs/coursework/api-composition.md) |
-| Worker độc lập, nhắc lịch và retry | [Reminder/background jobs](docs/coursework/reminder-jobs.md) |
-| Số instance và điều phối | [Instances & load balancing](docs/03-platform/instances-load-balancing.md) |
-| Lỗi, retry và rollback | [Retry & recovery](docs/03-platform/retry-rollback-recovery.md) |
-| Kịch bản trình bày | [Demo và kiểm chứng](docs/coursework/demo-and-verification.md) |
-| Settings, recovery, reminder và policy | [Account experience](docs/08-account-experience/settings.md) |
-| Quản lý vòng đời khóa học | [Course lifecycle](docs/02-services/course-lifecycle.md) |
+| Đối chiếu yêu cầu đề bài | [Phạm vi đồ án](docs/99-luu-tru/coursework/requirements-and-scope.md) |
+| Tìm slot, giữ chỗ, chống trùng | [Thuật toán lập lịch](docs/99-luu-tru/coursework/scheduling-algorithms.md) |
+| Tổng hợp dữ liệu tại Gateway | [API Composition](docs/99-luu-tru/coursework/api-composition.md) |
+| Worker độc lập, nhắc lịch và retry | [Reminder/background jobs](docs/99-luu-tru/coursework/reminder-jobs.md) |
+| Số instance và điều phối | [Instances & load balancing](docs/02-tra-cuu-ky-thuat/nen-tang/instances-load-balancing.md) |
+| Lỗi, retry và rollback | [Retry & recovery](docs/02-tra-cuu-ky-thuat/nen-tang/retry-rollback-recovery.md) |
+| Kịch bản trình bày | [Demo và kiểm chứng](docs/99-luu-tru/coursework/demo-and-verification.md) |
+| Settings, recovery, reminder và policy | [Account experience](docs/02-tra-cuu-ky-thuat/tai-khoan/settings.md) |
+| Quản lý vòng đời khóa học | [Course lifecycle](docs/02-tra-cuu-ky-thuat/dich-vu/course-lifecycle.md) |
 | Danh mục toàn bộ tài liệu | [Docs index](docs/README.md) |
 
 ## Các nhánh
@@ -220,4 +221,4 @@ Ba Scheduling giúp tiếp tục phục vụ qua replica còn khỏe; request đ
 
 ### Nhắn tin với gia sư
 
-Hồ sơ gia sư có nút **Message tutor**. Cả Student/Tutor dùng mục **Messages** hoặc biểu tượng tin nhắn trên thanh đầu trang để xem hội thoại, gửi và trả lời. Tin nhắn văn bản lưu trong PostgreSQL của Notification service, có kiểm tra thành viên, số tin chưa đọc, tải tin cũ và chống gửi trùng; giao diện cập nhật mỗi 3 giây khi đang mở hội thoại. Giữ nguyên **5 service nghiệp vụ**. Xem [phạm vi và API messaging](docs/messaging-contract.md).
+Hồ sơ gia sư có nút **Message tutor**. Cả Student/Tutor dùng mục **Messages** hoặc biểu tượng tin nhắn trên thanh đầu trang để xem hội thoại, gửi và trả lời. Tin nhắn văn bản lưu trong PostgreSQL của Notification service, có kiểm tra thành viên, số tin chưa đọc, tải tin cũ và chống gửi trùng; giao diện cập nhật mỗi 3 giây khi đang mở hội thoại. Giữ nguyên **5 service nghiệp vụ**. Xem [phạm vi và API messaging](docs/02-tra-cuu-ky-thuat/hop-dong/messaging-contract.md).
