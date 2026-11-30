@@ -1,5 +1,5 @@
 purpose: Exercise real Gateway routing, authentication and HTTP dependency failure handling locally.
-contract: docs/03-platform/personal-schedule-api.md
+contract: docs/02-tra-cuu-ky-thuat/nen-tang/personal-schedule-api.md
 fixtures:
   - Empty owned course and booking lists are valid responses.
   - A designated test subject injects scheduling HTTP 503.

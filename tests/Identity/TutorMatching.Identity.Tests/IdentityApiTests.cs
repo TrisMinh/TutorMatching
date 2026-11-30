@@ -1,4 +1,5 @@
-using TutorMatching.Identity.Api.Security;
+using TutorMatching.Identity.Api.Infrastructure.Persistence;
+using TutorMatching.Identity.Api.Verification.Application;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Json;
@@ -9,7 +10,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using TutorMatching.Identity.Api.Infrastructure;
 
 namespace TutorMatching.Identity.Tests;
 
@@ -130,7 +130,6 @@ public sealed class IdentityApiFactory : WebApplicationFactory<Program>
         });
     }
 }
-
 
 public sealed class CapturingVerificationEmailSender : IVerificationEmailSender
 {

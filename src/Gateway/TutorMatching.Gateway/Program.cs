@@ -1,3 +1,8 @@
+using TutorMatching.Gateway.Schedule.Api;
+using TutorMatching.Gateway.Schedule.Application;
+using TutorMatching.Gateway.Search.Api;
+using TutorMatching.Gateway.Search.Application;
+
 using TutorMatching.BuildingBlocks.Hosting;
 using TutorMatching.Gateway;
 

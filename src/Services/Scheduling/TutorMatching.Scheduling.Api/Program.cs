@@ -1,10 +1,14 @@
+using TutorMatching.Scheduling.Api.Bookings.Api;
+using TutorMatching.Scheduling.Api.Bookings.Application.Ports;
+using TutorMatching.Scheduling.Api.Bookings.Infrastructure.Http;
+using TutorMatching.Scheduling.Api.Bookings.Infrastructure.Messaging;
+using TutorMatching.Scheduling.Api.Bookings.Infrastructure.Redis;
+using TutorMatching.Scheduling.Api.Infrastructure.Persistence;
 using TutorMatching.BuildingBlocks.Scheduling;
 using TutorMatching.BuildingBlocks.Security;
 using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
 using TutorMatching.BuildingBlocks.Hosting;
-using TutorMatching.Scheduling.Api.Endpoints;
-using TutorMatching.Scheduling.Api.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args)
     .AddTutorMatchingApi("scheduling");

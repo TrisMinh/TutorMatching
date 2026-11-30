@@ -1,3 +1,8 @@
+using TutorMatching.Notification.Api.Infrastructure.Persistence;
+using TutorMatching.Notification.Api.Notifications.Application;
+using TutorMatching.Notification.Api.Reminders.Application;
+using TutorMatching.Notification.Api.Reminders.Domain;
+using TutorMatching.Notification.Api.Reminders.Infrastructure.Workers;
 using TutorMatching.Tests;
 using System.Collections.Concurrent;
 using System.Text.Json;
@@ -5,8 +10,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
-using TutorMatching.Notification.Api.Domain;
-using TutorMatching.Notification.Api.Infrastructure;
 
 namespace TutorMatching.Notification.Tests;
 
@@ -46,7 +49,7 @@ public sealed class MultiInstanceRecoveryTests
             var sender = new CountingSender();
             var services = new ServiceCollection().AddDbContext<NotificationDbContext>(o => o.UseNpgsql(builder.ConnectionString)).AddSingleton<IEmailSender>(sender);
             await using var provider = services.BuildServiceProvider();
-            var workers = Enumerable.Range(0, 3).Select(_ => new ReminderWorker(provider.GetRequiredService<IServiceScopeFactory>(), TimeProvider.System, NullLogger<ReminderWorker>.Instance)).ToArray();
+            var workers = Enumerable.Range(0, 3).Select(_ => new ReminderWorker(new ProcessDueReminders(provider.GetRequiredService<IServiceScopeFactory>(), TimeProvider.System, NullLogger<ProcessDueReminders>.Instance), TimeProvider.System, NullLogger<ReminderWorker>.Instance)).ToArray();
             try
             {
                 foreach (var worker in workers) await worker.StartAsync(default);

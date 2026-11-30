@@ -1,8 +1,9 @@
+using TutorMatching.Scheduling.Api.Bookings.Domain;
+using TutorMatching.Scheduling.Api.Bookings.Infrastructure.Messaging;
+using TutorMatching.Scheduling.Api.Infrastructure.Persistence;
 using TutorMatching.Tests;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using TutorMatching.Scheduling.Api.Domain;
-using TutorMatching.Scheduling.Api.Infrastructure;
 
 namespace TutorMatching.Scheduling.Tests;
 public sealed class OutboxRecoveryTests
@@ -47,6 +48,6 @@ public sealed class OutboxRecoveryTests
             }
         }finally{await using var drop=new NpgsqlCommand($"DROP DATABASE {builder.Database} WITH (FORCE)",admin);await drop.ExecuteNonQueryAsync();}
     }
-    private static Booking Booking(){var start=DateTimeOffset.UtcNow.AddDays(5);start=new DateTimeOffset(start.Year,start.Month,start.Day,10,0,0,TimeSpan.Zero);return TutorMatching.Scheduling.Api.Domain.Booking.ConfirmFromHold(Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),TimeSlot.Create(start,start.AddHours(1)),DateTimeOffset.UtcNow);}
+    private static Booking Booking(){var start=DateTimeOffset.UtcNow.AddDays(5);start=new DateTimeOffset(start.Year,start.Month,start.Day,10,0,0,TimeSpan.Zero);return TutorMatching.Scheduling.Api.Bookings.Domain.Booking.ConfirmFromHold(Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),TimeSlot.Create(start,start.AddHours(1)),DateTimeOffset.UtcNow);}
     private static OutboxMessage Event()=>OutboxMessage.BookingConfirmed(Booking(),Guid.NewGuid(),null,DateTimeOffset.UtcNow.AddSeconds(-2));
 }

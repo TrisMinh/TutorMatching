@@ -1,4 +1,4 @@
-using TutorMatching.Scheduling.Api.Domain;
+using TutorMatching.Scheduling.Api.Bookings.Domain;
 
 namespace TutorMatching.Scheduling.Tests;
 

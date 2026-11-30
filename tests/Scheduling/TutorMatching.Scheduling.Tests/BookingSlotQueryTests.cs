@@ -1,3 +1,6 @@
+using TutorMatching.Scheduling.Api.Bookings.Domain;
+using TutorMatching.Scheduling.Api.Bookings.Infrastructure.Messaging;
+using TutorMatching.Scheduling.Api.Infrastructure.Persistence;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
@@ -13,8 +16,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
-using TutorMatching.Scheduling.Api.Domain;
-using TutorMatching.Scheduling.Api.Infrastructure;
 
 namespace TutorMatching.Scheduling.Tests;
 

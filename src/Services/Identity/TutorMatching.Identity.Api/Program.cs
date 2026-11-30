@@ -1,11 +1,15 @@
+using TutorMatching.Identity.Api.Accounts.Api;
+using TutorMatching.Identity.Api.Authentication.Api;
+using TutorMatching.Identity.Api.Authentication.Infrastructure.Security;
+using TutorMatching.Identity.Api.Infrastructure.Persistence;
+using TutorMatching.Identity.Api.Verification.Api;
+using TutorMatching.Identity.Api.Verification.Application;
+using TutorMatching.Identity.Api.Verification.Infrastructure.Email;
 using TutorMatching.BuildingBlocks.Email;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TutorMatching.BuildingBlocks.Hosting;
 using TutorMatching.BuildingBlocks.Security;
-using TutorMatching.Identity.Api.Endpoints;
-using TutorMatching.Identity.Api.Infrastructure;
-using TutorMatching.Identity.Api.Security;
 
 var builder = WebApplication.CreateBuilder(args)
     .AddTutorMatchingApi("identity");

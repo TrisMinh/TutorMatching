@@ -1,3 +1,5 @@
+using TutorMatching.Notification.Api.Infrastructure.Persistence;
+using TutorMatching.Notification.Api.Messaging.Domain;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
@@ -14,8 +16,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
-using TutorMatching.Notification.Api.Domain;
-using TutorMatching.Notification.Api.Infrastructure;
 namespace TutorMatching.Notification.Tests;
 public sealed class ConversationProfileTests
 {

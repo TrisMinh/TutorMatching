@@ -27,7 +27,7 @@ for source in handbook.rglob('*'):
     if source.is_file() and source.suffix.lower() in {'.md','.png','.jpg','.svg','.docx','.pdf'}:
         files['docs/'+source.relative_to(handbook).as_posix()]=source
 # Retain runtime contracts and README screenshots referenced by the application.
-for folder in ['docs/03-platform','docs/images']:
+for folder in ['docs/02-tra-cuu-ky-thuat/nen-tang','docs/images']:
     for source in (repo/folder).rglob('*'):
         if source.is_file():files.setdefault(source.relative_to(repo).as_posix(),source)
 manifest=[]
@@ -49,7 +49,7 @@ with zipfile.ZipFile(output,'x',compression=zipfile.ZIP_DEFLATED) as archive:
         if name=='README.md':
             data=b'''# TutorMatching submission
 
-Start with [the project handbook](docs/README.md) and [run/test instructions](docs/12-doi-chieu-de-tai/huong-dan-chay-va-kiem-chung.md).
+Start with [the project handbook](docs/README.md) and [run/test instructions](docs/03-chay-va-demo/huong-dan-chay-va-kiem-chung.md).
 
 From this folder on Windows with Docker Linux containers: `./scripts/start-ha.ps1`.
 Web: http://localhost:3000. Initialize demo data with `seed-data.cmd` or register in the UI.

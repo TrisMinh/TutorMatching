@@ -1,10 +1,12 @@
+using TutorMatching.Notification.Api.Infrastructure.Persistence;
+using TutorMatching.Notification.Api.Reminders.Application;
+using TutorMatching.Notification.Api.Reminders.Domain;
+using TutorMatching.Notification.Api.Reminders.Infrastructure.Email;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using TutorMatching.BuildingBlocks.Security;
-using TutorMatching.Notification.Api.Domain;
-using TutorMatching.Notification.Api.Infrastructure;
 
 namespace TutorMatching.Notification.Tests;
 

@@ -1,3 +1,5 @@
+using TutorMatching.Gateway.Search.Domain;
+
 using TutorMatching.Gateway;
 
 namespace TutorMatching.Gateway.Tests;

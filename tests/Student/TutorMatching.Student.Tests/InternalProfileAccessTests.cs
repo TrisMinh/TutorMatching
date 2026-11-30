@@ -1,3 +1,5 @@
+using TutorMatching.Student.Api.Infrastructure.Persistence;
+using TutorMatching.Student.Api.Profiles.Domain;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
@@ -11,8 +13,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
-using TutorMatching.Student.Api.Domain;
-using TutorMatching.Student.Api.Infrastructure;
 namespace TutorMatching.Student.Tests;
 public sealed class InternalProfileAccessTests
 {

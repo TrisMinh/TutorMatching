@@ -1,8 +1,9 @@
+using TutorMatching.Scheduling.Api.Bookings.Application.Ports;
+using TutorMatching.Scheduling.Api.Bookings.Infrastructure.Http;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Configuration;
-using TutorMatching.Scheduling.Api.Infrastructure;
 namespace TutorMatching.Scheduling.Tests;
 public sealed class StudentClientTests
 {

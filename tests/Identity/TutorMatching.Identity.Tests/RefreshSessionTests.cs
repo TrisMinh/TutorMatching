@@ -1,4 +1,4 @@
-using TutorMatching.Identity.Api.Domain;
+using TutorMatching.Identity.Api.Authentication.Domain;
 
 namespace TutorMatching.Identity.Tests;
 

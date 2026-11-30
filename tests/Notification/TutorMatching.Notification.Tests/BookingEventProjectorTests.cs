@@ -1,6 +1,7 @@
+using TutorMatching.Notification.Api.Infrastructure.Persistence;
+using TutorMatching.Notification.Api.Notifications.Application;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using TutorMatching.Notification.Api.Infrastructure;
 
 namespace TutorMatching.Notification.Tests;
 

@@ -1,5 +1,5 @@
 """Read-only HTTP assertions against gateway on 5189 with Postman dependency simulation.
-Use the isolated test JWT config in docs/03-platform/schedule-aware-matching.md.
+Use the isolated test JWT config in docs/02-tra-cuu-ky-thuat/nen-tang/schedule-aware-matching.md.
 """
 import base64, hashlib, hmac, json, time, urllib.request, urllib.error, urllib.parse
 from datetime import datetime, timedelta, timezone

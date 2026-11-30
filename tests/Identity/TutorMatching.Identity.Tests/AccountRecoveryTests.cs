@@ -1,12 +1,12 @@
+using TutorMatching.Identity.Api.Accounts.Domain;
+using TutorMatching.Identity.Api.Authentication.Infrastructure.Security;
+using TutorMatching.Identity.Api.Infrastructure.Persistence;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using TutorMatching.Identity.Api.Domain;
-using TutorMatching.Identity.Api.Infrastructure;
-using TutorMatching.Identity.Api.Security;
 
 namespace TutorMatching.Identity.Tests;
 
