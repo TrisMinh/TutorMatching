@@ -24,6 +24,18 @@ public sealed class IdentityApiTests : IClassFixture<IdentityApiFactory>
         client = factory.CreateClient();
     }
 
+    [Theory]
+    [InlineData(null, "password")]
+    [InlineData("", "password")]
+    [InlineData("   ", "password")]
+    [InlineData("student@example.com", null)]
+    [InlineData("student@example.com", "")]
+    public async Task LoginRejectsMissingCredentials(string? email, string? password)
+    {
+        var response = await client.PostAsJsonAsync("/api/v1/auth/login", new {email, password});
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Fact]
     public async Task RegisterThenLoginReturnsTokenPair()
     {

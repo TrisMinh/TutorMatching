@@ -1,3 +1,4 @@
+using TutorMatching.BuildingBlocks.Scheduling;
 using TutorMatching.BuildingBlocks.Security;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
@@ -81,25 +82,27 @@ public static class CourseEndpoints
             return Results.Ok(new {course.Id,course.Title,course.TutorId,course.Image,course.Category,course.Description,course.Capacity,course.Status,course.Version,course.CancellationReason,course.CancelledAtUtc,Instructor=instructor,Enrolled=course.Enrollments.Count(e=>e.WithdrawnAtUtc==null),course.Sessions});
         }).AllowAnonymous();
         group.MapPut("/{id}", async (string id,CourseInput input,ClaimsPrincipal user,TutorDbContext db,HttpContext context,IHttpClientFactory clients,CancellationToken ct) => {
+            var validationError=ValidateInput(id,input,DateTimeOffset.UtcNow);
+            if(validationError is not null)return Results.BadRequest(new{error=validationError});
             await using var transaction=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
             var uid=Guid.Parse(user.FindFirstValue("sub")!);
             var tutor=await db.TutorProfiles.SingleOrDefaultAsync(t=>t.UserId==uid,ct);
             if(tutor is null) return Results.NotFound();
-            if(string.IsNullOrWhiteSpace(input.Title)||input.Capacity<1||input.Sessions.Count==0||input.Sessions.Any(s=>s.EndAtUtc<=s.StartAtUtc)) return Results.BadRequest(new{error="Valid title, capacity and sessions are required."});
             var ordered=input.Sessions.OrderBy(s=>s.StartAtUtc).ToArray();
             if(ordered.Skip(1).Where((s,i)=>s.StartAtUtc<ordered[i].EndAtUtc).Any()) return Results.BadRequest(new{error="Sessions overlap."});
             var course=await db.Courses.Include(c=>c.Sessions).Include(c=>c.Enrollments).SingleOrDefaultAsync(c=>c.Id==id,ct);
             if(course is not null && course.TutorId!=tutor.Id) return Results.Forbid();
+            if(course is not null && input.Version!=course.Version)return Results.Conflict(new{error="This course changed. Reload it before saving your edits."});
             if(course is not null && course.Status=="Cancelled")return Results.Conflict(new{error="A cancelled course cannot be edited."});
             if(course is not null && course.Sessions.Any(s=>s.StartAtUtc<=DateTimeOffset.UtcNow))return Results.Conflict(new{error="A started course cannot be edited."});
             if(course is not null && course.Enrollments.Count(e=>e.WithdrawnAtUtc==null)>input.Capacity) return Results.Conflict();
             var teacherSessions=await db.CourseSessions.Where(s=>s.CourseId!=id&&db.Courses.Any(c=>c.Id==s.CourseId&&c.TutorId==tutor.Id&&c.Status!="Cancelled")).ToListAsync(ct);
             if(ordered.Any(s=>teacherSessions.Any(o=>s.StartAtUtc<o.EndAtUtc&&o.StartAtUtc<s.EndAtUtc)))return Results.Conflict(new{error="Instructor already teaches at this time."});
-            if(course is not null&&course.Enrollments.Count>0&&!course.Sessions.OrderBy(s=>s.StartAtUtc).Select(s=>(s.StartAtUtc,s.EndAtUtc)).SequenceEqual(ordered.Select(s=>(s.StartAtUtc,s.EndAtUtc))))return Results.Conflict(new{error="An enrolled course cannot be rescheduled without resolving existing enrollments."});
+            if(course is not null&&course.Enrollments.Any(e=>e.WithdrawnAtUtc==null)&&!course.Sessions.OrderBy(s=>s.StartAtUtc).Select(s=>(s.StartAtUtc,s.EndAtUtc)).SequenceEqual(ordered.Select(s=>(s.StartAtUtc,s.EndAtUtc))))return Results.Conflict(new{error="An enrolled course cannot be rescheduled without resolving existing enrollments."});
             if(await ConflictsWithBookings(ordered,context,clients,ct))return Results.Conflict(new{error="Session overlaps a confirmed booking."});
             var isNew=course is null;
             if(course is null) {course=new Course{Id=id,TutorId=tutor.Id};db.Courses.Add(course);}
-            course.Title=input.Title;course.Image=input.Image;course.Description=input.Description;course.Category=input.Category;course.Capacity=input.Capacity;course.Version=isNew?1:course.Version+1;
+            course.Title=input.Title.Trim();course.Image=input.Image;course.Description=input.Description;course.Category=input.Category;course.Capacity=input.Capacity;course.Version=isNew?1:course.Version+1;
             if(!course.Sessions.OrderBy(s=>s.StartAtUtc).Select(s=>(s.StartAtUtc,s.EndAtUtc)).SequenceEqual(ordered.Select(s=>(s.StartAtUtc,s.EndAtUtc)))){
                 db.CourseSessions.RemoveRange(course.Sessions);
                 course.Sessions=ordered.Select(s=>new CourseSession{Id=Guid.NewGuid(),CourseId=id,StartAtUtc=s.StartAtUtc,EndAtUtc=s.EndAtUtc}).ToList();
@@ -107,7 +110,7 @@ public static class CourseEndpoints
             }
             await db.SaveChangesAsync(ct);await transaction.CommitAsync(ct);return Results.Ok(new{course.Id});
         }).RequireAuthorization(p=>p.RequireRole("Tutor"));
-        group.MapPost("/{id}/enrollments", async(string id,ClaimsPrincipal user,TutorDbContext db,HttpContext context,IHttpClientFactory clients,CancellationToken ct)=>{
+        group.MapPost("/{id}/enrollments", async(string id,ClaimsPrincipal user,TutorDbContext db,HttpContext context,IHttpClientFactory clients,StudentBusyClient busyClient,CancellationToken ct)=>{
             var uid=Guid.Parse(user.FindFirstValue("sub")!);
             await using var transaction=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
             var course=await db.Courses.Include(c=>c.Enrollments).SingleOrDefaultAsync(c=>c.Id==id,ct);
@@ -118,6 +121,11 @@ public static class CourseEndpoints
             if(course.Enrollments.Count(e=>e.WithdrawnAtUtc==null)>=course.Capacity)return Results.Conflict(new{error="Course is full."});
             var sessions=await db.CourseSessions.Where(s=>s.CourseId==id).ToListAsync(ct);
             if(sessions.Count==0||sessions.Any(s=>s.StartAtUtc<=DateTimeOffset.UtcNow))return Results.Conflict(new{error="Registration is closed because the course has already started."});
+            try {
+                var busy=await busyClient.GetSlotsAsync(sessions.Min(s=>s.StartAtUtc),sessions.Max(s=>s.EndAtUtc),context.Request.Headers.Authorization.ToString(),ct);
+                if(sessions.Any(s=>busy.Any(b=>s.StartAtUtc<b.EndAtUtc&&b.StartAtUtc<s.EndAtUtc)))return Results.Conflict(new{error="A session overlaps your personal busy time."});
+            }catch(HttpRequestException){return Results.Json(new{error="Your schedule could not be checked. Please try again."},statusCode:503);}
+            catch(OperationCanceledException) when(!ct.IsCancellationRequested){return Results.Json(new{error="Your schedule could not be checked. Please try again."},statusCode:503);}
             var otherSessions=await db.CourseSessions.Where(s=>db.CourseEnrollments.Any(e=>e.CourseId==s.CourseId&&e.StudentUserId==uid&&e.WithdrawnAtUtc==null&&db.Courses.Any(c=>c.Id==s.CourseId&&c.Status!="Cancelled"))).ToListAsync(ct);
             if(sessions.Any(s=>otherSessions.Any(o=>s.StartAtUtc<o.EndAtUtc&&o.StartAtUtc<s.EndAtUtc)))return Results.Conflict(new{error="A session overlaps an enrolled course."});
             if(await ConflictsWithBookings(sessions.Select(s=>new CourseSessionInput(s.StartAtUtc,s.EndAtUtc)),context,clients,ct))return Results.Conflict(new{error="A session overlaps a confirmed booking."});
@@ -140,6 +148,18 @@ public static class CourseEndpoints
             await db.SaveChangesAsync(ct);await transaction.CommitAsync(ct);return Results.Ok(new{enrolled=true});
         }).RequireAuthorization(p=>p.RequireRole("Student"));
     }
+    public static string? ValidateInput(string id, CourseInput input, DateTimeOffset now)
+    {
+        if(string.IsNullOrWhiteSpace(id)||id.Length>100)return "Course ID must be between 1 and 100 characters.";
+        if(string.IsNullOrWhiteSpace(input.Title)||input.Title.Trim().Length>160)return "Title is required and cannot exceed 160 characters.";
+        if(input.Image is null||input.Category is null||input.Description is null)return "Image, category and description must be strings.";
+        if(input.Capacity<1)return "Capacity must be at least 1.";
+        if(input.Sessions is null||input.Sessions.Count==0||input.Sessions.Any(s=>s is null))return "At least one valid session is required.";
+        if(input.Sessions.Any(s=>s.StartAtUtc<=now||s.EndAtUtc<=s.StartAtUtc))return "Sessions must start in the future and end after their start.";
+        var ordered=input.Sessions.OrderBy(s=>s.StartAtUtc).ToArray();
+        if(ordered.Skip(1).Where((s,i)=>s.StartAtUtc<ordered[i].EndAtUtc).Any())return "Sessions overlap.";
+        return null;
+    }
     private static async Task<bool> ConflictsWithBookings(IEnumerable<CourseSessionInput> sessions,HttpContext context,IHttpClientFactory clients,CancellationToken ct){
         using var request=new HttpRequestMessage(HttpMethod.Get,"/api/v1/bookings");
         request.Headers.TryAddWithoutValidation("Authorization",context.Request.Headers.Authorization.ToString());
@@ -151,5 +171,5 @@ public static class CourseEndpoints
 }
 public sealed record BookingSlot(string Status,DateTimeOffset StartAtUtc,DateTimeOffset EndAtUtc);
 public sealed record EnrollmentStudent(string DisplayName,string? AvatarUrl=null);
-public sealed record CourseInput(string Title,string Image,string Category,string Description,int Capacity,List<CourseSessionInput> Sessions);
+public sealed record CourseInput(string Title,string Image,string Category,string Description,int Capacity,List<CourseSessionInput> Sessions,int? Version=null);
 public sealed record CourseSessionInput(DateTimeOffset StartAtUtc,DateTimeOffset EndAtUtc);

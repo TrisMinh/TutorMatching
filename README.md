@@ -4,6 +4,13 @@ Nền tảng ghép cặp gia sư và học sinh theo khung giờ, kết hợp đ
 
 ![Giao diện đăng nhập TutorMatching](docs/images/sign-in.png)
 
+## Tài liệu và kiểm chứng bản mới
+
+- [Giáo trình giải thích dự án](docs/README.md).
+- [Kế hoạch hoàn thiện và kết quả kiểm chứng](docs/12-doi-chieu-de-tai/ke-hoach-hoan-thien.md).
+- [Chạy demo và kiểm thử tách biệt](docs/12-doi-chieu-de-tai/huong-dan-chay-va-kiem-chung.md).
+- [Hợp đồng API lịch tổng tại Gateway](docs/03-platform/personal-schedule-api.md).
+
 ## Chức năng chính
 
 - **Student:** tìm gia sư theo môn và thời gian trống, giữ chỗ và xác nhận booking, đăng ký khóa học, xem khóa đã đăng ký và lịch học cá nhân.

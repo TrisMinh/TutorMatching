@@ -1,5 +1,8 @@
+using System.Text.Json.Serialization;
+
 namespace TutorMatching.Notification.Api.Domain;
 
+[JsonConverter(typeof(JsonStringEnumConverter<ReadStatus>))]
 public enum ReadStatus
 {
     Unread,

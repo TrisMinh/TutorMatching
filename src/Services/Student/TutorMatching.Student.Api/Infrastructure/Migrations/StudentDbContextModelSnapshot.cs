@@ -38,6 +38,36 @@ namespace TutorMatching.Student.Api.Infrastructure.Migrations
                     b.ToTable("saved_tutors", (string)null);
                 });
 
+            modelBuilder.Entity("TutorMatching.Student.Api.Domain.StudentBusyTime", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("EndAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<int>("RepeatWeeks")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("StartAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("student_busy_times", (string)null);
+                });
+
             modelBuilder.Entity("TutorMatching.Student.Api.Domain.StudentProfile", b =>
                 {
                     b.Property<Guid>("Id")

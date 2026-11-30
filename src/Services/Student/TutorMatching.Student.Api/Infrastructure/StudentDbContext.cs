@@ -5,12 +5,17 @@ namespace TutorMatching.Student.Api.Infrastructure;
 
 public sealed class StudentDbContext(DbContextOptions<StudentDbContext> options) : DbContext(options)
 {
+    public DbSet<StudentBusyTime> BusyTimes => Set<StudentBusyTime>();
     public DbSet<StudentProfile> StudentProfiles => Set<StudentProfile>();
     public DbSet<SavedTutor> SavedTutors => Set<SavedTutor>();
     public DbSet<SubjectInterest> SubjectInterests => Set<SubjectInterest>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var busy = modelBuilder.Entity<StudentBusyTime>();
+        busy.ToTable("student_busy_times"); busy.HasKey(b => b.Id);
+        busy.Property(b => b.Label).HasMaxLength(120);
+        busy.HasIndex(b => b.UserId);
         var saved = modelBuilder.Entity<SavedTutor>();
         saved.ToTable("saved_tutors"); saved.HasKey(s => new {s.StudentId,s.TutorId});
         saved.HasOne<StudentProfile>().WithMany().HasForeignKey(s => s.StudentId).OnDelete(DeleteBehavior.Cascade);

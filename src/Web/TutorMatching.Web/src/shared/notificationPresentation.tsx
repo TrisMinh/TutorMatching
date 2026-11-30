@@ -15,3 +15,9 @@ export function NotificationDetails({item}:{item:NotificationItem}){
  const summary=item.type==='CourseEnrolled'&&item.className&&!item.startAtUtc?'':notificationSummary(item);
  return <div className="notification-details"><div className="notification-actor"><NotificationAvatar item={item}/>{item.actorName&&<span>{item.actorName}</span>}</div>{item.className&&<p className="notification-class">{item.className}</p>}{summary&&summary!==item.className&&<p>{summary}</p>}</div>;
 }
+
+export function NotificationHeading({item}:{item:NotificationItem}){
+ const tone=item.type==='BookingConfirmed'?'confirmed':item.type==='BookingCancelled'||item.type==='CourseCancelled'?'cancelled':'neutral';
+ if(tone==='neutral')return <>{notificationTitle(item)}</>;
+ return <span className={`notification-event notification-event--${tone}`}><svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.6"/>{tone==='confirmed'?<path d="m6 10 2.5 2.5L14 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>:<path d="m7 7 6 6m0-6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>}</svg>{notificationTitle(item)}</span>;
+}

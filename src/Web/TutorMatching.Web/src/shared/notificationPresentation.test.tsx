@@ -1,5 +1,5 @@
 import {render,screen,fireEvent} from '@testing-library/react';
-import {NotificationAvatar,NotificationDetails,notificationTitle,notificationSummary} from './notificationPresentation';
+import {NotificationAvatar,NotificationDetails,NotificationHeading,notificationTitle,notificationSummary} from './notificationPresentation';
 import type {NotificationItem} from '../api';
 const notice:NotificationItem={id:'n',type:'BookingConfirmed',title:'Booking confirmed',body:'Booking 11111111-1111-4111-8111-111111111111 starts at 2026-11-22T20:00:00.0000000+00:00.',status:'Unread',createdAtUtc:'2026-11-14T11:31:00Z'};
 it('sanitizes old text when booking enrichment is unavailable',()=>{
@@ -26,4 +26,10 @@ it('shows the course once when enrollment has no scheduled lesson yet',()=>{
  expect(screen.getAllByText('UX Research Class')).toHaveLength(1);
  expect(screen.getByText('Linh Tran')).toBeVisible();
  expect(screen.queryByText('Linh Tran enrolled in UX Research Class.')).not.toBeInTheDocument();
+});
+
+it.each([['BookingConfirmed','confirmed'],['BookingCancelled','cancelled']])('makes %s recognizable with a labeled colored heading', (type,tone)=>{
+ const {container}=render(<NotificationHeading item={{...notice,type,title:type==='BookingConfirmed'?'Booking confirmed':'Booking cancelled'}}/>);
+ expect(container.querySelector('.notification-event--'+tone)).toHaveTextContent(type==='BookingConfirmed'?'Booking confirmed':'Booking cancelled');
+ expect(container.querySelector('svg')).toHaveAttribute('aria-hidden','true');
 });

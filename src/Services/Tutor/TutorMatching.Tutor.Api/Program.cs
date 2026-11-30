@@ -1,3 +1,4 @@
+using TutorMatching.BuildingBlocks.Scheduling;
 using TutorMatching.BuildingBlocks.Security;
 using Microsoft.EntityFrameworkCore;
 using TutorMatching.BuildingBlocks.Hosting;
@@ -15,6 +16,7 @@ builder.Services.AddSingleton(TimeProvider.System);
      client.Timeout = TimeSpan.FromSeconds(5);
  });
 builder.Services.AddHttpClient();
+builder.Services.AddHttpClient<StudentBusyClient>(client=>{client.BaseAddress=new Uri(builder.Configuration["Services:Student"]??"http://student-service:8080");client.Timeout=TimeSpan.FromSeconds(5);});
 builder.Services.AddHttpClient("student",client=>client.BaseAddress=new Uri(builder.Configuration["Services:Student"]??"http://student-service:8080"));
 builder.Services.AddHttpClient("scheduling",client=>client.BaseAddress=new Uri(builder.Configuration["Services:Scheduling"]??"http://scheduling-service:8080"));
 builder.Services.AddSingleton<StackExchange.Redis.IConnectionMultiplexer>(_=>StackExchange.Redis.ConnectionMultiplexer.Connect(builder.Configuration.GetConnectionString("Redis")??"redis:6379,abortConnect=false"));

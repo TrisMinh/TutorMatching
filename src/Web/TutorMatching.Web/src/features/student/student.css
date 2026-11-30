@@ -390,7 +390,7 @@
 }
 
 .legacy-date > span { margin-right: 7px; }
-.legacy-date button {
+.legacy-date button:not(.tm-button):not(.tm-select) {
   display: grid;
   width: 28px;
   height: 28px;
@@ -1081,4 +1081,17 @@
  .lesson-detail-footer { margin-top:24px; gap:20px; }
  .lesson-detail-actions { flex-direction:column-reverse; align-items:stretch; }
  .lesson-detail-actions a,.lesson-detail-actions .tm-button { width:100%; }
+}
+
+/* Date navigation buttons must not override shared Select and Button components. */
+.legacy-date { flex-wrap:wrap; }
+.legacy-date .tm-button { width:auto; min-width:76px; min-height:44px; height:auto; font-size:13px; padding:10px 14px; }
+.legacy-date .tm-select { display:inline-flex; align-items:center; width:auto; min-width:210px; max-width:100%; min-height:44px; height:auto; padding:10px 14px; border:1px solid var(--color-border); background:white; color:var(--color-ink); font-size:13px; line-height:1.4; }
+.legacy-date .tm-select>span { white-space:normal; }
+@media(max-width:1199px){
+ .course-calendar-frame { overflow-x:auto; }
+ .course-calendar-frame .course-calendar-header,.course-calendar-frame .course-calendar-timeline { min-width:920px; }
+ .course-calendar-frame .course-calendar-event { justify-content:flex-start; padding:6px; }
+ .course-calendar-frame .course-calendar-event-copy { display:block; }
+ .course-calendar-frame .course-calendar-event>img { width:24px; }
 }

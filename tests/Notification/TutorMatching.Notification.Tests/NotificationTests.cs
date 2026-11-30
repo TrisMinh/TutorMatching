@@ -1,9 +1,29 @@
+using System.Text.Json;
 using TutorMatching.Notification.Api.Domain;
 
 namespace TutorMatching.Notification.Tests;
 
 public sealed class NotificationTests
 {
+    [Theory]
+    [InlineData(false, "Unread")]
+    [InlineData(true, "Read")]
+    public void NotificationStatusSerializesAsFrontendContract(bool read, string expected)
+    {
+        var recipient = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+        var notification = NotificationItem.Create(
+            recipient, Guid.NewGuid(), Guid.NewGuid(), "BookingConfirmed", "Confirmed", "Body", now);
+        if (read) notification.MarkRead(recipient, now);
+
+        // The endpoint projects the enum unchanged. Exercise actual JSON serialization,
+        // rather than a mock that already contains the expected string.
+        var json = JsonSerializer.Serialize(new { notification.Status }, JsonSerializerOptions.Web);
+        using var document = JsonDocument.Parse(json);
+        Assert.Equal(JsonValueKind.String, document.RootElement.GetProperty("status").ValueKind);
+        Assert.Equal(expected, document.RootElement.GetProperty("status").GetString());
+    }
+
     [Fact]
     public void MarkReadRejectsDifferentRecipient()
     {

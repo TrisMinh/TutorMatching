@@ -39,7 +39,7 @@ public static class StudentEndpoints
         });
 
         endpoints.MapGet("/internal/v1/students/by-user/{userId:guid}", GetByUserIdAsync)
-            .RequireAuthorization()
+            .RequireAuthorization(policy => policy.RequireRole("Service").RequireClaim("scope", "student.profile"))
             .WithTags("Internal");
         return endpoints;
     }

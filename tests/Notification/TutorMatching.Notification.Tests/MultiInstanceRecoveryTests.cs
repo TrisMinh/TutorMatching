@@ -1,3 +1,4 @@
+using TutorMatching.Tests;
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -11,11 +12,11 @@ namespace TutorMatching.Notification.Tests;
 
 public sealed class MultiInstanceRecoveryTests
 {
-    [Fact]
+    [IntegrationFact("TEST_NOTIFICATION_DB")]
     public async Task CompetingProjectorsDeduplicateAndThreeWorkersDeliverEachReminderOnce()
     {
-        var connection = Environment.GetEnvironmentVariable("TEST_NOTIFICATION_DB");
-        if (string.IsNullOrWhiteSpace(connection)) return;
+        var connection = IntegrationDependencies.Require("TEST_NOTIFICATION_DB");
+
         var builder = new NpgsqlConnectionStringBuilder(connection) { Database = "notification_recovery_" + Guid.NewGuid().ToString("N") };
         await using var admin = new NpgsqlConnection(connection);
         await admin.OpenAsync();

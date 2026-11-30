@@ -1,3 +1,4 @@
+using TutorMatching.BuildingBlocks.Scheduling;
 using TutorMatching.BuildingBlocks.Security;
 using System.Diagnostics;
 using System.Security.Claims;
@@ -58,12 +59,17 @@ public static class BookingEndpoints
         SchedulingDbContext dbContext,
         IBookingHoldStore holdStore,
         ITutorClient tutorClient,
+        StudentBusyClient busyClient,
         IStudentClient studentClient,
         AccountDirectoryClient directory,
         TimeProvider timeProvider,
         CancellationToken cancellationToken)
     {
         var studentUserId = GetUserId(principal);
+        if (request.StartAtUtc.Offset != TimeSpan.Zero || request.StartAtUtc.Minute % 30 != 0
+            || request.StartAtUtc.Second != 0 || request.StartAtUtc.Ticks % TimeSpan.TicksPerSecond != 0
+            || request.StartAtUtc.Year >= 9999)
+            return Results.BadRequest(new { error = "Start must use UTC and a whole 00 or 30 minute boundary." });
         var slot = TimeSlot.Create(request.StartAtUtc, request.StartAtUtc.AddHours(1));
         var now = timeProvider.GetUtcNow();
         if (slot.StartAtUtc <= now || slot.StartAtUtc > now.AddDays(90))
@@ -75,6 +81,8 @@ public static class BookingEndpoints
         }
 
         var authorization = httpContext.Request.Headers.Authorization.ToString();
+        var busyCheck = await CheckBusyAsync(busyClient, slot.StartAtUtc, slot.EndAtUtc, authorization, cancellationToken);
+        if (busyCheck is not null) return busyCheck;
         var student = await studentClient.GetByUserIdAsync(studentUserId, authorization, cancellationToken);
         var tutor = await tutorClient.ValidateAvailabilityAsync(
             request.TutorId,
@@ -157,6 +165,7 @@ public static class BookingEndpoints
         SchedulingDbContext dbContext,
         IBookingHoldStore holdStore,
         ITutorClient tutorClient,
+        StudentBusyClient busyClient,
         TimeProvider timeProvider,
         CancellationToken cancellationToken)
     {
@@ -184,6 +193,9 @@ public static class BookingEndpoints
                 statusCode: StatusCodes.Status409Conflict);
         }
 
+        if (hold.StartAtUtc <= timeProvider.GetUtcNow()) return Results.Conflict(new { error = "This lesson has already started. Select a future slot." });
+        var busyCheck = await CheckBusyAsync(busyClient, hold.StartAtUtc, hold.EndAtUtc, httpContext.Request.Headers.Authorization.ToString(), cancellationToken);
+        if (busyCheck is not null) return busyCheck;
         var availability=await tutorClient.ValidateAvailabilityAsync(hold.TutorId,hold.SubjectId,hold.StartAtUtc,httpContext.Request.Headers.Authorization.ToString(),cancellationToken);
         if(availability is null)return Results.StatusCode(503);
         if(!availability.Valid)return Results.Conflict(new{error="The student or tutor now has a conflicting course session."});
@@ -223,6 +235,18 @@ public static class BookingEndpoints
             LogCleanupFailure(httpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("BookingCleanup"),exception);
         }
         return Results.Created($"/api/v1/bookings/{booking.Id}", ToResponse(booking));
+    }
+
+    private static async Task<IResult?> CheckBusyAsync(StudentBusyClient client, DateTimeOffset from, DateTimeOffset to, string authorization, CancellationToken ct)
+    {
+        try
+        {
+            var slots = await client.GetSlotsAsync(from, to, authorization, ct);
+            return slots.Any(s => s.StartAtUtc < to && from < s.EndAtUtc)
+                ? Results.Conflict(new { error = "This lesson overlaps your personal busy schedule." }) : null;
+        }
+        catch (HttpRequestException) { return Results.Problem(statusCode:503, title:"Your busy schedule could not be checked. Please retry."); }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return Results.Problem(statusCode:503, title:"Your busy schedule could not be checked. Please retry."); }
     }
 
     private static async Task<IResult> ListAsync(
@@ -282,10 +306,11 @@ public static class BookingEndpoints
 
     private static async Task<IResult> QueryBookedSlotsAsync(
         SlotQueryRequest request,
+        ClaimsPrincipal user,
         SchedulingDbContext dbContext,
         CancellationToken cancellationToken)
     {
-        if (request.TutorIds.Count > 100 || request.ToUtc - request.FromUtc > TimeSpan.FromDays(7))
+        if (request.ToUtc <= request.FromUtc || request.TutorIds.Count > 100 || request.ToUtc - request.FromUtc > TimeSpan.FromDays(7))
         {
             return Results.BadRequest(new { error = "At most 100 tutors and a 7-day range are allowed." });
         }
@@ -297,7 +322,12 @@ public static class BookingEndpoints
                 && request.FromUtc < booking.EndAtUtc)
             .Select(booking => new { booking.TutorId, booking.StartAtUtc, booking.EndAtUtc })
             .ToListAsync(cancellationToken);
-        return Results.Ok(new { bookedSlots = rows });
+        var userId = GetUserId(user);
+        var studentSlots = await dbContext.Bookings.AsNoTracking()
+            .Where(b => b.StudentUserId == userId && b.Status == BookingStatus.Confirmed
+                && b.StartAtUtc < request.ToUtc && request.FromUtc < b.EndAtUtc)
+            .Select(b => new { b.StartAtUtc, b.EndAtUtc }).ToListAsync(cancellationToken);
+        return Results.Ok(new { bookedSlots = rows, studentSlots });
     }
 
     private static async Task<BookingHold?> ValidOwnedHoldAsync(

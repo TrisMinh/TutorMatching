@@ -42,12 +42,12 @@ public sealed class RedisBookingHoldStore(
 {
     private const int HoldSeconds = 300;
     private const string CreateScript =
-        "for i=1,6 do if redis.call('exists',KEYS[i])==1 then return 0 end end "
-        + "for i=1,6 do redis.call('set',KEYS[i],ARGV[1],'PX',ARGV[3]) end "
-        + "redis.call('set',KEYS[7],ARGV[2],'PX',ARGV[3]); return 1";
+        "for i=1,#KEYS-1 do if redis.call('exists',KEYS[i])==1 then return 0 end end "
+        + "for i=1,#KEYS-1 do redis.call('set',KEYS[i],ARGV[1],'PX',ARGV[3]) end "
+        + "redis.call('set',KEYS[#KEYS],ARGV[2],'PX',ARGV[3]); return 1";
     private const string ReleaseScript =
-        "for i=1,6 do if redis.call('get',KEYS[i])==ARGV[1] then redis.call('del',KEYS[i]) end end "
-        + "if redis.call('get',KEYS[7]) then redis.call('del',KEYS[7]) end; return 1";
+        "for i=1,#KEYS-1 do if redis.call('get',KEYS[i])==ARGV[1] then redis.call('del',KEYS[i]) end end "
+        + "redis.call('del',KEYS[#KEYS]); return 1";
 
     public async Task<HoldCreationResult> TryCreateAsync(
         Guid studentId,
@@ -109,7 +109,9 @@ public sealed class RedisBookingHoldStore(
 
     private static string[] BuildLockKeys(Guid tutorId, Guid studentId, DateTimeOffset start)
     {
-        var starts = new[] { start.AddMinutes(-30), start, start.AddMinutes(30) };
+        // A one-hour slot occupies two half-hour buckets: [start, end).
+        // Including the preceding bucket incorrectly blocks adjacent lessons.
+        var starts = new[] { start, start.AddMinutes(30) };
         return starts.Select(value => $"booking:lock:tutor:{tutorId:N}:{value.ToUnixTimeSeconds()}")
             .Concat(starts.Select(value => $"booking:lock:student:{studentId:N}:{value.ToUnixTimeSeconds()}"))
             .ToArray();

@@ -1,3 +1,5 @@
+import './find-tutors-layout.css';
+import {BusySchedulePanel} from './BusyScheduleEditor';
 import {FriendlyEmptyState} from '../../shared/FriendlyEmptyState';
 import {prepareAvatar} from '../../shared/prepareAvatar';
 import {notifyAction} from '../../shared/notificationEvents';
@@ -16,7 +18,7 @@ import './student.css';
 import { CourseIcon, TrendIcon } from '../../design-system/CourseIcon';
 import { CourseCalendar, calendarWeek, calendarDay, calendarZones } from './CourseCalendar';
 import { Toast } from '../../shared/Toast';
-import {NotificationDetails,notificationTitle} from '../../shared/notificationPresentation';
+import {NotificationDetails,NotificationHeading} from '../../shared/notificationPresentation';
 import { BookingDetailsPanel } from '../../shared/BookingDetailsPanel';
 import { Select } from '../../design-system/Select';
 import { MyCourses } from '../../shared/MyCourses';
@@ -51,15 +53,7 @@ export function TemplateDashboardReference({mode='student',active='dashboard'}:{
   const navigate=useMotionNavigate();
   const loadCourses=useCallback(()=>isTutor?gatewayClient.listMyCourses():gatewayClient.listCourses(),[isTutor]);
   const {data:realCourses,reload:reloadCatalog}=useGatewayResource(loadCourses,[]);
-  const loadPersonalSchedule=useCallback(async()=>{
-    const [courses,bookings,subjects]=await Promise.all([gatewayClient.listMyCourses(),gatewayClient.listBookings(),gatewayClient.listSubjects()]);
-    const lessons=bookings.filter(b=>b.status==='Confirmed').map(b=>({
-      id:`booking:${b.id}`,title:`${subjects.find(s=>s.id===b.subjectId)?.name??'Private'} lesson`,
-      tutorId:b.tutorId,instructor:'Private lesson',image:'/assets/figma/student-tutor-1.jpg',category:'Booking',description:'Confirmed private booking',capacity:1,enrolled:1,
-      sessions:[{id:b.id,startAtUtc:b.startAtUtc,endAtUtc:b.endAtUtc}],
-    }));
-    return [...courses.filter(c=>c.status!=='Cancelled'),...lessons];
-  },[]);
+  const loadPersonalSchedule=useCallback(()=>gatewayClient.listPersonalSchedule(),[]);
   const {data:personalSchedule,loading:scheduleLoading,error:scheduleError,reload:reloadSchedule}=useGatewayResource(loadPersonalSchedule,[]);
   const enrolledSchedule=personalSchedule.filter(item=>!item.id.startsWith('booking:'));
   function showScheduleItem(id:string){
@@ -157,6 +151,7 @@ export function TemplateDashboardReference({mode='student',active='dashboard'}:{
             <span>{weekLabel}</span>
             <button aria-label="Previous week" onClick={() => {setWeekOffset((value) => value - 1);setSelectedDate('');setMonthShift(0);}} type="button">‹</button>
             <button aria-label="Next week" onClick={() => {setWeekOffset((value) => value + 1);setSelectedDate('');setMonthShift(0);}} type="button">›</button>
+            <Button variant="secondary" onClick={()=>{setWeekOffset(0);setSelectedDate('');setMonthShift(0);}}>Today</Button>
             <Select className="schedule-timezone" aria-label="Schedule timezone" value={scheduleZone} onChange={event=>{setScheduleZone(event.target.value);localStorage.setItem('tutormatching.scheduleZone',event.target.value);setSelectedDate('');setMonthShift(0);}}>{calendarZones.map(([value,label])=><option key={value} value={value}>{label}</option>)}</Select>
           </div>
           <div className="schedule-legend"><span>● {isTutor?'Courses I teach':'Enrolled courses'}</span><span>● Confirmed bookings</span></div>
@@ -165,10 +160,11 @@ export function TemplateDashboardReference({mode='student',active='dashboard'}:{
           <CourseCalendar courses={personalSchedule} offset={weekOffset} zone={scheduleZone} selectedDate={selectedDate} onOpen={id=>navigate(id.startsWith('booking:')?bookingPath(id.slice(8)):coursePath(id),{viewTransition:true})}/>
           {!scheduleLoading&&!scheduleError&&personalSchedule.length>0&&!weekHasSessions&&<p role="status">No sessions this week. Your enrolled courses are still saved; select a course above to jump to its next session.</p>}
           {!scheduleLoading&&!scheduleError&&!personalSchedule.length?<p>No enrolled courses or confirmed bookings yet. Browse the courses below to get started.</p>:null}
+          {!isTutor&&<BusySchedulePanel/>}
           <div className="legacy-tabs" role="tablist" aria-label="Course type">{courseTabs.map(tab=><button aria-selected={courseFilter===tab} className={courseFilter===tab?'is-active':''} key={tab} onClick={()=>setCourseFilter(tab)} role="tab" type="button">{tab}</button>)}</div>
           <div className="course-view-toolbar"><span>Course view</span><div role="group" aria-label="Course card size">{(['small','medium','large'] as const).map((size,index)=><button aria-label={`${size} cards`} title={`${size[0].toUpperCase()+size.slice(1)} cards`} aria-pressed={courseSize===size} key={size} onClick={()=>changeCourseSize(size)} type="button"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">{Array.from({length:3-index},(_,column)=>Array.from({length:2},(_,row)=><rect key={`${column}-${row}`} x={1+column*(16/(3-index))} y={2+row*8} width={16/(3-index)-2} height="6" rx="1"/>))}</svg></button>)}</div></div>
           <div ref={coursePanelRef} className={`legacy-courses course-tab-panel course-size-${courseSize}`} key={courseFilter} role="tabpanel" aria-label={courseFilter}>
-            {realCourses.filter(course=>course.status!=='Cancelled').filter(course=>courseFilter==='All Course'||course.category===courseFilter).map(course=><Link key={course.id} to={coursePath(course.id)} viewTransition><img src={course.image} alt=""/><strong>{course.title}</strong><span>{course.instructor}</span></Link>)}
+            {realCourses.filter(course=>course.status!=='Cancelled').filter(course=>courseFilter==='All Course'||course.category===courseFilter).map(course=><Link key={course.id} to={coursePath(course.id)} viewTransition><img src={course.image || "/assets/figma/dashboard-research.png"} alt=""/><strong>{course.title}</strong><span>{course.instructor}</span></Link>)}
           </div>
           {upcomingBookings.length ? <section className="dashboard-additional-bookings"><h2>{isTutor?'Your upcoming lessons':'Your booked lessons'}</h2><div className="legacy-courses">{upcomingBookings.map((booking,index)=><Link key={booking.id} to={bookingPath(booking.id)} viewTransition><img alt="" src={`/assets/figma/student-tutor-${index%3+1}.jpg`}/><strong>{isTutor?'Teaching session':'Online lesson'}</strong><span>{new Date(booking.startAtUtc).toLocaleString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></Link>)}</div></section> : null}
         </div>
@@ -255,7 +251,10 @@ export function FindTutorsScreen() {
   const [gridSize,setGridSize]=useState<'small'|'medium'|'large'>(()=>{const saved=localStorage.getItem('tutormatching.tutorGrid');return saved==='small'||saved==='large'?saved:'medium';});
   const [query, setQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
+  const today = () => new Intl.DateTimeFormat('en-CA', {year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Ho_Chi_Minh'}).format(new Date());
   const [availableToday, setAvailableToday] = useState(false);
+  const [matchDate, setMatchDate] = useState(today);
+  const [page, setPage] = useState(1);
   const [subjectFilter,setSubjectFilter]=useState('');
   const [sortOrder,setSortOrder]=useState('relevance');
   const [savedTutors, setSavedTutors] = useState<string[]>([]);
@@ -265,18 +264,13 @@ export function FindTutorsScreen() {
 
   const loadSubjects = useCallback(() => gatewayClient.listSubjects(), []);
   const { data: subjects } = useGatewayResource(loadSubjects, null);
-  const mathematics = subjects?.find((subject) => subject.id === subjectFilter);
   const loadTutors = useCallback(async () => {
-    if (!availableToday || !mathematics) return gatewayClient.searchTutors(mathematics?.id, 1, 100);
-    const date = new Intl.DateTimeFormat('en-CA', {
-      year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Ho_Chi_Minh',
-    }).format(new Date());
+    if (!availableToday) return gatewayClient.searchTutors(subjectFilter || undefined, page, 20, submittedQuery);
     const result = await gatewayClient.searchAvailableTutors({
-      subjectId: mathematics.id,
-      date,
-      timezone: 'Asia/Ho_Chi_Minh',
-      pageSize: 100,
+      subjectId: subjectFilter || undefined, date: matchDate, timezone: 'Asia/Ho_Chi_Minh',
+      page, pageSize: 20, query: submittedQuery, sort: sortOrder === 'name' ? 'name' : 'earliest',
     });
+    if (result.partial) throw new Error('Your schedule could not be fully checked. Please retry.');
     return {
       ...result,
       items: result.items.map((tutor) => ({
@@ -284,15 +278,17 @@ export function FindTutorsScreen() {
         availability: tutor.availableSlots,
       })),
     };
-  }, [availableToday, mathematics]);
+  }, [availableToday, subjectFilter, matchDate, page, submittedQuery, sortOrder]);
   const { data: remoteTutors, loading, error: tutorError, reload: reloadTutors } = useGatewayResource(loadTutors, null);
+  useEffect(() => {setPage(1);}, [availableToday, subjectFilter, matchDate, submittedQuery, sortOrder]);
+  useEffect(() => {const refresh=()=>void reloadTutors();window.addEventListener('focus',refresh);return()=>window.removeEventListener('focus',refresh);},[reloadTutors]);
   const availableTutors = useMemo<TutorCard[]>(
     () => remoteTutors ? remoteTutors.items.map((tutor, index) => mapTutor(tutor, index, subjects ?? [])) : [],
     [remoteTutors, subjects],
   );
   const tutors = useMemo(() => {
     const normalized = submittedQuery.trim().toLowerCase();
-    const results=availableTutors.filter((tutor) => !normalized||`${tutor.name} ${tutor.subjects}`.toLowerCase().includes(normalized));
+    const results=availableTutors.filter((tutor) => !normalized||`${tutor.name} ${tutor.subjects} ${tutor.bio}`.toLowerCase().includes(normalized));
     return sortOrder==='name'?results.sort((a,b)=>a.name.localeCompare(b.name)):results;
   }, [availableTutors, submittedQuery,sortOrder]);
 
@@ -300,17 +296,23 @@ export function FindTutorsScreen() {
     <AppShell active="find" contentClassName="find-tutors" mobileTitle="Find tutors" title="Find the right tutor">
       <section className="tutor-search-toolbar" aria-label="Search and filters">
       <form className="tutor-search" onSubmit={(event) => { event.preventDefault(); setSubmittedQuery(query); }}>
-        <input onChange={(event) => setQuery(event.target.value)} placeholder="Search by subject, tutor name, or keyword" value={query} />
+        <input aria-label="Search tutors" onChange={(event) => setQuery(event.target.value)} placeholder="Search by subject, tutor name, or keyword" value={query} />
         <Button size="large" type="submit">Search</Button>
       </form>
-      <div className="tutor-filter-bar"><label>Subject<Select value={subjectFilter} onChange={event=>{setSubjectFilter(event.target.value);setAvailableToday(false);}}><option value="">All subjects</option>{subjects?.map(subject=><option key={subject.id} value={subject.id}>{subject.name}</option>)}</Select></label><label>Availability<Select disabled={!subjectFilter} value={availableToday?'today':'any'} onChange={event=>setAvailableToday(event.target.value==='today')}><option value="any">Any time</option><option value="today">Available today</option></Select></label><label>Sort by<Select value={sortOrder} onChange={event=>setSortOrder(event.target.value)}><option value="relevance">Relevance</option><option value="name">Name A–Z</option></Select></label><Button variant="secondary" onClick={()=>{setSubjectFilter('');setAvailableToday(false);setSortOrder('relevance');setQuery('');setSubmittedQuery('');}}>Clear filters</Button></div>
+      <div className="tutor-filter-bar"><label>Subject<Select value={subjectFilter} onChange={event=>setSubjectFilter(event.target.value)}><option value="">All subjects</option>{subjects?.map(subject=><option key={subject.id} value={subject.id}>{subject.name}</option>)}</Select></label><label>Availability<Select value={availableToday?'today':'any'} onChange={event=>{setAvailableToday(event.target.value==='today');setMatchDate(today());}}><option value="any">Any time</option><option value="today">{matchDate === today() ? 'Available today' : 'Selected date'}</option></Select></label><label>Sort by<Select value={sortOrder} onChange={event=>setSortOrder(event.target.value)}><option value="relevance">{availableToday ? 'Earliest suitable slot' : 'Default order'}</option><option value="name">Name A–Z</option></Select></label><Button variant="secondary" onClick={()=>{setSubjectFilter('');setAvailableToday(false);setSortOrder('relevance');setQuery('');setSubmittedQuery('');}}>Clear filters</Button></div>
+      <div className="tutor-filter-bar tutor-schedule-filter">
+        <Button variant={availableToday ? 'primary' : 'secondary'} aria-pressed={availableToday} onClick={()=>setAvailableToday(value=>!value)}>Fits my schedule</Button>
+        <label>Lesson date (GMT+07)<input type="date" min={today()} max={new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()+90*86400000))} value={matchDate} onChange={event=>{if(event.target.value){setMatchDate(event.target.value);setAvailableToday(true);}}}/></label>
+      </div>
+      <p className="tutor-filter-help">{availableToday ? 'Showing 60-minute slots that do not overlap your personal busy times, confirmed bookings or enrolled courses on the selected date. Tutor bookings and courses are also excluded.' : 'Browsing profiles only. Turn on “Fits my schedule” to check a date against your lessons.'}</p>
       </section>
       <div className="tutor-results-title"><h2>Tutors matching your search</h2><div className="course-view-toolbar tutor-view-toolbar"><span>Grid view</span><div role="group" aria-label="Tutor grid size">{(['small','medium','large'] as const).map((size,index)=><button key={size} type="button" aria-label={`${size} tutor cards`} aria-pressed={gridSize===size} title={`${size} cards`} onClick={()=>{setGridSize(size);localStorage.setItem('tutormatching.tutorGrid',size);}}><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">{Array.from({length:3-index},(_,col)=>Array.from({length:2},(_,row)=><rect key={`${col}-${row}`} x={1+col*(16/(3-index))} y={2+row*8} width={16/(3-index)-2} height="6" rx="1"/>))}</svg></button>)}</div></div></div>
       <span aria-live="polite" className="sr-only">{loading ? 'Loading tutors' : `${tutors.length} tutors found`}</span>
       {tutorError ? <section role="alert"><p>Unable to load tutors.</p><Button onClick={() => void reloadTutors()}>Try again</Button></section> : null}
       {!loading && !tutorError && !tutors.length ? <FriendlyEmptyState kind="search" title="No tutors match this search." description="A different subject or a broader search might lead you to your next great tutor." action={{label:'Clear filters',onClick:()=>{setSubjectFilter('');setAvailableToday(false);setQuery('');setSubmittedQuery('');}}}/> : null}
+      {remoteTutors && !loading && !tutorError ? <nav className="tutor-pagination" aria-label="Tutor result pages"><Button variant="secondary" disabled={page<=1} onClick={()=>setPage(p=>p-1)}>Previous</Button><span>Page {page} · {remoteTutors.total} tutors</span><Button variant="secondary" disabled={page*20>=remoteTutors.total} onClick={()=>setPage(p=>p+1)}>Next</Button></nav> : null}
       <div className={`tutor-grid tutor-grid--${gridSize}`} key={gridSize}>
-        {tutors.map((tutor) => (
+        {!loading && !tutorError && tutors.map((tutor) => (
           <article className="tutor-card" key={tutor.id}>
             <button aria-label={`${savedTutors.includes(tutor.id) ? 'Remove' : 'Save'} ${tutor.shortName}`} aria-pressed={savedTutors.includes(tutor.id)} className={`tutor-card__favorite ${savedTutors.includes(tutor.id) ? 'is-saved' : ''}`} disabled={!!savingTutor} onClick={() => void toggleTutor(tutor.id)} type="button"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill={savedTutors.includes(tutor.id)?'currentColor':'none'} stroke="currentColor" strokeWidth="1.7"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
             <div className="tutor-card__avatar"><img alt={tutor.name} src={tutor.image}/><span /></div>
@@ -318,6 +320,7 @@ export function FindTutorsScreen() {
             <p className="tutor-card__subjects desktop-name">{tutor.subjects}</p><p className="tutor-card__subjects mobile-name">{tutor.mobileSubjects}</p>
             <p className="tutor-card__rating">{tutor.experience} years of teaching experience</p>
             <p className="tutor-card__bio">{tutor.bio || 'No biography provided.'}</p>
+            {availableToday && remoteTutors?.items.find(item=>item.id===tutor.id)?.availability[0] ? <p>Next suitable slot: {new Date(remoteTutors.items.find(item=>item.id===tutor.id)!.availability[0].startAtUtc).toLocaleString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} (GMT+07)</p> : null}
             <Link className="student-primary-link" to={`/student/tutors/${tutor.id}`} viewTransition>View profile</Link>
           </article>
         ))}
@@ -345,7 +348,7 @@ export function NotificationsScreen() {
  const {data,loading,error,reload,setData}=useGatewayResource(load,null);
  const [failure,setFailure]=useState('');
  async function read(item:NotificationItem){if(item.status!=='Unread')return;try{await gatewayClient.markNotificationRead(item.id);setData(value=>value?{...value,items:value.items.map(n=>n.id===item.id?{...n,status:'Read'}:n)}:value);}catch(reason){setFailure(reason instanceof Error?reason.message:'Unable to update notification.');}}
- return <AppShell active="notifications" contentClassName="notifications" title="Notifications">{loading?<p role="status">Loading notifications…</p>:error?<section role="alert"><p>Unable to load notifications.</p><Button onClick={()=>void reload()}>Try again</Button></section>:<div className="notification-list">{data?.items.map(item=><article className={`student-card notification-item notification-with-details ${item.status==='Unread'?'is-unread':''}`} key={item.id}><Link onClick={()=>void read(item)} to={item.courseId?`/student/courses/${encodeURIComponent(item.courseId)}`:item.bookingId?`/student/bookings/${item.bookingId}`:'/student/notifications'} className="notification-item-link"><h2>{notificationTitle(item)}</h2><NotificationDetails item={item}/></Link><time>{new Date(item.createdAtUtc).toLocaleString('en-GB',{timeZone:'Asia/Ho_Chi_Minh'})}</time></article>)}{!data?.items.length&&<FriendlyEmptyState kind="bell" title="No notifications yet." description="You’re all caught up. Updates about your bookings and courses will appear here." action={{label:'Explore courses',to:'/student/courses?view=discover'}}/>}</div>}{failure&&<p role="alert">{failure}</p>}</AppShell>;
+ return <AppShell active="notifications" contentClassName="notifications" title="Notifications">{loading?<p role="status">Loading notifications…</p>:error?<section role="alert"><p>Unable to load notifications.</p><Button onClick={()=>void reload()}>Try again</Button></section>:<div className="notification-list">{data?.items.map(item=><article className={`student-card notification-item notification-with-details ${item.status==='Unread'?'is-unread':''}`} key={item.id}><Link onClick={()=>void read(item)} to={item.courseId?`/student/courses/${encodeURIComponent(item.courseId)}`:item.bookingId?`/student/bookings/${item.bookingId}`:'/student/notifications'} className="notification-item-link"><h2><NotificationHeading item={item}/></h2><NotificationDetails item={item}/></Link><time>{new Date(item.createdAtUtc).toLocaleString('en-GB',{timeZone:'Asia/Ho_Chi_Minh'})}</time></article>)}{!data?.items.length&&<FriendlyEmptyState kind="bell" title="No notifications yet." description="You’re all caught up. Updates about your bookings and courses will appear here." action={{label:'Explore courses',to:'/student/courses?view=discover'}}/>}</div>}{failure&&<p role="alert">{failure}</p>}</AppShell>;
 }
 
 export function StudentProfileScreen() {
@@ -389,7 +392,7 @@ export function CourseDetailsScreen() {
       <header className="course-details-actions"><div className="course-details-navigation"><Link className="course-back-link" to="/student/dashboard">← Back to schedule</Link><Link className="course-library-link" to="/student/courses">My courses</Link></div>{course?<Button disabled={submitting||enrolled||courseState(course)!=='Open'||course.enrolled>=course.capacity||course.sessions.some(s=>Date.parse(s.startAtUtc)<=Date.now())} onClick={()=>void enroll()}>{courseState(course)==='Cancelled'?'Course cancelled':enrolled?'Enrolled':submitting?'Enrolling…':courseState(course)!=='Open'?'Registration closed':course.enrolled>=course.capacity?'Course full':course.sessions.some(s=>Date.parse(s.startAtUtc)<=Date.now())?'Registration closed':'Enroll in course'}</Button>:null}</header>
       {message?<Toast message={message} tone={message==='You are enrolled'?'success':'error'} onClose={closeToast}/>:null}
       {course?<CourseLifecycleActions course={course} mode="student" enrolled={enrolled} onChanged={async()=>{await Promise.all([reload(),reloadMine()]);}}/>:null}
-      {course?<div className="course-details-body"><div className="course-details-intro"><img alt={course.title} src={course.image}/><h2>{course.title}</h2><p>{course.description}</p></div><div className="course-details-information"><DetailRows rows={[["Instructor",course.instructor],["Type",course.category],["Enrolment",`${course.enrolled} / ${course.capacity}`]]}/><h3>Session schedule <small>(GMT+07)</small></h3><div className="course-session-grid">{[...course.sessions].sort((a,b)=>a.startAtUtc.localeCompare(b.startAtUtc)).map((session,index)=><article key={session.id}><span>Session {index+1}</span><strong>{new Date(session.startAtUtc).toLocaleDateString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'short',year:'numeric'})}</strong><small>{new Date(session.startAtUtc).toLocaleTimeString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'})} – {new Date(session.endAtUtc).toLocaleTimeString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'})}</small></article>)}</div></div></div>:<p>{loading?'Loading course…':'This course is unavailable.'}</p>}
+      {course?<div className="course-details-body"><div className="course-details-intro"><img alt={course.title} src={course.image || "/assets/figma/dashboard-research.png"}/><h2>{course.title}</h2><p>{course.description}</p></div><div className="course-details-information"><DetailRows rows={[["Instructor",course.instructor],["Type",course.category],["Enrolment",`${course.enrolled} / ${course.capacity}`]]}/><h3>Session schedule <small>(GMT+07)</small></h3><div className="course-session-grid">{[...course.sessions].sort((a,b)=>a.startAtUtc.localeCompare(b.startAtUtc)).map((session,index)=><article key={session.id}><span>Session {index+1}</span><strong>{new Date(session.startAtUtc).toLocaleDateString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'short',year:'numeric'})}</strong><small>{new Date(session.startAtUtc).toLocaleTimeString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'})} – {new Date(session.endAtUtc).toLocaleTimeString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'})}</small></article>)}</div></div></div>:<p>{loading?'Loading course…':'This course is unavailable.'}</p>}
     </section>
   </AppShell>;
 }
