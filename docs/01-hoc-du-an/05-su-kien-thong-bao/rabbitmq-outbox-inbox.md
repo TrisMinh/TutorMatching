@@ -119,6 +119,6 @@ Outbox có nhịp riêng: exponential backoff kèm jitter, tối đa 8 thất b�
 
 Outbox `Payload` chỉ chứa dữ liệu nghiệp vụ, còn ID/type/correlation/version nằm trong properties/headers AMQP. JSON hiện có `bookingId` viết camelCase nhưng các thuộc tính lấy từ Booking như `StudentUserId`, `StartAtUtc` giữ PascalCase theo serializer dùng trực tiếp. Projector đọc đúng các tên này.
 
-Shared record IntegrationEvent tồn tại không có nghĩa publisher đã dùng envelope đó trên wire. Đổi naming hoặc gói thêm envelope cần cập nhật consumer cùng lúc; nếu chỉ “chuẩn hóa JSON” một phía sẽ làm luồng thông báo lỗi.
+Publisher dùng metadata của RabbitMQ cùng JSON payload từ OutboxMessage, không dùng một shared record bao toàn bộ sự kiện. Đổi naming hoặc gói thêm envelope cần cập nhật consumer cùng lúc; nếu chỉ “chuẩn hóa JSON” một phía sẽ làm luồng thông báo lỗi.
 
 Nguồn: `OutboxPublisher.cs`, `OutboxMessage.cs`, `BookingEventConsumer.cs`, `BookingEventProjector.cs`.
