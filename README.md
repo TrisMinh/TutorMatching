@@ -12,6 +12,17 @@ Nền tảng ghép cặp gia sư và học sinh theo khung giờ, kết hợp đ
 - [Chạy demo và kiểm thử tách biệt](docs/03-chay-va-demo/huong-dan-chay-va-kiem-chung.md).
 - [Hợp đồng API lịch tổng tại Gateway](docs/02-tra-cuu-ky-thuat/nen-tang/personal-schedule-api.md).
 
+## Tài khoản demo
+
+Sau khi khởi chạy hệ thống, chạy `seed-data.cmd` ở thư mục gốc để nạp dữ liệu mẫu, rồi đăng nhập tại [localhost:3000](http://localhost:3000).
+
+| Vai trò | Email | Mật khẩu |
+|---|---|---|
+| Student | `student01@demo.tutormatching.test` | `TutorDemo!2026` |
+| Tutor | `tutor01@demo.tutormatching.test` | `TutorDemo!2026` |
+
+Seed tạo Student từ `student01` đến `student24` và Tutor từ `tutor01` đến `tutor18`, cùng tên miền `@demo.tutormatching.test` và mật khẩu trên. Đây là tài khoản dành cho demo cục bộ.
+
 ## Chức năng chính
 
 - **Student:** tìm gia sư theo môn và thời gian trống, giữ chỗ và xác nhận booking, đăng ký khóa học, xem khóa đã đăng ký và lịch học cá nhân.
