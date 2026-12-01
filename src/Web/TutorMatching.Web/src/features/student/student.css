@@ -872,11 +872,17 @@
 .tutor-grid .tutor-card { min-height:0; padding:22px; }
 .tutor-grid .tutor-card__bio { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; min-height:0; height:80px; flex:none; margin-top:14px; margin-bottom:16px; padding-top:14px; line-height:22px; }
 .tutor-grid .tutor-card h3 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.tutor-grid .tutor-card__subjects { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tutor-grid .tutor-card__subjects { overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow-wrap:anywhere; line-height:20px; min-height:40px; }
+.tutor-grid .tutor-card__subjects.mobile-name { display:none; }
+.tutor-card__slot { display:grid; gap:6px; margin-top:auto; padding:12px 0 16px; font-size:14px; line-height:22px; }
+.tutor-card__slot > span { color:var(--color-muted); font-size:13px; }
+.tutor-card__slot time { font-family:var(--font-semibold); }
+.tutor-card__timezone { display:inline-block; white-space:nowrap; }
+.tutor-grid .tutor-card__slot + .student-primary-link { margin-top:0; }
 .tutor-grid .tutor-card__avatar { width:72px; height:72px; }
 .tutor-grid .tutor-card__rating { margin-top:12px; }
 .tutor-grid .tutor-card__price { margin-top:16px; }
-@media(max-width:600px) { .tutor-grid .tutor-card__bio { display:none; } .tutor-grid .tutor-card { padding:18px 16px; } }
+@media(max-width:600px) { .tutor-grid .tutor-card__bio { display:none; } .tutor-grid .tutor-card { padding:18px 16px; } .tutor-grid .tutor-card__subjects.desktop-name { display:none; } .tutor-grid .tutor-card__subjects.mobile-name { display:-webkit-box; } }
 .booking-detail-card .detail-rows strong { overflow-wrap:anywhere; min-width:0; }
 @media(max-width:600px) { .bookings .booking-list .booking-item:nth-child(3) { display:block; } }
 /* Shared Student/Tutor sidebar action. Outline SVG inherits the semantic red. */
