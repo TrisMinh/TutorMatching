@@ -4,7 +4,7 @@
 
 ## Phạm vi
 
-Tutor owner đóng/mở đăng ký hoặc hủy khóa; Student hủy đăng ký trước buổi đầu. 2FA và xóa tài khoản đã được loại khỏi phạm vi theo yêu cầu, không phải tính năng đang chờ triển khai. Không xử lý payment/refund.
+Tutor owner đóng/mở đăng ký hoặc hủy khóa; Student có thể hủy đăng ký trước khi buổi cuối kết thúc. 2FA và xóa tài khoản đã được loại khỏi phạm vi theo yêu cầu, không phải tính năng đang chờ triển khai. Không xử lý payment/refund.
 
 ## Trạng thái và thời gian
 
@@ -21,7 +21,7 @@ Database lưu Open/Closed/Cancelled. InProgress/Completed là trạng thái trì
 ## API và quyền
 
 - Tutor `PUT /api/v1/courses/{id}/status` với status, reason và version. Owner kiểm bằng JWT → TutorProfile → Course.TutorId. Sai role 403; Tutor khác 403; stale version 409.
-- Student `DELETE /api/v1/courses/{id}/enrollments/me`: user ID từ JWT; rút đúng enrollment của mình. Soft withdrawal ghi WithdrawnAtUtc; count/capacity chỉ tính active. Sau first session 409.
+- Student `DELETE /api/v1/courses/{id}/enrollments/me`: user ID từ JWT; rút đúng enrollment của mình. Soft withdrawal ghi WithdrawnAtUtc; count/capacity chỉ tính active. Trả 409 khi khóa đã kết thúc. Sau khi buổi đầu bắt đầu, học sinh rút khỏi khóa sẽ không đăng ký lại được.
 - `POST /api/v1/courses/{id}/enrollments`: kiểm course Open, first session chưa bắt đầu, capacity, course khác và confirmed booking. Re-enroll tái kích hoạt row cũ và kiểm toàn bộ ràng buộc lại.
 - API danh sách catalog loại Cancelled; detail vẫn truy cập để đọc lịch sử/lý do. Mine giữ cancelled courses của participant, bỏ withdrawn enrollment.
 

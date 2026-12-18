@@ -200,7 +200,7 @@ Nhấn mạnh tính lũy đẳng. Token gốc được đối chiếu qua giá t
 
 Tutor kiểm tra mọi buổi trong khóa trước khi nhận học sinh.
 
-Tutor xử lý đăng ký trong giao dịch Serializable cục bộ. Một buổi xung đột làm cả lượt đăng ký thất bại. Học sinh có thể rút trước buổi đầu theo điều kiện nghiệp vụ.
+Tutor xử lý đăng ký trong giao dịch Serializable cục bộ. Một buổi xung đột làm cả lượt đăng ký thất bại. Học sinh có thể rút khỏi khóa trước khi buổi cuối kết thúc.
 
 *§6.4–6.4.1, hình 25* [EnrollInCourse.cs](../src/Services/Tutor/TutorMatching.Tutor.Api/Courses/Application/EnrollInCourse.cs), [CourseLifecycleEndpoints.cs](../src/Services/Tutor/TutorMatching.Tutor.Api/Courses/Api/CourseLifecycleEndpoints.cs)
 

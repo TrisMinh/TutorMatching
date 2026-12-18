@@ -26,7 +26,7 @@ Seed tạo Student từ `student01` đến `student24` và Tutor từ `tutor01` 
 ## Chức năng chính
 
 - **Student:** tìm gia sư theo môn và thời gian trống, giữ chỗ và xác nhận booking, đăng ký khóa học, xem khóa đã đăng ký và lịch học cá nhân.
-- **Vòng đời khóa:** đóng/mở đăng ký, hủy khóa có thông báo, Student rút đăng ký trước buổi đầu; giữ lịch sử và giải phóng lịch đúng trạng thái.
+- **Vòng đời khóa:** đóng/mở đăng ký, hủy khóa có thông báo, Student có thể rút đến trước khi buổi cuối kết thúc; giữ lịch sử và giải phóng lịch đúng trạng thái.
 - **Tutor:** xem lịch dạy và booking, cấu hình availability, xem khóa đang dạy và hồ sơ học sinh có liên quan.
 - **Lịch:** hiển thị booking và session khóa học theo ngày/tuần, chọn ngày từ lịch nhỏ, đổi múi giờ và chuyển đến buổi học của khóa đã chọn.
 - **Tương tác:** tìm kiếm có gợi ý, thông báo dropdown, toast, bộ lọc và chọn kích thước thẻ khóa học; điều hướng giữ nguyên app shell.

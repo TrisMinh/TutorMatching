@@ -61,12 +61,25 @@ try{
  await api('/courses/'+past,'PUT',{title:'Lifecycle time fixture',image:'/assets/figma/dashboard-research.png',category:'Workshop',description:'Reserved lifecycle fixture',capacity:2,sessions:[{startAtUtc:new Date(+start+7200000).toISOString(),endAtUtc:new Date(+end+7200000).toISOString()}]},tutor);
  await api('/courses/'+past+'/enrollments','POST',{},student);
  sql('tutor-db','tutor_app','tutor_db',`UPDATE course_sessions SET "StartAtUtc"=now()-interval '10 minutes',"EndAtUtc"=now()+interval '50 minutes' WHERE "CourseId"='${past}'`);
- await api('/courses/'+past+'/enrollments/me','DELETE',undefined,student,409);
  await api('/courses/'+past+'/enrollments','POST',{},other,409);
  const p=await api('/courses/'+past);await api('/courses/'+past+'/status','PUT',{status:'Closed',version:p.version},tutor,409);
  sql('tutor-db','tutor_app','tutor_db',`UPDATE course_sessions SET "StartAtUtc"=now()-interval '2 hours',"EndAtUtc"=now()-interval '1 hour' WHERE "CourseId"='${past}'`);
  await api('/courses/'+past+'/status','PUT',{status:'Cancelled',version:p.version,reason:'too late'},tutor,409);
- console.log('PASS: started course rejects new enrollment/withdrawal and completed course rejects cancellation.');
+ await api('/courses/'+past+'/enrollments/me','DELETE',undefined,student,409);
+ const active=`lifecycle-fixture-${stamp}-active`;ids.push(active);
+ const sessions=[4,6].map(hours=>({startAtUtc:new Date(+start+hours*3600000).toISOString(),endAtUtc:new Date(+end+hours*3600000).toISOString()}));
+ await api('/courses/'+active,'PUT',{title:'Lifecycle active fixture',image:'/assets/figma/dashboard-research.png',category:'Workshop',description:'Reserved lifecycle fixture',capacity:2,sessions},tutor);
+ await api('/courses/'+active+'/enrollments','POST',{},student);
+ sql('tutor-db','tutor_app','tutor_db',`UPDATE course_sessions SET "StartAtUtc"=now()-interval '2 hours',"EndAtUtc"=now()-interval '1 hour' WHERE "CourseId"='${active}' AND "StartAtUtc"=(SELECT min("StartAtUtc") FROM course_sessions WHERE "CourseId"='${active}')`);
+ const scheduled=async()=> (await api('/schedule/me','GET',undefined,student)).some(c=>c.id===active);
+ assert.ok(await scheduled());
+ await api('/courses/'+active+'/enrollments/me','DELETE',undefined,student,204);
+ await api('/courses/'+active+'/enrollments/me','DELETE',undefined,student,204);
+ assert.equal(await scheduled(),false);
+ assert.equal((await api('/courses/'+active)).enrolled,0);
+ assert.equal((await api('/courses/lifecycle-notifications','GET',undefined,tutor)).filter(n=>n.courseId===active&&n.type==='CourseWithdrawn').length,1);
+ await api('/courses/'+active+'/enrollments','POST',{},student,409);
+ console.log('PASS: withdrawal after session one, no duplicate notice, no re-enrollment, completed course protected.');
 }finally{
  if(ids.length)sql('tutor-db','tutor_app','tutor_db',`DELETE FROM courses WHERE "Id" IN (${ids.map(id=>`'${id}'`).join(',')}) AND "Description"='Reserved lifecycle fixture'`);
  sql('tutor-db','tutor_app','tutor_db',"UPDATE tutor_profiles SET status='Suspended' WHERE display_name IN ('Lifecycle fixture tutor','Lifecycle fixture stranger') AND bio IN ('Lifecycle integration fixture','Lifecycle isolation fixture')");
