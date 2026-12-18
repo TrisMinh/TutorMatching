@@ -367,7 +367,7 @@ export class GatewayClient {
   }
 
   // Gộp thông báo booking/khóa học; giữ phần dữ liệu lấy được và đánh dấu partial khi một nguồn lỗi.
-  async listNotifications(status?: 'Unread' | 'Read') {
+  async listNotifications(status?: 'Unread' | 'Read', includeDetails = true) {
     const query = new URLSearchParams({ page: '1', pageSize: '100' });
     if (status) query.set('status', status);
     const tutor=this.session.load()?.role==='Tutor';
@@ -380,7 +380,8 @@ export class GatewayClient {
     const existing=sources[0];
     const page=existing.status==='fulfilled'?existing.value as NotificationPage:{items:[],total:0,page:1,pageSize:100};
     const notices=sources.slice(1).flatMap(source=>source.status==='fulfilled'?source.value as NotificationItem[]:[]).filter(n=>!status||n.status===status);
-    return this.presentNotifications({...page,partial:sources.some(s=>s.status==='rejected'),total:page.total+notices.length,items:[...page.items,...notices].sort((a,b)=>b.createdAtUtc.localeCompare(a.createdAtUtc)).slice(0,100)});
+    const combined={...page,partial:sources.some(s=>s.status==='rejected'),total:page.total+notices.length,items:[...page.items,...notices].sort((a,b)=>b.createdAtUtc.localeCompare(a.createdAtUtc)).slice(0,100)};
+    return includeDetails ? this.presentNotifications(combined) : combined;
   }
 
   // Bổ sung tên, ảnh và giờ học cho thông báo; thiếu metadata không làm mất toàn bộ danh sách.
@@ -406,10 +407,11 @@ export class GatewayClient {
   }
 
   // Chọn đúng endpoint đánh dấu đã đọc dựa vào tiền tố ID của từng nguồn thông báo.
-  markNotificationRead(id: string) {
-    if(id.startsWith('course-lifecycle:'))return this.request<void>(`/api/v1/courses/lifecycle-notifications/${encodeURIComponent(id.slice(17))}/read`,{method:'PUT'});
-    if(id.startsWith('enrollment:'))return this.request<void>(`/api/v1/courses/enrollment-notifications/${encodeURIComponent(id.slice(11))}/read`,{method:'PUT'});
-    return this.request<void>(`/api/v1/notifications/${id}/read`, { method: 'PUT' });
+  async markNotificationRead(id: string) {
+    if(id.startsWith('course-lifecycle:'))await this.request<void>(`/api/v1/courses/lifecycle-notifications/${encodeURIComponent(id.slice(17))}/read`,{method:'PUT'});
+    else if(id.startsWith('enrollment:'))await this.request<void>(`/api/v1/courses/enrollment-notifications/${encodeURIComponent(id.slice(11))}/read`,{method:'PUT'});
+    else await this.request<void>(`/api/v1/notifications/${id}/read`, { method: 'PUT' });
+    window.dispatchEvent(new Event('notifications-updated'));
   }
 
   // Gửi request, thử refresh một lần khi gặp 401, rồi đọc JSON hoặc chuyển lỗi thành GatewayError.
