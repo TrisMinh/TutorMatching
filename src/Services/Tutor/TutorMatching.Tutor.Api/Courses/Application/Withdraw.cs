@@ -20,12 +20,12 @@ public static partial class CourseLifecycleHandlers
         if (enrollment is null || enrollment.WithdrawnAtUtc is not null || course.Status == "Cancelled")
             return ApplicationResult.NoContent();
         var now = clock.GetUtcNow();
-        if (course.Sessions.Any(s => s.StartAtUtc <= now))
-            return ApplicationResult.Conflict(new { error = "You can withdraw only before the first session starts. Contact your tutor for help." });
+        if (!course.Sessions.Any(s => s.EndAtUtc > now))
+            return ApplicationResult.Conflict(new { error = "You cannot withdraw from a completed course." });
         enrollment.WithdrawnAtUtc = now;
         var tutor = await db.TutorProfiles.SingleAsync(t => t.Id == course.TutorId, ct);
         var prior = await db.EnrollmentNotices.AsNoTracking().SingleOrDefaultAsync(n => n.CourseId == id && n.StudentUserId == uid, ct);
-        db.CourseLifecycleNotices.Add(new CourseLifecycleNotice { Id = Guid.NewGuid(), CourseId = id, RecipientUserId = tutor.UserId, Type = "CourseWithdrawn", Title = "Student withdrew from course", Body = "A place is available again.", ActorName = prior?.StudentName ?? "Student", AvatarUrl = prior?.AvatarUrl, CreatedAtUtc = now });
+        db.CourseLifecycleNotices.Add(new CourseLifecycleNotice { Id = Guid.NewGuid(), CourseId = id, RecipientUserId = tutor.UserId, Type = "CourseWithdrawn", Title = "Student withdrew from course", Body = "The student is no longer enrolled in this course.", ActorName = prior?.StudentName ?? "Student", AvatarUrl = prior?.AvatarUrl, CreatedAtUtc = now });
         course.Version++;
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
