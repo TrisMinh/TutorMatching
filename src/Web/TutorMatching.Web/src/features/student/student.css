@@ -706,6 +706,7 @@
 .detail-rows strong { font-family: var(--font-medium); font-weight: 500; }
 .lesson-summary .detail-rows > div:last-child strong { color: var(--color-primary); }
 .review-layout aside { display: flex; flex-direction: column; gap: 38px; }
+.review-actions { display: grid; gap: 12px; }
 .booking-policy { min-height: 258px; border: 1px solid #f0e5c0; border-radius: 16px; padding: 25px 23px; background: #fff9e8; }
 .booking-policy p { margin-top: 24px; color: var(--color-muted); font-size: 14px; line-height: 23px; }
 .confirmation-card { max-width: 810px; min-height: 580px; margin: 34px auto 0; padding: 55px 120px; text-align: center; }

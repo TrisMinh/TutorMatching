@@ -1,24 +1,22 @@
 import './tutor-profile.css';
 import {FriendlyIllustration,FriendlyEmptyState} from '../../shared/FriendlyEmptyState';
 import {BookingCelebration} from '../../shared/BookingCelebration';
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {useParams, useSearchParams} from 'react-router-dom';
-import {gatewayClient, type Booking, type BookingHold} from '../../api';
+import {gatewayClient, GatewayError, type Booking} from '../../api';
 import {useGatewayResource} from '../../api/useGatewayResource';
 import {AppShell} from '../../shared/AppShell';
 import {MotionLink as Link, useMotionNavigate} from '../../shared/MotionLink';
 import {Button} from '../../design-system/Button';
 import {Select} from '../../design-system/Select';
 import {notifyAction} from '../../shared/notificationEvents';
+import {activeHolds, forgetHold, rememberHold, reviewPath, type HeldLesson} from './heldLessons';
 
 const zone = 'Asia/Ho_Chi_Minh';
 const dateKey = (value: string | Date) => new Intl.DateTimeFormat('en-CA', {timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(value));
 const timeLabel = (value: string) => new Date(value).toLocaleTimeString('en-GB', {timeZone: zone, hour: '2-digit', minute: '2-digit'});
 const dateLabel = (value: string) => new Date(value).toLocaleDateString('en-GB', {timeZone: zone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
 const message = (error: unknown) => error instanceof Error ? error.message : 'Unable to complete this operation.';
-type HeldLesson = BookingHold & {tutorId: string; tutorName: string; subjectId: string; subjectName: string; startAtUtc: string; endAtUtc: string};
-// Khôi phục hold đang xem từ sessionStorage; dữ liệu hỏng thì trả null.
-function readHold(): HeldLesson | null {try {return JSON.parse(sessionStorage.getItem('tutormatching.booking.hold') ?? 'null');} catch {return null;}}
 // Hiển thị lỗi trong luồng đặt lịch với thao tác thử lại hoặc quay về tìm gia sư.
 function Failure({error, retry}: {error: unknown; retry: () => void}) {return <section className="student-card" role="alert"><p>{message(error)}</p><Button onClick={retry}>Try again</Button><Link to="/student/find-tutors">Find a tutor</Link></section>;}
 
@@ -77,9 +75,9 @@ export function SelectScheduleScreen() {
     try {
       const hold = await gatewayClient.createBookingHold({tutorId, subjectId, startAtUtc: selectedStart});
       const details: HeldLesson = {...hold, tutorId, tutorName: data.tutor.displayName, subjectId, subjectName: data.subjects.find(s => s.id === subjectId)?.name ?? 'Tutoring', startAtUtc: selectedStart, endAtUtc: new Date(Date.parse(selectedStart) + 3600000).toISOString()};
-      sessionStorage.setItem('tutormatching.booking.hold', JSON.stringify(details));
+      rememberHold(details);
       notifyAction('Time slot held. Review your lesson before confirming.');
-      navigate('/student/book/review');
+      navigate(reviewPath(hold.holdId));
     } catch (reason) {setFailure(message(reason)); notifyAction(message(reason), 'error'); void reloadSlots();}
     finally {setBusy(false);}
   }
@@ -101,27 +99,132 @@ export function SelectScheduleScreen() {
 function Summary({details}: {details: {tutorName: string; subjectName: string; startAtUtc: string; endAtUtc: string}}) {
   return <div className="detail-rows">{[['Tutor', details.tutorName], ['Subject', details.subjectName], ['Date', dateLabel(details.startAtUtc)], ['Time (GMT+07)', timeLabel(details.startAtUtc) + ' – ' + timeLabel(details.endAtUtc)]].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>;
 }
+export function HeldSlots() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [holds, setHolds] = useState(activeHolds);
+  const [now, setNow] = useState(Date.now);
+  const [pending, setPending] = useState('');
+  const [error, setError] = useState('');
+  const navigate = useMotionNavigate();
+  const hasHolds = holds.length > 0;
+  useEffect(() => {
+    if (!hasHolds) return;
+    const timer = setInterval(() => {
+      const time = Date.now();
+      setNow(time);
+      setHolds(items => items.filter(h => Date.parse(h.expiresAtUtc) > time));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [hasHolds]);
+
+  async function release(h: HeldLesson) {
+    if (pending) return;
+    setPending(h.holdId);
+    setError('');
+    try {
+      await gatewayClient.releaseBookingHold({holdId:h.holdId, holdToken:h.holdToken});
+      notifyAction('Time slot released.');
+    } catch (reason) {
+      if (!(reason instanceof GatewayError && reason.status === 404)) {
+        setError('Could not release the slot. Please try again.');
+        return;
+      }
+      notifyAction('This hold is no longer available. Check My bookings for confirmed lessons.');
+    } finally { setPending(''); }
+    forgetHold(h.holdId);
+    setHolds(activeHolds());
+  }
+
+  return <>
+    <button type="button" className="held-slots-trigger" aria-haspopup="dialog" onClick={() => {
+      setHolds(activeHolds());
+      setNow(Date.now());
+      setError('');
+      dialog.current?.showModal();
+    }}>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+      </svg>
+      Held slots ({holds.length})
+    </button>
+    <dialog ref={dialog} className="held-slots" aria-labelledby="held-slots-title"
+      onClick={event => {
+        if (event.target !== event.currentTarget) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.currentTarget.close();
+      }}>
+    <div className="held-slots-heading">
+      <h2 id="held-slots-title">Held slots</h2>
+      <button type="button" aria-label="Close held slots" onClick={() => dialog.current?.close()}>×</button>
+    </div>
+    {!hasHolds && <p>No active holds in this tab.</p>}
+    {error && <p role="alert">{error}</p>}
+    {holds.map(h => {
+      const seconds = Math.max(0, Math.ceil((Date.parse(h.expiresAtUtc)-now)/1000));
+      return <article key={h.holdId}>
+        <div><strong>{h.tutorName} · {h.subjectName}</strong>
+          <p>{dateLabel(h.startAtUtc)} · {timeLabel(h.startAtUtc)} – {timeLabel(h.endAtUtc)} (GMT+07)</p>
+        </div>
+        <span>Expires in {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</span>
+        <Button variant="secondary" disabled={!!pending} onClick={() => void release(h)}>
+          {pending === h.holdId ? 'Releasing…' : 'Cancel hold'}
+        </Button>
+        <Button disabled={!!pending} onClick={() => navigate(reviewPath(h.holdId))}>Review booking</Button>
+      </article>;
+    })}
+    </dialog>
+  </>;
+}
+
 // Hiển thị hold và thời gian còn lại; xác nhận hold để tạo booking chính thức.
 export function ReviewBookingScreen() {
-  const [hold] = useState(readHold);
+  const [params] = useSearchParams();
+  const id = params.get('holdId');
+  const [hold] = useState(() => id === null ? activeHolds()[0] : activeHolds().find(h => h.holdId === id));
   const [now, setNow] = useState(Date.now());
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<'confirm' | 'change' | 'cancel' | null>(null);
   const [error, setError] = useState('');
   const navigate = useMotionNavigate();
   useEffect(() => {const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer);}, []);
-  const valid = hold && !!hold.tutorId && !!hold.startAtUtc && Date.parse(hold.expiresAtUtc) > now;
+  const valid = hold && !!hold.holdId && !!hold.holdToken && !!hold.tutorId && !!hold.startAtUtc && Date.parse(hold.expiresAtUtc) > now;
+  function clearHold() {
+    if (hold) forgetHold(hold.holdId);
+  }
+  async function release(action: 'change' | 'cancel') {
+    if (!valid || pending) return;
+    setPending(action);
+    setError('');
+    try {
+      await gatewayClient.releaseBookingHold({holdId: hold.holdId, holdToken: hold.holdToken});
+      clearHold();
+      notifyAction('Time slot released.');
+    } catch (reason) {
+      if (!(reason instanceof GatewayError && reason.status === 404)) {
+        setError('Could not release this time slot. Please try again.');
+        setPending(null);
+        return;
+      }
+      clearHold();
+      notifyAction('This hold is no longer available. Check My bookings for confirmed lessons.');
+    }
+    navigate(action === 'change' ? '/student/find-tutors' : '/student/bookings', {replace: true});
+  }
   async function confirm() {
-    if (!valid) return;
-    setBusy(true); setError('');
+    if (!valid || pending) return;
+    setPending('confirm'); setError('');
     try {
       const booking = await gatewayClient.confirmBooking({holdId: hold.holdId, holdToken: hold.holdToken});
-      sessionStorage.removeItem('tutormatching.booking.hold');
+      clearHold();
       sessionStorage.setItem('tutormatching.booking.confirmed', JSON.stringify(booking));
       notifyAction('Your lesson is confirmed and saved to your schedule.');
       navigate('/student/book/confirmed?bookingId=' + booking.id, {replace: true});
-    } catch (reason) {setError(message(reason)); notifyAction(message(reason), 'error');} finally {setBusy(false);}
+    } catch (reason) {setError(message(reason)); notifyAction(message(reason), 'error'); setPending(null);}
   }
-  return <AppShell active="bookings" contentClassName="review-booking" title="Review your booking">{valid ? <div className="review-layout"><section className="student-card lesson-summary"><h2>Lesson summary</h2><Summary details={hold} /></section><aside><section className="booking-policy"><h2>Booking policy</h2><p>Cancel at least {hold.cancellationNoticeHours ?? 12} hours before the lesson.</p><p>Hold expires in {Math.max(0, Math.ceil((Date.parse(hold.expiresAtUtc) - now) / 1000))} seconds.</p></section>{error && <p role="alert">{error}</p>}<Button disabled={busy} fullWidth onClick={() => void confirm()}>{busy ? 'Confirming…' : 'Confirm booking'}</Button></aside></div> : <FriendlyEmptyState kind="calendar" title="No active reservation" description="Your hold is missing or has expired. Choose a tutor and select a new time slot when you’re ready." action={{label:'Find a tutor',to:'/student/find-tutors'}}/>}</AppShell>;
+  return <AppShell active="bookings" contentClassName="review-booking" title="Review your booking">{valid ? <div className="review-layout"><section className="student-card lesson-summary"><h2>Lesson summary</h2><Summary details={hold} /></section><aside><section className="booking-policy"><h2>Booking policy</h2><p>Cancel at least {hold.cancellationNoticeHours ?? 12} hours before the lesson.</p><p>Hold expires in {Math.max(0, Math.ceil((Date.parse(hold.expiresAtUtc) - now) / 1000))} seconds.</p></section>{error && <p role="alert">{error}</p>}<div className="review-actions">
+    <Button disabled={!!pending} fullWidth onClick={() => void confirm()}>{pending === 'confirm' ? 'Confirming…' : 'Confirm booking'}</Button>
+    <Button variant="secondary" disabled={!!pending} fullWidth onClick={() => void release('change')}>{pending === 'change' ? 'Releasing slot…' : 'Release slot and change tutor'}</Button>
+    <Button variant="ghost" disabled={!!pending} fullWidth onClick={() => void release('cancel')}>{pending === 'cancel' ? 'Releasing slot…' : 'Cancel hold'}</Button>
+  </div></aside></div> : <FriendlyEmptyState kind="calendar" title="No active reservation" description="Your hold is missing or has expired. Choose a tutor and select a new time slot when you’re ready." action={{label:'Find a tutor',to:'/student/find-tutors'}}/>}</AppShell>;
 }
 // Tải booking và thông tin liên quan cho màn hình xác nhận/chi tiết.
 function useBooking(id: string) {

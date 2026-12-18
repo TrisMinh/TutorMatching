@@ -30,6 +30,8 @@ export const browserSession: AuthSessionRepository = {
   },
   clear() {
     if (typeof window === 'undefined') return;
+    window.sessionStorage.removeItem('tutormatching.booking.hold');
+    window.sessionStorage.removeItem('tutormatching.booking.holds:session');
     window.sessionStorage.removeItem(sessionKey);
     window.localStorage.removeItem(sessionKey);
   },
