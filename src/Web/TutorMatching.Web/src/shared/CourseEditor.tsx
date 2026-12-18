@@ -14,7 +14,7 @@ export function CourseEditor({course,onSaved,onCancel}:{course?:Course;onSaved:(
  const [capacity,setCapacity]=useState(String(course?.capacity??10));
  const [sessions,setSessions]=useState(()=>course?.sessions.map(s=>({start:localTime(s.startAtUtc),end:localTime(s.endAtUtc)}))??[{start:'',end:''}]);
  const [saving,setSaving]=useState(false),[error,setError]=useState('');
- const errorRef=useRef<HTMLParagraphElement>(null);
+ const errorRef=useRef<HTMLDivElement>(null);
  const locked=!!course?.enrolled;
  function changeSession(index:number,key:'start'|'end',value:string){setSessions(rows=>rows.map((s,i)=>i===index?{...s,[key]:value}:s));}
  async function submit(event:FormEvent){
@@ -23,7 +23,11 @@ export function CourseEditor({course,onSaved,onCancel}:{course?:Course;onSaved:(
    if(!title.trim()||title.trim().length>160)throw new Error('Enter a course title of up to 160 characters.');
    if(!Number.isInteger(Number(capacity))||Number(capacity)<Math.max(1,course?.enrolled??0))throw new Error('Capacity must be a whole number and cannot be below current enrollment.');
    const times=sessions.map(s=>({startAtUtc:new Date(s.start+'+07:00').toISOString(),endAtUtc:new Date(s.end+'+07:00').toISOString()}));
-   if(!times.length||times.some(s=>Date.parse(s.startAtUtc)<=Date.now()||Date.parse(s.endAtUtc)<=Date.parse(s.startAtUtc)))throw new Error('Each session must start in the future and end after its start.');
+   if(!times.length)throw new Error('Add at least one session.');
+   for(const [index,session] of times.entries()){
+    if(Date.parse(session.endAtUtc)<=Date.parse(session.startAtUtc))throw new Error(`Session ${index+1}: End time must be after start time.`);
+    if(Date.parse(session.startAtUtc)<=Date.now())throw new Error(`Session ${index+1}: Start time must be in the future.`);
+   }
    const ordered=[...times].sort((a,b)=>a.startAtUtc.localeCompare(b.startAtUtc));
    if(ordered.some((s,i)=>i>0&&s.startAtUtc<ordered[i-1].endAtUtc))throw new Error('Session times must not overlap.');
    setSaving(true);
@@ -34,7 +38,6 @@ export function CourseEditor({course,onSaved,onCancel}:{course?:Course;onSaved:(
  }
  return <section className="student-card course-editor" aria-labelledby="course-editor-title"><h2 id="course-editor-title">{course?'Edit course':'Create a course'}</h2><p>Set the details students will see and the times you will teach.</p>
  <form onSubmit={submit}>
- {error&&<p ref={errorRef} tabIndex={-1} role="alert" className="course-lifecycle-error">{error}</p>}
  <fieldset disabled={saving}><legend className="sr-only">Course details</legend>
  <label>Course title<input required maxLength={160} value={title} onChange={e=>setTitle(e.target.value)}/></label>
  <div className="course-editor-row"><label>Category<input maxLength={160} value={category} onChange={e=>setCategory(e.target.value)}/></label><label>Capacity<input type="number" required min={Math.max(1,course?.enrolled??0)} step="1" value={capacity} onChange={e=>setCapacity(e.target.value)}/></label></div>
@@ -45,5 +48,6 @@ export function CourseEditor({course,onSaved,onCancel}:{course?:Course;onSaved:(
  {sessions.map((s,index)=><fieldset className="course-editor-session" key={index} disabled={locked}><legend>Session {index+1}</legend><div className="course-editor-row"><label>Session {index+1} start<input type="datetime-local" required aria-describedby="course-timezone" value={s.start} onChange={e=>changeSession(index,'start',e.target.value)}/></label><label>Session {index+1} end<input type="datetime-local" required aria-describedby="course-timezone" value={s.end} onChange={e=>changeSession(index,'end',e.target.value)}/></label></div>{sessions.length>1&&<Button variant="secondary" onClick={()=>setSessions(rows=>rows.filter((_,i)=>i!==index))}>Remove session {index+1}</Button>}</fieldset>)}
  {!locked&&<Button variant="secondary" onClick={()=>setSessions(rows=>[...rows,{start:'',end:''}])}>Add session</Button>}
  </fieldset><div className="course-editor-actions"><Button type="submit" disabled={saving}>{saving?'Saving…':course?'Save changes':'Create course'}</Button><Button variant="secondary" disabled={saving} onClick={onCancel}>Cancel</Button></div>
+ {error&&<div ref={errorRef} tabIndex={-1} role="alert" className="course-editor-error">{error}</div>}
  </form></section>;
 }

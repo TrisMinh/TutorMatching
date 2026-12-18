@@ -1,4 +1,4 @@
-import {MessageShortcut} from './MessageShortcut';
+import {MessageShortcut,useUnreadMessageCount} from './MessageShortcut';
 import {CourseTicker} from './CourseTicker';
 import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode, type Dispatch, type SetStateAction } from 'react';
 import { Outlet } from 'react-router-dom';
@@ -84,6 +84,7 @@ function AppShellFrame({ active, children, contentClassName = '', mode = 'studen
   const navigate = useMotionNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
   const isTutor = mode === 'tutor';
+  const unreadMessages = useUnreadMessageCount(mode);
   const desktopNavigation = isTutor ? tutorNavItems : navItems;
   const mobileNavigation = isTutor ? tutorMobileItems : mobileItems;
   const [tutorAccount,setTutorAccount]=useState<{displayName:string;avatarUrl?:string|null}>();
@@ -122,6 +123,7 @@ function AppShellFrame({ active, children, contentClassName = '', mode = 'studen
             <MotionNavLink className={id === active ? 'is-active' : ''} key={id} to={to}>
               <AssetIcon asset={icon} />
               <span>{label}</span>
+              {id === 'messages' && unreadMessages > 0 && <span className="sidebar-message-dot" aria-label={`${unreadMessages} unread messages`}/>}
             </MotionNavLink>
           ))}
         </nav>
@@ -133,7 +135,7 @@ function AppShellFrame({ active, children, contentClassName = '', mode = 'studen
           <GlobalSearch mode={mode}/>
           <div className="student-topbar__actions">
             {isTutor ? <span className="tutor-mode">Tutor mode</span> : null}
-            <MessageShortcut mode={mode}/>
+            <MessageShortcut mode={mode} count={unreadMessages}/>
             <NotificationDropdown mode={mode}/>
             <strong>{accountName}</strong>
             <MotionLink aria-label="Open my profile" to={isTutor ? '/tutor/public-profile' : '/student/profile'}><img className="student-topbar__avatar" alt={accountName} src={accountImage} /></MotionLink>

@@ -1,5 +1,6 @@
 .notification-dropdown { position: relative; }
 .student-topbar__actions .notification-dropdown > button { display: grid !important; }
+.student-topbar__actions .notification-dropdown > button .notification-bell-dot { width: 8px; height: 8px; top: 5px; right: 2px; background: #fe6470; }
 .notification-dropdown-panel { position: absolute; top: 46px; right: -12px; z-index: 50; width: min(370px,calc(100vw - 32px)); border: 1px solid var(--color-border); border-radius: 16px; background: #fff; box-shadow: 0 16px 48px rgb(20 23 54 / 16%); overflow: hidden; animation: notification-drop 160ms ease-out both; }
 .notification-dropdown-panel header { display: flex; align-items: center; justify-content: space-between; padding: 18px; border-bottom: 1px solid var(--color-border); }
 .notification-dropdown-panel h2 { font-family: var(--font-semibold); font-size: 18px; }
