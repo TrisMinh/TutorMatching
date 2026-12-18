@@ -349,6 +349,11 @@ export class GatewayClient {
     });
   }
 
+  releaseBookingHold({ holdId, holdToken }: Pick<BookingHold, 'holdId' | 'holdToken'>) {
+    const query = new URLSearchParams({ holdToken });
+    return this.request<void>(`/api/v1/bookings/holds/${encodeURIComponent(holdId)}?${query}`, { method: 'DELETE' });
+  }
+
   confirmBooking(input: { holdId: string; holdToken: string }) {
     return this.request<Booking>('/api/v1/bookings', {
       method: 'POST',

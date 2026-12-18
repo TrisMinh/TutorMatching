@@ -3,7 +3,7 @@ import {BusySchedulePanel} from './BusyScheduleEditor';
 import {FriendlyEmptyState} from '../../shared/FriendlyEmptyState';
 import {prepareAvatar} from '../../shared/prepareAvatar';
 import {notifyAction} from '../../shared/notificationEvents';
-import {TutorProfileScreen,SelectScheduleScreen,ReviewBookingScreen,BookingConfirmedScreen,BookingDetailsScreen} from './BookingFlow';
+import {TutorProfileScreen,SelectScheduleScreen,ReviewBookingScreen,BookingConfirmedScreen,BookingDetailsScreen,HeldSlots} from './BookingFlow';
 import {CourseLifecycleActions,courseState} from '../../shared/CourseLifecycleActions';
 import {AccountSettingsPanel} from '../../shared/AccountSettingsPanel';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -311,7 +311,10 @@ export function FindTutorsScreen() {
         <Button variant={availableToday ? 'primary' : 'secondary'} aria-pressed={availableToday} onClick={()=>setAvailableToday(value=>!value)}>Fits my schedule</Button>
         <label>Lesson date (GMT+07)<input type="date" min={today()} max={new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()+90*86400000))} value={matchDate} onChange={event=>{if(event.target.value){setMatchDate(event.target.value);setAvailableToday(true);}}}/></label>
       </div>
-      <p className="tutor-filter-help">{availableToday ? 'Showing 60-minute slots that do not overlap your personal busy times, confirmed bookings or enrolled courses on the selected date. Tutor bookings and courses are also excluded.' : 'Browsing profiles only. Turn on “Fits my schedule” to check a date against your lessons.'}</p>
+      <div className="tutor-filter-help">
+        <span>{availableToday ? 'Showing 60-minute slots that do not overlap your personal busy times, confirmed bookings or enrolled courses on the selected date. Tutor bookings and courses are also excluded.' : 'Browsing profiles only. Turn on “Fits my schedule” to check a date against your lessons.'}</span>
+        <HeldSlots />
+      </div>
       </section>
       <div className="tutor-results-title"><h2>Tutors matching your search</h2><div className="tutor-results-controls">{remoteTutors && !loading && !tutorError ? <nav className="tutor-pagination" aria-label="Tutor result pages">{remoteTutors.total > 20 ? <Button variant="secondary" disabled={page<=1} onClick={()=>setPage(p=>p-1)}>Previous</Button> : null}<span>{remoteTutors.total > 20 ? `Page ${page} ? ` : ''}{remoteTutors.total} tutors</span>{remoteTutors.total > 20 ? <Button variant="secondary" disabled={page*20>=remoteTutors.total} onClick={()=>setPage(p=>p+1)}>Next</Button> : null}</nav> : null}<div className="course-view-toolbar tutor-view-toolbar"><span>Grid view</span><div role="group" aria-label="Tutor grid size">{(['small','medium','large'] as const).map((size,index)=><button key={size} type="button" aria-label={`${size} tutor cards`} aria-pressed={gridSize===size} title={`${size} cards`} onClick={()=>{setGridSize(size);localStorage.setItem('tutormatching.tutorGrid',size);}}><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">{Array.from({length:3-index},(_,col)=>Array.from({length:2},(_,row)=><rect key={`${col}-${row}`} x={1+col*(16/(3-index))} y={2+row*8} width={16/(3-index)-2} height="6" rx="1"/>))}</svg></button>)}</div></div></div></div>
       <span aria-live="polite" className="sr-only">{loading ? 'Loading tutors' : `${tutors.length} tutors found`}</span>

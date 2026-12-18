@@ -29,6 +29,62 @@ function renderAt(path: string) {
 }
 
 describe('student routes from Figma', () => {
+  describe('releasing a held lesson', () => {
+    const key = 'tutormatching.booking.hold';
+    beforeEach(() => {
+      sessionStorage.setItem(key, JSON.stringify({
+        holdId:'hold-1', holdToken:'test-token', tutorId:tutor.id, tutorName:tutor.displayName,
+        subjectName:subject.name, expiresAtUtc:new Date(Date.now()+300000).toISOString(),
+        startAtUtc:'2030-01-01T02:00:00Z', endAtUtc:'2030-01-01T03:00:00Z',
+      }));
+    });
+    afterEach(() => {
+      sessionStorage.removeItem(key);
+      sessionStorage.removeItem('tutormatching.booking.holds:session');
+    });
+    it('finds multiple holds, releases one and reviews the remaining tutor', async () => {
+      const first = JSON.parse(sessionStorage.getItem(key)!);
+      sessionStorage.setItem('tutormatching.booking.holds:session', JSON.stringify([
+        first, {...first, holdId:'hold-2',holdToken:'second-token',tutorName:'Second Tutor'},
+        {...first, holdId:'expired',expiresAtUtc:new Date(0).toISOString()},
+      ]));
+      const release = vi.spyOn(gatewayClient,'releaseBookingHold').mockResolvedValue(undefined);
+      renderAt('/student/find-tutors');
+      const trigger = await screen.findByRole('button',{name:'Held slots (2)'});
+      // jsdom does not implement the native dialog methods.
+      const dialog = document.querySelector<HTMLDialogElement>('dialog.held-slots')!;
+      dialog.showModal = () => { dialog.open = true; };
+      dialog.close = () => { dialog.open = false; };
+      expect(trigger.closest('.tutor-filter-help')).toHaveTextContent('Browsing profiles only');
+      expect(screen.queryByRole('dialog',{name:'Held slots'})).not.toBeInTheDocument();
+      await userEvent.click(trigger);
+      expect(screen.getByRole('dialog',{name:'Held slots'})).toBeVisible();
+      await userEvent.click(screen.getByRole('button',{name:'Close held slots'}));
+      expect(screen.queryByRole('dialog',{name:'Held slots'})).not.toBeInTheDocument();
+      await userEvent.click(trigger);
+      await userEvent.click(screen.getAllByRole('button',{name:'Cancel hold'})[0]);
+      expect(release).toHaveBeenCalledWith({holdId:'hold-1',holdToken:'test-token'});
+      expect(await screen.findByText('Held slots (1)')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button',{name:'Review booking'}));
+      expect(await screen.findByText('Second Tutor')).toBeInTheDocument();
+    });
+    it.each([['Release slot and change tutor','Find the right tutor'], ['Cancel hold','My bookings']])('releases before navigating via %s', async (button, heading) => {
+      const release = vi.spyOn(gatewayClient,'releaseBookingHold').mockResolvedValue(undefined);
+      renderAt('/student/book/review');
+      await userEvent.click(await screen.findByRole('button',{name:button}));
+      expect(release).toHaveBeenCalledWith({holdId:'hold-1',holdToken:'test-token'});
+      expect(sessionStorage.getItem(key)).toBeNull();
+      expect(await screen.findByRole('heading',{name:heading})).toBeInTheDocument();
+    });
+    it('keeps the hold available for retry on failure', async () => {
+      vi.spyOn(gatewayClient,'releaseBookingHold').mockRejectedValue(new Error('offline'));
+      renderAt('/student/book/review');
+      await userEvent.click(await screen.findByRole('button',{name:'Cancel hold'}));
+      expect(await screen.findByText(/Could not release/)).toBeInTheDocument();
+      expect(sessionStorage.getItem(key)).not.toBeNull();
+      expect(screen.getByRole('button',{name:'Confirm booking'})).toBeEnabled();
+    });
+  });
   it.each([
     ['/student/dashboard', 'Welcome, Test Student'],
     ['/student/complete-profile', 'Your learning profile'],
