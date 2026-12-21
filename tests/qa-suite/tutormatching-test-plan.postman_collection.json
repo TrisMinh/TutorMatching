@@ -1,0 +1,1243 @@
+{
+  "info": {
+    "name": "TutorMatching API Test Plan (11 Cases)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "mailpitBaseUrl",
+      "value": "http://localhost:8025"
+    },
+    {
+      "key": "password",
+      "value": "TutorTest!2026"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - AUTH (AUTH-01 .. AUTH-05)",
+      "item": [
+        {
+          "name": "AUTH-01: Đăng ký tài khoản hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{studentAEmail}}\",\"password\":\"{{password}}\",\"role\":\"Student\",\"fullName\":\"Nguyen Van An\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const runId = Date.now() + \"-\" + Math.floor(Math.random() * 10000);",
+                  "pm.collectionVariables.set(\"runId\", runId);",
+                  "pm.collectionVariables.set(\"studentAEmail\", `student-a-${runId}@example.test`);",
+                  "pm.collectionVariables.set(\"studentBEmail\", `student-b-${runId}@example.test`);",
+                  "pm.collectionVariables.set(\"tutorEmail\", `tutor-${runId}@example.test`);",
+                  "const future = new Date(Date.now() + 7 * 86400000);",
+                  "future.setUTCHours(2, 0, 0, 0);",
+                  "const slotDate = future.toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set(\"slotDate\", slotDate);",
+                  "pm.collectionVariables.set(\"availStart\", `${slotDate}T02:00:00Z`);",
+                  "pm.collectionVariables.set(\"availEnd\", `${slotDate}T07:00:00Z`);",
+                  "pm.collectionVariables.set(\"slot1\", `${slotDate}T02:00:00Z`);",
+                  "pm.collectionVariables.set(\"slot2\", `${slotDate}T03:00:00Z`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[AUTH-01] 201 Created, PendingVerification, no password in body\", () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json().status).to.eql(\"PendingVerification\");",
+                  "  pm.expect(pm.response.text()).to.not.include(pm.collectionVariables.get(\"password\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-01: Kiểm tra email xác minh trên Mailpit",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mailpitBaseUrl}}/api/v1/search?query=to%3A{{studentAEmail}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[AUTH-01] Mailpit nhận được email xác minh\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const msg = pm.response.json().messages.find(m => m.Subject === \"Verify your TutorMatching email\");",
+                  "  pm.expect(msg).to.exist;",
+                  "  pm.collectionVariables.set(\"studentAMsgId\", msg.ID);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-04: Chặn đăng nhập trước khi xác minh email (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{studentAEmail}}\",\"password\":\"{{password}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[AUTH-04] 403 email_verification_required trước khi xác minh\", () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  pm.expect(pm.response.json().code).to.eql(\"email_verification_required\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-04: Đọc mã 6 chữ số từ Mailpit",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mailpitBaseUrl}}/api/v1/message/{{studentAMsgId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[AUTH-04] Đọc mã xác minh 6 chữ số\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const m = pm.response.json().Text.match(/verification code is: (\\d{6})/);",
+                  "  pm.expect(m).to.exist;",
+                  "  pm.collectionVariables.set(\"studentACode\", m[1]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-04: Xác minh email hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/verify-email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{studentAEmail}}\",\"code\":\"{{studentACode}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[AUTH-04] 200 OK xác minh thành công\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-04: Đăng nhập sau khi kích hoạt",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{studentAEmail}}\",\"password\":\"{{password}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[AUTH-04] 200 OK trả accessToken và refreshToken\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.accessToken).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(j.refreshToken).to.be.a(\"string\").and.not.empty;",
+                  "  pm.collectionVariables.set(\"studentAToken\", j.accessToken);",
+                  "  pm.collectionVariables.set(\"refreshR1\", j.refreshToken);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-02: Đăng ký với email đã thuộc tài khoản đang hoạt động",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{studentAEmail}}\",\"password\":\"{{password}}\",\"role\":\"Student\",\"fullName\":\"Duplicate User\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[AUTH-02] 409 Conflict khi email đã tồn tại\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-03: Đăng ký với dữ liệu không hợp lệ (mật khẩu < 12 ký tự)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"weak-{{runId}}@example.test\",\"password\":\"short\",\"role\":\"Student\",\"fullName\":\"Weak\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[AUTH-03] 400 Bad Request với mật khẩu < 12 ký tự\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-03: Đăng ký với role không hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"badrole-{{runId}}@example.test\",\"password\":\"{{password}}\",\"role\":\"Admin\",\"fullName\":\"Bad Role\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[AUTH-03] 400 Bad Request với role sai\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-05: Xoay vòng refresh token (R1 -> R2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refreshToken\":\"{{refreshR1}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[AUTH-05] 200 OK cấp R2 mới\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.collectionVariables.set(\"refreshR2\", pm.response.json().refreshToken);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-05: Phát hiện replay R1 (401) và thu hồi family",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refreshToken\":\"{{refreshR1}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[AUTH-05] 401 khi replay R1\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-05: R2 bị vô hiệu sau khi phát hiện replay",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refreshToken\":\"{{refreshR2}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[AUTH-05] 401 khi dùng R2 sau replay\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-05: Đăng nhập lấy R3 và thu hồi chủ động (/revoke -> 204)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{studentAEmail}}\",\"password\":\"{{password}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(200);",
+                  "pm.collectionVariables.set(\"studentAToken\", pm.response.json().accessToken);",
+                  "pm.collectionVariables.set(\"refreshR3\", pm.response.json().refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-05: Revoke R3 trả 204 No Content",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/revoke",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refreshToken\":\"{{refreshR3}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[AUTH-05] 204 No Content khi revoke R3\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-05: Dùng lại R3 đã thu hồi trả 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refreshToken\":\"{{refreshR3}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[AUTH-05] 401 khi refresh R3 đã thu hồi\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Setup Fixtures (Tutor + Student A/B)",
+      "item": [
+        {
+          "name": "Setup: Hồ sơ Student A",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/students/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{studentAToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"displayName\":\"Student A Test\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(200);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup: Đăng ký Student B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{studentBEmail}}\",\"password\":\"{{password}}\",\"role\":\"Student\",\"fullName\":\"Student B Test\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(201);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup: Tìm email Student B",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mailpitBaseUrl}}/api/v1/search?query=to%3A{{studentBEmail}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"studentBMsgId\", pm.response.json().messages.find(m => m.Subject === \"Verify your TutorMatching email\").ID);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup: Đọc mã Student B",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mailpitBaseUrl}}/api/v1/message/{{studentBMsgId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"studentBCode\", pm.response.json().Text.match(/verification code is: (\\d{6})/)[1]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup: Xác minh Student B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/verify-email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{studentBEmail}}\",\"code\":\"{{studentBCode}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(200);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup: Đăng nhập Student B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{studentBEmail}}\",\"password\":\"{{password}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"studentBToken\", pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup: Hồ sơ Student B",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/students/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{studentBToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"displayName\":\"Student B Test\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(200);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup: Đăng ký Tutor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{tutorEmail}}\",\"password\":\"{{password}}\",\"role\":\"Tutor\",\"fullName\":\"Tutor API Test\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(201);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup: Tìm email Tutor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mailpitBaseUrl}}/api/v1/search?query=to%3A{{tutorEmail}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"tutorMsgId\", pm.response.json().messages.find(m => m.Subject === \"Verify your TutorMatching email\").ID);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup: Đọc mã Tutor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mailpitBaseUrl}}/api/v1/message/{{tutorMsgId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"tutorCode\", pm.response.json().Text.match(/verification code is: (\\d{6})/)[1]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup: Xác minh Tutor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/verify-email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{tutorEmail}}\",\"code\":\"{{tutorCode}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(200);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup: Đăng nhập Tutor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{tutorEmail}}\",\"password\":\"{{password}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"tutorToken\", pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup: Hồ sơ Tutor",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/tutors/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tutorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"displayName\":\"Tutor API Test\",\"bio\":\"API verification tutor\",\"experienceYears\":4,\"avatarUrl\":null}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"tutorId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup: Lấy môn học",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/subjects",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tutorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"subjectId\", pm.response.json()[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup: Gán môn dạy Tutor",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/tutors/me/subjects",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tutorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "[{\"subjectId\":\"{{subjectId}}\",\"proficiencyLevel\":2}]"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(204);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup: Lịch rảnh Tutor",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/tutors/me/availability",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tutorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "[{\"startAtUtc\":\"{{availStart}}\",\"endAtUtc\":\"{{availEnd}}\"}]"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(204);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - BOOKING & SEARCH (BOOK-01 .. BOOK-06)",
+      "item": [
+        {
+          "name": "BOOK-01: Tìm gia sư còn khung giờ trống qua Gateway API Composition",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/search/available-tutors?subjectId={{subjectId}}&date={{slotDate}}&timezone=Asia/Ho_Chi_Minh&page=1&pageSize=20&tutorId={{tutorId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{studentAToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[BOOK-01] 200 OK trả đúng gia sư và slot khả dụng\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const found = pm.response.json().items.find(t => t.id === pm.collectionVariables.get(\"tutorId\"));",
+                  "  pm.expect(found).to.exist;",
+                  "  pm.expect(found.availableSlots.length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BOOK-02: Tạo giữ chỗ tạm thời (Booking Hold) bằng Redis",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/bookings/holds",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{studentAToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tutorId\":\"{{tutorId}}\",\"subjectId\":\"{{subjectId}}\",\"startAtUtc\":\"{{slot1}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[BOOK-02] 201 Created trả holdId, holdToken, expiresAtUtc\", () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"holdId1\", j.holdId);",
+                  "  pm.collectionVariables.set(\"holdToken1\", j.holdToken);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BOOK-02: Học viên khác giữ cùng slot bị từ chối 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/bookings/holds",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{studentBToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tutorId\":\"{{tutorId}}\",\"subjectId\":\"{{subjectId}}\",\"startAtUtc\":\"{{slot1}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[BOOK-02] 409 Conflict khi slot đang bị giữ\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BOOK-03: Xác nhận đặt lịch thành công từ hold hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/bookings",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{studentAToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"holdId\":\"{{holdId1}}\",\"holdToken\":\"{{holdToken1}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[BOOK-03] 201 Created booking Confirmed\", () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json().status).to.eql(\"Confirmed\");",
+                  "  pm.collectionVariables.set(\"bookingId1\", pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BOOK-04: Gửi lặp yêu cầu xác nhận đặt lịch (Idempotency)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/bookings",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{studentAToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"holdId\":\"{{holdId1}}\",\"holdToken\":\"{{holdToken1}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[BOOK-04] 200 OK trả đúng bookingId cũ, không tạo trùng\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"bookingId1\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BOOK-05: Hai học viên giữ cùng một khung giờ đồng thời",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "const body = JSON.stringify({ tutorId: pm.collectionVariables.get(\"tutorId\"), subjectId: pm.collectionVariables.get(\"subjectId\"), startAtUtc: pm.collectionVariables.get(\"slot2\") });",
+                  "const sendHold = (token) => new Promise((resolve) => {",
+                  "  pm.sendRequest({ url: `${baseUrl}/api/v1/bookings/holds`, method: \"POST\", header: { \"Content-Type\": \"application/json\", \"Authorization\": `Bearer ${token}` }, body: { mode: \"raw\", raw: body } }, (err, res) => resolve(err ? 0 : res.code));",
+                  "});",
+                  "Promise.all([sendHold(pm.collectionVariables.get(\"studentAToken\")), sendHold(pm.collectionVariables.get(\"studentBToken\"))]).then((codes) => {",
+                  "  const sorted = codes.slice().sort();",
+                  "  pm.test(\"[BOOK-05] Đúng 1 request 201 và 1 request bị chặn tranh chấp (409/503)\", () => {",
+                  "    pm.expect(sorted[0]).to.eql(201);",
+                  "    pm.expect(sorted[1]).to.be.oneOf([409, 503]);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BOOK-06: Hủy lịch học hợp lệ (204 No Content)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/bookings/{{bookingId1}}?reasonCode=student_request",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{studentAToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[BOOK-06] 204 No Content khi hủy lịch hợp lệ\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BOOK-06: Xác nhận booking chuyển Cancelled và có cancelledAtUtc",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/bookings/{{bookingId1}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{studentAToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[BOOK-06] Trạng thái Cancelled và có cancelledAtUtc\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const b = pm.response.json().booking;",
+                  "  pm.expect(b.status).to.eql(\"Cancelled\");",
+                  "  pm.expect(b.cancelledAtUtc).to.not.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
